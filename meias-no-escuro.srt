@@ -1,0 +1,67 @@
+1
+00:00:00,000 --> 00:00:01,137
+Acabou a luz,
+
+2
+00:00:01,175 --> 00:00:03,090
+e o táxi já tá na porta.
+
+3
+00:00:03,342 --> 00:00:05,775
+Dez meias pretas, dez brancas,
+
+4
+00:00:05,854 --> 00:00:06,884
+tudo misturado.
+
+5
+00:00:07,019 --> 00:00:08,527
+Você não enxerga nada.
+
+6
+00:00:08,801 --> 00:00:12,137
+Quantas precisa pegar pra ter certeza de um par da mesma cor?
+
+7
+00:00:12,371 --> 00:00:13,246
+Pensa rápido.
+
+8
+00:00:13,394 --> 00:00:15,118
+O táxi buzinou de novo.
+
+9
+00:00:15,327 --> 00:00:16,817
+A primeira é de uma cor.
+
+10
+00:00:16,989 --> 00:00:18,722
+A segunda pode ser da outra.
+
+11
+00:00:18,937 --> 00:00:22,216
+A terceira obrigatoriamente repete uma das duas.
+
+12
+00:00:22,434 --> 00:00:23,015
+Três.
+
+13
+00:00:23,094 --> 00:00:24,218
+Sempre três.
+
+14
+00:00:24,376 --> 00:00:25,478
+Problema resolvido.
+
+15
+00:00:25,652 --> 00:00:28,185
+Agora… alguém pensou nos tênis?
+
+16
+00:00:28,446 --> 00:00:31,349
+Tudo isso foi um pensamento,
+
+17
+00:00:31,501 --> 00:00:33,159
+mas… imagina se fosse verdade?
