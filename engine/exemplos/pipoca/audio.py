@@ -1,0 +1,13 @@
+import sys; sys.path.insert(0, '/home/claude/shorts/common')
+from sound import *
+S = Sound(1407 / 30)
+S.music(end=42.4, bpm=112, key=60, dream_at=42.5)
+for t in (1.6, 4.4, 5.6, 6.83, 22.4, 27.4, 29.4, 31.4, 33.2, 36.2, 41.2): S.cue(pop(), t, 0.8)
+for t in (7.9, 8.9, 9.9): S.cue(tick(), t, 0.9)
+S.cue(shout(0.9), 9.5, 0.9); S.cue(crowd(2.4), 9.6, 0.6); S.cue(crowd(1.8), 12.2, 0.8)
+for t in (3.3, 9.3, 15.37, 26.3, 36.0): S.cue(whoosh(0.5), t - 0.2, 0.5)
+for t in (16.3, 18.0, 19.9, 20.7): S.cue(tick(), t, 0.7); S.cue(pop(), t + 0.03, 0.3)
+S.cue(buzzer(0.5), 21.5, 0.7); S.cue(thunk(80, 0.3), 23.8, 0.8); S.cue(whoosh(0.4), 23.75, 0.5)
+S.cue(ding(1568), 34.4, 0.8); S.cue(chaching(), 41.0, 0.9)
+S.cue(shimmer(3.0), 42.5, 0.8); S.cue(harp(1.4), 45.1, 0.6)
+S.mix('voice.mp3')
