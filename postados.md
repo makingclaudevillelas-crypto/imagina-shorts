@@ -7,5 +7,5 @@
 | 2026-12-01 | 23:00 | meias-no-escuro | Acabou a luz: quantas meias pegar pra ter um par? | agendado | agendado |
 | 2026-12-04 | 18:01 | trem-dos-sonhos | O trem onde quem dorme acorda no sonho | YouTube: envio agendado para 05/12 05:20 (limite diário do Windsor) | Reel 18045533573842212 |
 | 2026-12-04 | 19:40 | escola-do-desenho | A escola onde o desenho ganha vida | YouTube: envio agendado para 05/12 05:20 (limite diário do Windsor) | Reel agendado 19:40 |
-| 2026-12-04 | 21:00 | predio-da-idade | (em produção na sessão principal) | | |
+| 2026-12-04 | 21:00 | predio-da-idade | O prédio onde cada andar é um ano | YouTube: envio agendado para 05/12 05:20 | Reel agendado 21:00 |
 | 2026-12-04 | 23:00 | rio-das-palavras | (em produção na sessão principal) | | |

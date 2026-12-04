@@ -142,3 +142,27 @@ export const fxWipe = (p, k) => { const g = p.g; g.save(); g.globalAlpha = 1; g.
 export const fxCrookedSchool = (p) => { p.poly([[90, 860], [120, 420], [300, 300], [470, 400], [500, 860]], "#e8d8a8", 14); p.poly([[90, 430], [300, 200], [520, 410], [300, 300]], "#c86a4a", 12);
   for (const [x, y] of [[170, 500], [360, 480], [180, 680]]) p.poly([[x, y], [x + 90, y - 10], [x + 95, y + 80], [x + 5, y + 90]], "#7ab0d8", 10); p.poly([[340, 860], [345, 680], [430, 675], [440, 860]], "#8a5a34", 10);
   p.stroke([[500, 860], [560, 860], [500, 560], [470, 560]], 16, INK); p.stroke([[500, 860], [560, 860], [500, 560]], 10, "#e0302c"); };
+
+Object.assign(OUTFITS, {
+  pedro9: { tunic: "#f2c23a", skin: "#f5c9a0", hair: "#3b2a20" },
+  pedro18: { tunic: "#3f6fb0", skin: "#f5c9a0", hair: "#3b2a20" },
+  pedro60: { tunic: "#7a7a8a", skin: "#f3d6bb", hair: "#e8e4dc", moustache: "#e8e4dc", stout: true },
+  bebe: { tunic: "#a8d8f0", skin: "#f5c9a0" },
+  mae: { tunic: "#3a8a6a", skin: "#f5c9a0", hair: "#5a3b2a", dress: "#3a8a6a" },
+  pizzaiolo: { tunic: "#c8302c", skin: "#f3d6bb", hair: "#e8e4dc", cap: "#c8302c", moustache: "#e8e4dc" },
+  nando: { tunic: "#5a7ab0", skin: "#c99067", hair: "#1e1714" },
+  bia: { tunic: "#f2a0c0", skin: "#8a5a3c", hair: "#1e1714", dress: "#f2a0c0" },
+  pescador: { tunic: "#6a8a4a", skin: "#c99067", cap: "#f2c23a", moustache: "#3b2a20", stout: true },
+  pescador2: { tunic: "#3a6a8a", skin: "#f3d6bb", cap: "#2a2430", moustache: "#a0522d" },
+  carteiro: { tunic: "#f2c23a", skin: "#f5c9a0", cap: "#3f6fb0" },
+});
+export const fxPizza = (p) => { p.poly([[100, 600], [500, 600], [520, 700], [80, 700]], "#d8b080", 12); p.poly([[100, 600], [300, 520], [500, 600]], "#c89a60", 10); txt(p, "PIZZA", 300, 650, 60, "#c8302c", 0); };
+export const fxCane = (p) => { p.stroke([[300, 950], [300, 420], [330, 360], [400, 360], [420, 420]], 36, INK); p.stroke([[300, 950], [300, 420], [330, 360], [400, 360], [420, 420]], 22, "#8a5a34"); };
+export const fxCandles = (p) => { for (let i = 0; i < 5; i++) { const x = 140 + i * 80; p.poly([[x - 14, 820], [x + 14, 820], [x + 14, 600], [x - 14, 600]], ["#e0302c", "#3f6fb0", "#f2c23a", "#3a8a4a", "#e080b0"][i], 8); p.ell(x, 570, 16, 30, "#ffb030", 6); } };
+export const fxCandy = (p) => { p.poly([[180, 420], [420, 420], [460, 840], [140, 840]], "#e0302c", 14); p.poly([[180, 420], [230, 340], [370, 340], [420, 420]], "#f4a0b8", 10); txt(p, "DOCES", 300, 640, 70, "#ffffff", 0.12);
+  for (let i = 0; i < 4; i++) p.ell(220 + i * 55, 360, 22, 22, ["#f2c23a", "#3cc060", "#3f6fb0", "#ffffff"][i], 6); };
+export const fxTeeth = (p) => { p.ell(300, 520, 220, 130, "#f49ab0", 14); p.ell(300, 520, 170, 80, "#5a1e28", 0); for (let i = 0; i < 6; i++) { p.poly(rrect(150 + i * 50, 440, 192 + i * 50, 500, 10), "#ffffff", 6); p.poly(rrect(150 + i * 50, 545, 192 + i * 50, 600, 10), "#ffffff", 6); } };
+export const fxBowl = (p) => { p.poly([[120, 520], [480, 520], [420, 760], [180, 760]], "#a8d8f0", 14); p.ell(300, 520, 180, 40, "#f2d27a", 12); p.stroke([[380, 500], [470, 330]], 22, INK); p.stroke([[380, 500], [470, 330]], 12, "#c8c0b8"); p.ell(470, 320, 40, 26, "#c8c0b8", 10); txt(p, "PAPINHA", 300, 650, 52, INK, 0); };
+export const fxLetters = (p, s, col = "#ffffff", px = 140) => { const g = p.g; g.save(); g.translate(300, 500); g.rotate(-0.06); g.translate(-300, -500); txt(p, s, 300, 500, px, col, 0.16); g.restore(); };
+export const fxNet = (p, inner) => { p.ell(300, 520, 240, 200, "#f6ecd8", 0); const g = p.g; g.save(); g.strokeStyle = INK; g.lineWidth = 5; for (let i = -6; i <= 6; i++) { g.beginPath(); g.moveTo(300 + i * 40 - 200, 320); g.lineTo(300 + i * 40 + 200, 720); g.stroke(); g.beginPath(); g.moveTo(300 + i * 40 + 200, 320); g.lineTo(300 + i * 40 - 200, 720); g.stroke(); } g.restore(); g.save(); g.globalCompositeOperation = "destination-in"; p.ell(300, 520, 240, 200, "#000", 0); g.restore(); p.ell(300, 520, 240, 200, null, 12); if (inner) inner(p); p.stroke([[300, 320], [300, 100]], 16); };
+export const fxMail = (p) => { p.poly(rrect(120, 380, 480, 640, 18), "#f4efe6", 12); p.stroke([[120, 390], [300, 530], [480, 390]], 12); txt(p, "FALIU", 300, 760, 90, "#e0302c", 0.14); };

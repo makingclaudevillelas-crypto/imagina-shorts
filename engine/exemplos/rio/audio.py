@@ -1,0 +1,13 @@
+import sys; sys.path.insert(0, '/home/claude/shorts/common')
+from sound import *
+S = Sound(1839 / 30)
+def river(d): t = tt(d); return (lp(hp(noise(d), 300), 1800) * 0.35 * np.minimum(1, t / 0.5) * np.minimum(1, (d - t) / 0.5)).astype(np.float32)
+S.music(end=56.9, bpm=104, key=62, dream_at=57.13)
+S.cue(river(18.5), 0.0, 0.5); S.cue(river(27.0), 18.5, 0.35)
+for t in (1.2, 2.2, 7.0, 10.6, 13.1, 15.4, 19.4, 22.4, 27.3, 29.6, 34.0, 39.5, 46.05, 52.4, 53.5): S.cue(pop(), t, 0.7)
+S.cue(splash(0.5), 2.4, 0.5); S.cue(splash(0.4), 10.4, 0.6); S.cue(buzzer(0.35), 14.0, 0.4); S.cue(buzzer(0.35), 16.6, 0.5)
+S.cue(thunk(140, 0.2), 29.3, 0.6); S.cue(clank(), 33.6, 0.6); S.cue(shout(0.9), 36.2, 1.0); S.cue(splash(1.2), 37.6, 0.7)
+S.cue(crowd(3.5), 39.0, 0.6); S.cue(shout(0.6), 44.5, 0.9); S.cue(slide(1.4, 0), 46.1, 0.6)
+S.cue(splash(1.0), 50.5, 0.5); S.cue(rain(0.1) * 0, 0, 0)
+S.cue(shimmer(3.0), 57.15, 0.8); S.cue(harp(1.4), 59.6, 0.6)
+S.mix('voice.mp3')

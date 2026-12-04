@@ -3,7 +3,7 @@
 //  BAKERY  (x 120, z 0)    street, padaria, oven, clothesline -> pao
 //  WELL    (x -120, z 0)   field with a cut-away well         -> caracol
 //  ROOM    (x 0, z 140)    small bedroom at night             -> meias
-export const SETS = { cinema: [0, 0, 0], bakery: [120, 0, 0], well: [-120, 0, 0], room: [0, 0, 140], train: [0, 0, -240], school: [260, 0, 0] };
+export const SETS = { cinema: [0, 0, 0], bakery: [120, 0, 0], well: [-120, 0, 0], room: [0, 0, 140], train: [0, 0, -240], school: [260, 0, 0], tower: [-260, 0, 0], river: [-260, 0, -420] };
 
 export function buildWorld({ THREE, scene, P, T, toon, add, box, tbox }) {
   const world = new THREE.Group(); scene.add(world);
@@ -281,6 +281,57 @@ export function buildWorld({ THREE, scene, P, T, toon, add, box, tbox }) {
     // white void at -80 (big white disk)
     const vd = new THREE.Group(); vd.position.set(-80, 0, 0); g.add(vd); schoolParts.void = vd;
     const vf = add(new THREE.CircleGeometry(40, 32), new THREE.MeshBasicMaterial({ color: '#fbfbf6' }), 0, 0.05, 0, vd, { cast: false }); vf.rotation.x = -Math.PI / 2;
+  }
+
+
+  // ================= TOWER (age building: cut-away stairwell, 12 floors + 2 garage levels) =================
+  const towerG = new THREE.Group(); towerG.position.set(...SETS.tower); world.add(towerG);
+  {
+    const g = towerG, FH = 3.2, NF = 12;
+    // exterior tower (behind, for the hook) at z -30
+    const ext = new THREE.Group(); ext.position.set(60, 0, -20); g.add(ext);
+    const facT = canvasTex(256, 1024, (x, w, h) => { x.fillStyle = '#c9b8a0'; x.fillRect(0, 0, w, h); for (let j = 0; j < 24; j++) for (let i = 0; i < 4; i++) { x.fillStyle = (i + j) % 3 ? '#ffe9a0' : '#2b3346'; x.fillRect(16 + i * 60, 10 + j * 42, 40, 26); } });
+    add(tbox(14, 80, 12, 2), toon({ map: facT }), 0, 40, 0, ext);
+    add(box(5, 3, 0.3), M.woodDark, 0, 1.5, 6.1, ext);
+    add(box(9, 1.6, 0.2), signMat(768, 136, (x, w, h) => { x.fillStyle = '#3a2a5a'; x.fillRect(0, 0, w, h); inkText(x, 'EDIFÍCIO DA IDADE', w / 2, h / 2, 76, '#f2c23a'); }), 0, 4.2, 6.15, ext);
+    for (const [x, z] of [[-12, 4], [12, 4], [-16, -6], [16, -6]]) tree(x, z, 5, 0, ext);
+    // cut-away stairwell column, open to +z, floors from garage -2 to NF
+    const wallT = canvasTex(256, 256, (x, w, h) => { x.fillStyle = '#e8d8c0'; x.fillRect(0, 0, w, h); x.fillStyle = '#c8b8a0'; x.fillRect(0, 200, w, 56); });
+    const garT = canvasTex(256, 256, (x, w, h) => { x.fillStyle = '#8a8a90'; x.fillRect(0, 0, w, h); x.fillStyle = '#f2c23a'; for (let i = 0; i < 6; i++) x.fillRect(i * 48, 220, 24, 36); });
+    const gnd = add(new THREE.PlaneGeometry(40, 20), M.walk, 0, 0.01, 6, g, { cast: false }); gnd.rotation.x = -Math.PI / 2;
+    for (let fl = -3; fl <= NF; fl++) {
+      const y = fl * FH, garage = fl < 0;
+      add(box(10, 0.3, 6), garage ? C('#6a6a70') : M.plank, 0, y - 0.15, -3, g);
+      add(box(10, FH, 0.3), toon({ map: garage ? garT : wallT }), 0, y + FH / 2, -6, g);
+      for (const sx of [-5, 5]) add(box(0.3, FH, 6), toon({ map: garage ? garT : wallT }), sx, y + FH / 2, -3, g);
+      // zig-zag stairs along x
+      const dir = (fl % 2) ? 1 : -1;
+      for (let k = 0; k < 10; k++) add(box(0.8, 0.32, 1.6), garage ? C('#7a7a80') : C('#b0806a'), dir * (-3.6 + k * 0.8), y + 0.16 + k * 0.32, -4.6, g);
+      add(box(1.6, 0.6, 0.06), signMat(256, 96, (x, w, h) => { x.fillStyle = garage ? '#f2c23a' : '#3f6fb0'; x.fillRect(0, 0, w, h); inkText(x, garage ? 'G' + (-fl) : String(fl), w / 2, h / 2 + 2, 70, '#ffffff'); }), -3.6 * -dir, y + 2.4, -5.8, g);
+      if (fl >= 0 && fl < 3) add(box(1.0, 2.2, 0.08), M.woodDark, 2.8 * dir, y + 1.1, -5.82, g);
+      if (garage) { add(box(2.4, 1.0, 1.2), C(['#c8302c', '#3f6fb0', '#3a8a4a'][(-fl) % 3]), 2.2, y + 0.6, -3.6, g); add(box(1.6, 0.6, 1.1), C('#2b3346'), 2.0, y + 1.3, -3.6, g); }
+    }
+  }
+
+  // ================= RIVER (letters river, bridge, rock, banks, town) =================
+  const riverG = new THREE.Group(); riverG.position.set(...SETS.river); world.add(riverG);
+  {
+    const g = riverG;
+    { const bg = add(new THREE.PlaneGeometry(400, 400), M.grass, 0, -0.62, 0, g, { cast: false }); bg.rotation.x = -Math.PI / 2; }
+    const water = add(new THREE.PlaneGeometry(10, 160), toon({ map: canvasTex(256, 256, (x, w, h) => { x.fillStyle = '#3f8ab8'; x.fillRect(0, 0, w, h); x.strokeStyle = '#8ac8e8'; x.lineWidth = 6; for (let i = 0; i < 14; i++) { x.beginPath(); x.moveTo((i * 47) % w, (i * 83) % h); x.quadraticCurveTo((i * 47) % w + 20, (i * 83) % h - 8, (i * 47) % w + 40, (i * 83) % h); x.stroke(); } }) }), 0, -0.25, 0, g, { cast: false });
+    water.rotation.x = -Math.PI / 2; water.material.map.repeat.set(2, 30);
+    for (const sx of [-1, 1]) { const b = add(box(20, 0.6, 160), M.grass, sx * 15, -0.3, 0, g, { cast: false }); add(box(0.6, 0.7, 160), M.dirt, sx * 5.2, -0.3, 0, g, { cast: false }); }
+    // bridge at z -20
+    add(box(13, 0.5, 2.6), M.stone, 0, 0.9, -20, g); for (const sx of [-6.2, 6.2]) add(box(0.3, 0.8, 2.6), M.stone, sx, 1.45, -20, g);
+    const arch = add(new THREE.TorusGeometry(3.4, 0.5, 8, 20, Math.PI), M.stone, 0, 0.6, -20, g); 
+    // rock at z -6
+    const rock = add(new THREE.SphereGeometry(0.9, 10, 8), M.stone, -1.2, -0.1, -6, g); rock.scale.set(1.2, 0.7, 1);
+    // town houses on both banks
+    const rh = P.rng(77);
+    for (let i = 0; i < 8; i++) { house(-14 - (i % 2) * 2, -10 - i * 9, 5, 5, 3.5 + rh() * 2, Math.PI / 2, i % 2 ? M.plaster : M.plaster2, ['#c86a4a', '#5a7ab0', '#b85a6a'][i % 3], g); house(14 + (i % 2) * 2, -14 - i * 9, 5, 5, 3.5 + rh() * 2, -Math.PI / 2, i % 2 ? M.plaster2 : M.plaster, ['#6a9a5a', '#c86a4a'][i % 2], g); }
+    for (const [x, z] of [[-8, 6], [9, 2], [-9, -30], [8, -40]]) tree(x, z, 4.5, 0, g);
+    // little dock (fisherman) at z -40
+    add(box(3, 0.2, 1.6), M.plank, 4.6, 0.3, -40, g); for (const sx of [3.4, 5.8]) add(cyl(0.1, 0.1, 1.2, 6), M.wood, sx, -0.2, -40.6, g);
   }
 
   const v3 = new THREE.Vector3();
