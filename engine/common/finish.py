@@ -7,6 +7,9 @@
 import sys, os, subprocess, re, json
 from PIL import Image, ImageDraw, ImageFont, ImageOps, ImageEnhance
 slug, N, FC, F2 = sys.argv[1], int(sys.argv[2]), int(sys.argv[3]), int(sys.argv[4])
+# optional: custom end card (series parts): finish.py <slug> <N> <FC> <F2> "PARTE 2" "NO PERFIL"
+END1 = sys.argv[5] if len(sys.argv) > 5 else None
+END2 = sys.argv[6] if len(sys.argv) > 6 else ''
 os.makedirs('final', exist_ok=True); os.makedirs('out', exist_ok=True)
 FONT = '/usr/share/fonts/truetype/google-fonts/Poppins-Bold.ttf'
 W, H = 1080, 1920
@@ -37,8 +40,12 @@ for f in range(N):
     for i in range(60): d.rectangle([0, 1140 + i * 8, W, 1148 + i * 8], fill=(20, 12, 8, int(130 * s * min(1, i / 12) * min(1, (60 - i) / 12))))
     im = Image.alpha_composite(im.convert('RGBA'), ov)
     a1 = sm((f - FC - 4) / 10); a2 = sm((f - F2 + 2) / 8)
-    y = text_block(im, [('Tudo isso foi um', 88, (255, 255, 255)), ('pensamento, mas...', 88, (255, 255, 255))], a1, 1250)
-    if a2 > 0: text_block(im, [('imagina se', 104, (255, 214, 92)), ('fosse verdade?', 104, (255, 214, 92))], a2, y + 30)
+    if END1:
+        y = text_block(im, [(END1, 130, (255, 214, 92))], a1, 1250)
+        if END2: text_block(im, [(END2, 96, (255, 255, 255))], sm((f - FC - 14) / 10), y + 20)
+    else:
+        y = text_block(im, [('Tudo isso foi um', 88, (255, 255, 255)), ('pensamento, mas...', 88, (255, 255, 255))], a1, 1250)
+        if a2 > 0: text_block(im, [('imagina se', 104, (255, 214, 92)), ('fosse verdade?', 104, (255, 214, 92))], a2, y + 30)
     im.convert('RGB').save(f'final/f{f:04d}.jpg', quality=95)
 # loudness: measure, then a single linear gain + limiter
 m = subprocess.run(['ffmpeg', '-i', 'mix_raw.wav', '-af', 'ebur128', '-f', 'null', '-'], capture_output=True, text=True).stderr
