@@ -106,3 +106,39 @@ export const fxArrow = (p, up = 1) => { const s = up ? 1 : -1, y0 = 500 + s * 26
 export const fxSmoke = (p, k) => { const g = p.g; g.save(); g.globalAlpha = Math.max(0, 1 - k); for (let i = 0; i < 5; i++) p.ell(300 + Math.sin(i * 2 + k * 6) * 60, 800 - i * 140 - k * 200, 80 + i * 20 + k * 60, 70 + i * 18 + k * 50, "#8a8690", 10); g.restore(); };
 export const fxTaxi = (p) => { p.poly(rrect(60, 520, 540, 760, 50), "#f2c23a", 12); p.poly([[150, 520], [200, 400], [400, 400], [450, 520]], "#f2c23a", 12); p.poly([[190, 510], [225, 425], [295, 425], [295, 510]], "#2b3346", 8); p.poly([[310, 510], [310, 425], [375, 425], [410, 510]], "#2b3346", 8);
   p.poly(rrect(250, 350, 350, 400, 10), "#ffffff", 8); txt(p, "TÁXI", 300, 376, 34, INK, 0); for (const x of [170, 430]) p.ell(x, 770, 70, 70, "#2a2430", 12); p.ell(520, 620, 30, 22, "#fff3a0", 8); };
+
+Object.assign(OUTFITS, {
+  rose: { tunic: "#d86a9a", skin: "#c99067", hair: "#2b1d18", dress: "#d86a9a" },
+  maquinista: { tunic: "#2f4a7a", skin: "#f3d6bb", cap: "#2f4a7a", moustache: "#5a3b2a", stout: true },
+  noiva: { tunic: "#ffffff", skin: "#f5c9a0", hair: "#a0522d", dress: "#ffffff" },
+  padre: { tunic: "#2a2430", skin: "#c99067", hair: "#d8d0c8" },
+  vendedor: { tunic: "#c8302c", skin: "#8a5a3c", cap: "#f2c23a", apron: "#f4efe6" },
+  sonolento: { tunic: "#6a9a5a", skin: "#f5c9a0", hair: "#3b2a20" },
+  praia: { tunic: "#f2c23a", skin: "#f3d6bb", hair: "#5a3b2a" },
+  lucas: { tunic: "#3f6fb0", skin: "#f5c9a0", hair: "#3b2a20" },
+  aluna: { tunic: "#e0302c", skin: "#8a5a3c", hair: "#1e1714", dress: "#e0302c" },
+  aluno2: { tunic: "#3a8a4a", skin: "#c99067", hair: "#1e1714" },
+  domador: { tunic: "#c8302c", skin: "#f3d6bb", cap: "#2a2430", moustache: "#2a2430" },
+});
+export const fxCoffee = (p) => { p.poly([[150, 380], [450, 380], [420, 880], [180, 880]], "#f4efe6", 14); p.ell(300, 380, 150, 40, "#5a3420", 12); p.stroke([[160, 400], [100, 300], [160, 240], [440, 240], [500, 300], [440, 400]], 14);
+  txt(p, "CAFÉ", 300, 640, 96, "#5a3420", 0); for (let i = 0; i < 3; i++) p.stroke([[240 + i * 60, 330], [220 + i * 60, 260], [260 + i * 60, 200], [240 + i * 60, 140]], 10, "#c8c0b8"); };
+export const fxSticks = (p) => { for (const x of [240, 360]) { p.stroke([[x, 300], [x + 4, 460]], 18, INK); p.stroke([[x, 300], [x + 4, 460]], 10, "#e8c890"); } };
+export const fxNotes = (p, t) => { for (let i = 0; i < 3; i++) { const y = 700 - ((t * 400 + i * 220) % 600), x = 200 + i * 110 + Math.sin(t * 6 + i) * 30; p.ell(x, y, 40, 30, INK, 0); p.stroke([[x + 36, y], [x + 36, y - 150]], 12); p.poly([[x + 36, y - 150], [x + 90, y - 110], [x + 36, y - 100]], INK, 0); } };
+export const fxGhostNo = (p) => { p.poly([[180, 760], [180, 400], [300, 280], [420, 400], [420, 760], [380, 720], [340, 760], [300, 720], [260, 760], [220, 720]], "#ffffff", 12); p.ell(260, 450, 22, 30, INK, 0); p.ell(340, 450, 22, 30, INK, 0); p.ell(300, 560, 30, 36, INK, 0);
+  const g = p.g; g.save(); g.strokeStyle = "#e0302c"; g.lineWidth = 46; g.beginPath(); g.arc(300, 520, 270, 0, 7); g.moveTo(110, 330); g.lineTo(490, 710); g.stroke(); g.restore(); };
+export const fxRings = (p) => { const g = p.g; g.save(); g.lineWidth = 40; g.strokeStyle = INK; for (const x of [240, 360]) { g.beginPath(); g.arc(x, 520, 120, 0, 7); g.stroke(); } g.lineWidth = 26; g.strokeStyle = "#f2c23a"; for (const x of [240, 360]) { g.beginPath(); g.arc(x, 520, 120, 0, 7); g.stroke(); } g.restore(); p.poly([[360, 400], [400, 340], [440, 400], [400, 440]], "#bfe8ff", 8); };
+export const fxBed = (p) => { p.poly(rrect(60, 520, 540, 760, 30), "#8a5a34", 12); p.poly(rrect(80, 460, 520, 600, 30), "#e9e2f2", 10); p.poly(rrect(300, 470, 520, 640, 30), "#c85a6a", 10); p.ell(160, 470, 80, 50, "#ffffff", 10); };
+export const fxBell = (p, t) => { const g = p.g; g.save(); g.translate(300, 300); g.rotate(Math.sin(t * 40) * 0.3); g.translate(-300, -300); p.poly([[180, 640], [210, 380], [300, 300], [390, 380], [420, 640]], "#f2c23a", 14); p.ell(300, 680, 50, 40, "#d9a020", 10); g.restore();
+  for (const s of [-1, 1]) for (let i = 0; i < 2; i++) p.stroke([[300 + s * (230 + i * 50), 380], [300 + s * (280 + i * 50), 340]], 12); };
+export const fxNotebook = (p, drawFn) => { p.poly([[80, 220], [520, 200], [540, 820], [70, 840]], "#ffffff", 12); for (let i = 0; i < 10; i++) p.stroke([[100, 300 + i * 52], [515, 292 + i * 52]], 5, "#9ab0d0"); p.stroke([[150, 210], [150, 835]], 6, "#e08080"); if (drawFn) { p.g.save(); p.g.translate(310, 520); p.g.scale(0.62, 0.62); p.g.translate(-300, -500); drawFn(p); p.g.restore(); } };
+export const fxDog6 = (p, t) => { const s = (i) => Math.sin(t * 12 + i * 1.3) * 30; p.ell(300, 520, 200, 110, "#c98a3e", 12); for (let i = 0; i < 6; i++) { const x = 150 + i * 60; p.stroke([[x, 600], [x + s(i), 760]], 34, INK); p.stroke([[x, 600], [x + s(i), 760]], 20, "#c98a3e"); }
+  p.ell(500, 420, 90, 80, "#c98a3e", 12); p.ell(540, 400, 14, 18, INK, 0); p.ell(585, 440, 18, 14, INK, 0); p.poly([[450, 360], [430, 280], [490, 340]], "#8a5a26", 10); p.stroke([[100, 500], [40, 420]], 20); };
+export const fxWorm = (p, t) => { const g = p.g; for (let i = 7; i >= 0; i--) p.ell(140 + i * 50, 560 + Math.sin(t * 8 + i * 0.8) * 30, 52, 52, i % 2 ? "#e080b0" : "#f0a0c8", 10);
+  for (const s of [-1, 1]) { g.save(); g.translate(330, 480); g.rotate(s * (0.5 + 0.35 * Math.sin(t * 20))); p.poly([[0, 0], [s * 160, -170], [s * 220, -40]], "#bfe8ff", 10); g.restore(); }
+  p.ell(500, 540, 70, 66, "#f0a0c8", 12); p.dot(520, 520, 12); p.dot(480, 520, 12); p.ell(545, 575, 18, 14, "#5a1e28", 6); };
+export const fxConfetti = (p, t) => { const c = ["#f2c23a", "#e0302c", "#3f6fb0", "#3cc060", "#e080b0"]; for (let i = 0; i < 26; i++) { const a = i * 2.4, r = ((t * 500 + i * 37) % 420); const x = 300 + Math.cos(a) * r, y = 500 + Math.sin(a) * r * 0.8; p.g.save(); p.g.translate(x, y); p.g.rotate(a + t * 5); p.poly([[-16, -10], [16, -10], [16, 10], [-16, 10]], c[i % 5], 4); p.g.restore(); } };
+export const fxEraser = (p) => { const g = p.g; g.save(); g.translate(300, 520); g.rotate(-0.35); p.poly(rrect(-250, -130, 250, 130, 30), "#f49ab0", 14); p.poly(rrect(-250, -130, -40, 130, 30), "#4a7ad0", 12); txt(p, "BORRACHA", 0, 0, 64, INK, 0); g.restore(); };
+export const fxWipe = (p, k) => { const g = p.g; g.save(); g.globalAlpha = 1; g.fillStyle = "#fbfbf6"; g.fillRect(0, 0, 600 * k, 1000); g.restore(); if (k > 0.02 && k < 0.98) { p.stroke([[600 * k, 0], [600 * k, 1000]], 16, "#f49ab0"); } };
+export const fxCrookedSchool = (p) => { p.poly([[90, 860], [120, 420], [300, 300], [470, 400], [500, 860]], "#e8d8a8", 14); p.poly([[90, 430], [300, 200], [520, 410], [300, 300]], "#c86a4a", 12);
+  for (const [x, y] of [[170, 500], [360, 480], [180, 680]]) p.poly([[x, y], [x + 90, y - 10], [x + 95, y + 80], [x + 5, y + 90]], "#7ab0d8", 10); p.poly([[340, 860], [345, 680], [430, 675], [440, 860]], "#8a5a34", 10);
+  p.stroke([[500, 860], [560, 860], [500, 560], [470, 560]], 16, INK); p.stroke([[500, 860], [560, 860], [500, 560]], 10, "#e0302c"); };

@@ -3,7 +3,7 @@
 //  BAKERY  (x 120, z 0)    street, padaria, oven, clothesline -> pao
 //  WELL    (x -120, z 0)   field with a cut-away well         -> caracol
 //  ROOM    (x 0, z 140)    small bedroom at night             -> meias
-export const SETS = { cinema: [0, 0, 0], bakery: [120, 0, 0], well: [-120, 0, 0], room: [0, 0, 140] };
+export const SETS = { cinema: [0, 0, 0], bakery: [120, 0, 0], well: [-120, 0, 0], room: [0, 0, 140], train: [0, 0, -240], school: [260, 0, 0] };
 
 export function buildWorld({ THREE, scene, P, T, toon, add, box, tbox }) {
   const world = new THREE.Group(); scene.add(world);
@@ -35,7 +35,7 @@ export function buildWorld({ THREE, scene, P, T, toon, add, box, tbox }) {
   gnd(-120, -60, 120, 100); gnd(-120, 80, 120, 140); gnd(-160 - 30, 0, 60, 30);
   // far hills + clouds
   const rt = P.rng(44);
-  for (let i = 0; i < 18; i++) { const a = rt() * Math.PI * 2, d = 260 + rt() * 160; const h = add(new THREE.SphereGeometry(50 + rt() * 40, 20, 10), i % 2 ? C('#7aa64c') : C('#86ad60'), Math.cos(a) * d, -14, Math.sin(a) * d, world, { cast: false }); h.scale.y = 0.45 + rt() * 0.3; }
+  for (let i = 0; i < 18; i++) { const a = rt() * Math.PI * 2, d = 520 + rt() * 160; const h = add(new THREE.SphereGeometry(50 + rt() * 40, 20, 10), i % 2 ? C('#7aa64c') : C('#86ad60'), Math.cos(a) * d, -14, Math.sin(a) * d, world, { cast: false }); h.scale.y = 0.45 + rt() * 0.3; }
   const clouds = [];
   { const r = P.rng(90); for (let i = 0; i < 16; i++) {
     const c = document.createElement('canvas'); c.width = 600; c.height = 400; const pen = new T.Pen(c.getContext('2d')); pen.ol = 0;
@@ -196,12 +196,101 @@ export function buildWorld({ THREE, scene, P, T, toon, add, box, tbox }) {
     torch = new THREE.SpotLight('#fff4d8', 0, 9, 0.45, 0.6, 1.2); torch.castShadow = false; scene.add(torch); scene.add(torch.target);
   }
 
+
+  // ================= TRAIN (exterior on rails, car interior, beach, church) =================
+  const trainG = new THREE.Group(); trainG.position.set(...SETS.train); world.add(trainG);
+  const trainMove = new THREE.Group(); trainG.add(trainMove);
+  {
+    const g = trainG;
+    // rails along x
+    for (const z of [-0.75, 0.75]) add(box(400, 0.12, 0.12), M.metal, 0, 0.12, z, g);
+    for (let i = -100; i < 100; i++) add(box(0.3, 0.08, 2.2), M.woodDark, i * 2, 0.04, 0, g, { cast: false });
+    // the train (moves along x by state)
+    const carTex = canvasTex(512, 256, (x, w, h) => { x.fillStyle = '#2f6a5a'; x.fillRect(0, 0, w, h); x.fillStyle = '#f2c23a'; x.fillRect(0, 180, w, 14);
+      for (let i = 0; i < 6; i++) { x.fillStyle = '#ffe9a0'; x.fillRect(20 + i * 82, 50, 60, 70); x.strokeStyle = '#1d2b28'; x.lineWidth = 6; x.strokeRect(20 + i * 82, 50, 60, 70); } });
+    for (let c = 0; c < 3; c++) { add(tbox(11, 3.2, 3, 2), toon({ map: carTex }), -6 - c * 11.6, 2.0, 0, trainMove); add(box(11.2, 0.3, 3.2), M.black, -6 - c * 11.6, 3.7, 0, trainMove);
+      for (const wx of [-4, 4]) for (const wz of [-1.1, 1.1]) { const wh = add(cyl(0.45, 0.45, 0.25, 14), M.black, -6 - c * 11.6 + wx, 0.5, wz, trainMove); wh.rotation.x = Math.PI / 2; } }
+    // locomotive
+    add(box(6, 2.6, 2.8), C('#c8302c'), 5.5, 1.9, 0, trainMove); add(box(3, 3.6, 3.0), C('#a82a26'), 3.2, 2.4, 0, trainMove);
+    add(box(1.6, 1.2, 0.05), C('#ffe9a0'), 3.2, 3.0, 1.52, trainMove, { cast: false });
+    add(cyl(0.4, 0.5, 1.4, 12), M.black, 7.4, 3.6, 0, trainMove); add(new THREE.SphereGeometry(0.35, 12, 8), C('#fff3a0'), 8.55, 2.2, 0, trainMove);
+    for (const wx of [4, 7]) for (const wz of [-1.1, 1.1]) { const wh = add(cyl(0.55, 0.55, 0.25, 14), M.black, wx, 0.6, wz, trainMove); wh.rotation.x = Math.PI / 2; }
+    for (const [x, z] of [[-30, -12], [-12, -16], [8, -14], [26, -11], [-44, 12], [40, 14]]) tree(x, z, 5, 0, g);
+    // car interior (cut-away, open towards +z) at z -30
+    const ci = new THREE.Group(); ci.position.set(0, 0, -30); g.add(ci);
+    const fl = add(new THREE.PlaneGeometry(14, 4), M.plank, 0, 0.02, 0, ci, { cast: false }); fl.rotation.x = -Math.PI / 2;
+    const wallT = canvasTex(1024, 256, (x, w, h) => { x.fillStyle = '#7a4a3a'; x.fillRect(0, 0, w, h); x.fillStyle = '#6a3c2e'; x.fillRect(0, 170, w, 86);
+      for (let i = 0; i < 6; i++) { x.fillStyle = '#16204a'; x.fillRect(40 + i * 165, 40, 120, 100); x.fillStyle = '#f4f0d8'; x.beginPath(); x.arc(60 + i * 165 + (i * 37 % 80), 60 + (i * 13 % 50), 3, 0, 7); x.fill(); x.strokeStyle = '#d9b04a'; x.lineWidth = 8; x.strokeRect(40 + i * 165, 40, 120, 100); } });
+    add(box(14, 3.2, 0.2), toon({ map: wallT }), 0, 1.6, -2.0, ci); add(box(14, 0.2, 4.2), C('#5a3a2a'), 0, 3.25, 0, ci, { cast: false });
+    for (const sx of [-7, 7]) add(box(0.2, 3.2, 4), C('#6a3c2e'), sx, 1.6, 0, ci);
+    for (let i = 0; i < 5; i++) { const x = -5.6 + i * 2.8; add(box(1.6, 0.45, 0.9), C('#8a2a3a'), x, 0.45, -1.3, ci); add(box(1.6, 1.0, 0.18), C('#8a2a3a'), x, 1.1, -1.72, ci); add(box(0.08, 0.5, 0.08), M.metal, x - 0.7, 0.2, -1.0, ci); add(box(0.08, 0.5, 0.08), M.metal, x + 0.7, 0.2, -1.0, ci); }
+    for (let i = 0; i < 4; i++) add(new THREE.SphereGeometry(0.14, 10, 8), C('#fff2c8'), -4.5 + i * 3, 3.05, -0.5, ci, { cast: false });
+    // beach at x +60
+    const be = new THREE.Group(); be.position.set(60, 0, -30); g.add(be);
+    const sand = add(new THREE.PlaneGeometry(40, 30), C('#f0d8a0'), 0, 0.03, 0, be, { cast: false }); sand.rotation.x = -Math.PI / 2;
+    const sea = add(new THREE.PlaneGeometry(80, 40), C('#3fa0c8'), 0, 0.05, -24, be, { cast: false }); sea.rotation.x = -Math.PI / 2;
+    for (let i = 0; i < 6; i++) { const f = add(box(8, 0.06, 0.4), M.white, -18 + i * 7, 0.07, -4.2 - (i % 2) * 0.5, be, { cast: false }); }
+    for (const [x, z] of [[-6, -1], [7, 1]]) { const p = new THREE.Group(); p.position.set(x, 0, z); be.add(p); const tr = add(cyl(0.15, 0.22, 4.5, 8), M.trunk, 0, 2.25, 0, p); tr.rotation.z = 0.15;
+      for (let k = 0; k < 6; k++) { const l = add(new THREE.SphereGeometry(1, 8, 6), M.leaf, Math.cos(k) * 1.1 + 0.6, 4.5, Math.sin(k) * 1.1, p); l.scale.set(1.3, 0.25, 0.5); l.rotation.y = k; } }
+    add(new THREE.CylinderGeometry(1.4, 0.02, 0.4, 16), C('#e0302c'), 2.5, 2.2, -1, be); add(cyl(0.04, 0.04, 2.2, 6), M.white, 2.5, 1.1, -1, be);
+    // church at x -60
+    const ch = new THREE.Group(); ch.position.set(-60, 0, -30); g.add(ch);
+    const cf = add(new THREE.PlaneGeometry(14, 14), C('#c8b48a'), 0, 0.02, 0, ch, { cast: false }); cf.rotation.x = -Math.PI / 2;
+    add(box(14, 7, 0.3), M.plaster, 0, 3.5, -5, ch); for (const sx of [-7, 7]) add(box(0.3, 7, 14), M.plaster2, sx, 3.5, 0, ch);
+    add(box(2.4, 3.6, 0.1), canvasTex ? toon({ map: canvasTex(128, 192, (x, w, h) => { const c = ['#c8302c', '#3f6fb0', '#f2c23a', '#3a8a4a']; for (let i = 0; i < 4; i++) for (let j = 0; j < 6; j++) { x.fillStyle = c[(i + j) % 4]; x.fillRect(i * 32, j * 32, 32, 32); } }) }) : M.blue, 0, 4.2, -4.82, ch, { cast: false });
+    add(box(3, 1.0, 1.0), M.white, 0, 0.5, -3.4, ch); add(box(3.2, 0.1, 1.1), C('#d9b04a'), 0, 1.02, -3.4, ch);
+    for (const sx of [-1.2, 1.2]) { add(cyl(0.2, 0.15, 0.5, 10), C('#d9b04a'), sx, 1.3, -3.4, ch); add(new THREE.SphereGeometry(0.3, 10, 8), C('#f4a0b8'), sx, 1.7, -3.4, ch); }
+    const rug = add(new THREE.PlaneGeometry(1.6, 12), M.red, 0, 0.03, 1.5, ch, { cast: false }); rug.rotation.x = -Math.PI / 2;
+    for (let r = 0; r < 4; r++) for (const sx of [-3.2, 3.2]) { add(box(3.4, 0.5, 0.6), M.wood, sx, 0.5, -0.6 + r * 1.8, ch); add(box(3.4, 0.9, 0.12), M.woodDark, sx, 0.9, -0.3 + r * 1.8, ch); }
+    // locomotive cab interior at z -60
+    const cb = new THREE.Group(); cb.position.set(0, 0, -60); g.add(cb);
+    const cbf = add(new THREE.PlaneGeometry(5, 4), M.metal, 0, 0.02, 0, cb, { cast: false }); cbf.rotation.x = -Math.PI / 2;
+    add(box(5, 3.2, 0.2), C('#a82a26'), 0, 1.6, -2, cb); add(box(3.0, 1.2, 0.05), new THREE.MeshBasicMaterial({ color: '#16204a' }), 0, 2.3, -1.88, cb, { cast: false });
+    for (const sx of [-2.5, 2.5]) add(box(0.2, 3.2, 4), C('#8a2420'), sx, 1.6, 0, cb);
+    add(box(3.2, 1.0, 0.7), M.black, 0, 0.9, -1.5, cb); for (let i = 0; i < 4; i++) add(cyl(0.14, 0.14, 0.05, 14), C('#fff2c8'), -1.1 + i * 0.7, 1.25, -1.13, cb).rotation.x = Math.PI / 2;
+    const lev = add(cyl(0.05, 0.05, 0.8, 8), M.metal, 1.2, 1.6, -1.3, cb); lev.rotation.z = 0.4;
+  }
+
+  // ================= SCHOOL (classroom, courtyard, canteen, white void) =================
+  const schoolG = new THREE.Group(); schoolG.position.set(...SETS.school); world.add(schoolG);
+  const schoolParts = {};
+  {
+    const g = schoolG;
+    // classroom at origin, open to +z
+    const cr = new THREE.Group(); g.add(cr); schoolParts.classroom = cr;
+    const fl = add(new THREE.PlaneGeometry(12, 10), M.plank, 0, 0.02, 0, cr, { cast: false }); fl.rotation.x = -Math.PI / 2;
+    const wT = toon({ map: canvasTex(256, 256, (x, w, h) => { x.fillStyle = '#e8d8a8'; x.fillRect(0, 0, w, h); x.fillStyle = '#7ab0a0'; x.fillRect(0, 170, w, 86); }) });
+    add(box(12, 4, 0.2), wT, 0, 2, -5, cr); for (const sx of [-6, 6]) add(box(0.2, 4, 10), wT, sx, 2, 0, cr);
+    add(box(5, 2, 0.1), C('#2f4a3a'), 0, 2.2, -4.85, cr); add(box(5.2, 0.12, 0.2), M.wood, 0, 1.15, -4.8, cr);
+    add(box(1.6, 0.8, 0.8), M.wood, -3.5, 0.4, -3.6, cr);
+    for (let r = 0; r < 3; r++) for (let c = 0; c < 3; c++) { const x = -3 + c * 3, z = -1.6 + r * 2.0; add(box(1.2, 0.08, 0.7), C('#d9b07a'), x, 0.75, z, cr); add(box(0.08, 0.75, 0.08), M.metal, x - 0.5, 0.37, z, cr); add(box(0.08, 0.75, 0.08), M.metal, x + 0.5, 0.37, z, cr);
+      add(box(0.5, 0.04, 0.4), M.white, x + 0.1, 0.8, z, cr, { cast: false }); }
+    add(cyl(0.3, 0.3, 0.1, 16), C('#d9b04a'), 4.5, 3.4, -4.85, cr).rotation.x = Math.PI / 2;
+    // courtyard (quadra) at +40
+    const pt = new THREE.Group(); pt.position.set(40, 0, 0); g.add(pt); schoolParts.courtyard = pt;
+    const qd = add(new THREE.PlaneGeometry(20, 12), toon({ map: canvasTex(512, 320, (x, w, h) => { x.fillStyle = '#3f8a6a'; x.fillRect(0, 0, w, h); x.strokeStyle = '#ffffff'; x.lineWidth = 6; x.strokeRect(20, 20, w - 40, h - 40); x.beginPath(); x.moveTo(w / 2, 20); x.lineTo(w / 2, h - 20); x.stroke(); x.beginPath(); x.arc(w / 2, h / 2, 50, 0, 7); x.stroke(); }) }), 0, 0.03, -2, pt, { cast: false }); qd.rotation.x = -Math.PI / 2;
+    for (const sx of [-9.5, 9.5]) { add(box(0.12, 1.6, 0.12), M.white, sx, 0.8, -3, pt); add(box(0.12, 1.6, 0.12), M.white, sx, 0.8, -1, pt); add(box(0.12, 0.12, 2.1), M.white, sx, 1.6, -2, pt); }
+    house(0, -14, 22, 6, 6, 0, M.plaster, '#c86a4a', pt);
+    add(box(6, 1.2, 0.15), signMat(768, 152, (x, w, h) => { x.fillStyle = '#3f6fb0'; x.fillRect(0, 0, w, h); inkText(x, 'ESCOLA', w / 2, h / 2, 100, '#f2c23a'); }), 0, 5.3, -10.9, pt);
+    // canteen at +80
+    const cn = new THREE.Group(); cn.position.set(80, 0, 0); g.add(cn); schoolParts.canteen = cn;
+    const cfl = add(new THREE.PlaneGeometry(12, 10), M.walk, 0, 0.02, 0, cn, { cast: false }); cfl.rotation.x = -Math.PI / 2;
+    add(box(12, 4, 0.2), M.plaster2, 0, 2, -5, cn); add(box(8, 1.1, 1), C('#d9b04a'), 0, 0.55, -3.2, cn);
+    add(box(5, 1.0, 0.12), signMat(640, 128, (x, w, h) => { x.fillStyle = '#c8302c'; x.fillRect(0, 0, w, h); inkText(x, 'CANTINA', w / 2, h / 2, 90, '#ffffff'); }), 0, 3.2, -4.85, cn);
+    for (let i = 0; i < 5; i++) add(new THREE.SphereGeometry(0.2, 10, 8), C(['#f2c23a', '#e0302c', '#3a8a4a'][i % 3]), -2 + i, 1.25, -3.2, cn);
+    // white void at -80 (big white disk)
+    const vd = new THREE.Group(); vd.position.set(-80, 0, 0); g.add(vd); schoolParts.void = vd;
+    const vf = add(new THREE.CircleGeometry(40, 32), new THREE.MeshBasicMaterial({ color: '#fbfbf6' }), 0, 0.05, 0, vd, { cast: false }); vf.rotation.x = -Math.PI / 2;
+  }
+
   const v3 = new THREE.Vector3();
   const state = (W, f) => {
     if (ovenGlow) { ovenGlow.material.color.set(W.ovenGlow ?? '#ff8a2a'); ovenGlow.visible = W.ovenGlow !== 'off'; ovenDoor.visible = W.ovenGlow === 'off'; }
     if (torch) { torch.intensity = W.torch ? W.torch.i : 0; if (W.torch) { torch.position.set(...W.torch.pos); torch.target.position.set(...W.torch.at); } }
     if (taxiLight) { taxiLight.visible = !!W.taxi; taxiLight.material.color.set(W.taxi && (f % 20 < 10) ? '#fff3a0' : '#c9a040'); }
     if (lampOn) lampOn.material.color.set(W.lamp ? '#fff2b8' : '#6a6458');
+    trainMove.position.x = W.trainX ?? 0;
+    for (const k in schoolParts) if (W.hide && k in W.hide) schoolParts[k].visible = !W.hide[k];
   };
   return { state, clouds, SETS, WELL };
 }
