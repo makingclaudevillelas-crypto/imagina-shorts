@@ -9,4 +9,4 @@
 | 2026-12-04 | 19:40 | escola-do-desenho | A escola onde o desenho ganha vida | YouTube agendado 19:40 (Zapier) | Reel agendado 19:40 |
 | 2026-12-04 | 21:00 | predio-da-idade | O prédio onde cada andar é um ano | YouTube agendado 21:00 (Zapier) | Reel agendado 21:00 |
 | 2026-12-04 | 23:00 | rio-das-palavras | O rio onde as palavras boiam | YouTube agendado 23:00 (Zapier) | Reel agendado 23:00 |
-| 2026-12-05 | 14:30 | (a definir) | (em produção) | | |
+| 2026-12-05 | 14:30 | serie-joaozinho-1 | (em produção) | | |
