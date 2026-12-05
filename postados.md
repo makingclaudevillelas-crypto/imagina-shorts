@@ -12,3 +12,4 @@
 | 2026-12-05 | 14:30 | serie-joaozinho-1 | Joãozinho e as curtidas – Parte 1 | https://www.youtube.com/watch?v=6v2djzpY0fk | Reel 18405605170163623 |
 | 2026-12-05 | 18:30 | serie-joaozinho-2 | Joãozinho e as curtidas – Parte 2 | https://www.youtube.com/watch?v=Eu26v67nuwc | Reel 18104719946429356 |
 | 2026-12-05 | 21:00 | serie-joaozinho-3 | Joãozinho e as curtidas – Parte 3 | pronto, publica 21:00 | pronto, publica 21:00 |
+| 2026-12-05 | 23:00 | serie-joaozinho-4? | (em produção) | | |
