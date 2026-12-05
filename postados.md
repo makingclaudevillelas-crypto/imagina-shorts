@@ -10,4 +10,4 @@
 | 2026-12-04 | 21:00 | predio-da-idade | O prédio onde cada andar é um ano | YouTube agendado 21:00 (Zapier) | Reel agendado 21:00 |
 | 2026-12-04 | 23:00 | rio-das-palavras | O rio onde as palavras boiam | YouTube agendado 23:00 (Zapier) | Reel agendado 23:00 |
 | 2026-12-05 | 14:30 | serie-joaozinho-1 | Joãozinho e as curtidas – Parte 1 | https://www.youtube.com/watch?v=6v2djzpY0fk | Reel 18405605170163623 |
-| 2026-12-05 | 18:30 | serie-joaozinho-2 | (em produção) | | |
+| 2026-12-05 | 18:30 | serie-joaozinho-2 | Joãozinho e as curtidas – Parte 2 | agendado 18:30 | agendado 18:30 |
