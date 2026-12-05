@@ -210,6 +210,8 @@ export const romanFront = (p, key, opts = {}) => {
   }
   faceFront(p, cx, hc, W, expr, facing, look, lid, helmet, skin, O.beard ? O.beard : O.moustache, !!O.stout);
   if (O.brows) for (const s of [-1, 1]) p.ell(cx + 7 * u * facing + s * 14 * u, hc - 20 * u, 11 * u, 5 * u, O.brows, 2 * u);
+  if (O.tufts) for (const s of [-1, 1]) p.ell(cx + s * 0.95 * H.a, hc - 0.05 * H.b, 0.2 * H.a, 0.28 * H.b, O.tufts, 3 * u);
+  if (O.shades) { const fx = cx + 7 * u * facing; for (const s of [-1, 1]) p.poly(rrect(fx + s * 13 * u - 11 * u, hc - 9 * u, fx + s * 13 * u + 11 * u, hc + 6 * u, 4 * u), O.shades, 2.5 * u); p.stroke([[fx - 3 * u, hc - 4 * u], [fx + 3 * u, hc - 4 * u]], 3 * u); for (const s of [-1, 1]) p.stroke([[fx + s * 7 * u, hc - 6 * u], [fx + s * 11 * u, hc - 2 * u]], 2 * u, "#ffffff88"); }
   if (O.beard) { // re-draw the mouth over the beard for open mouths
     if (expr === "shock" || expr === "snore") p.ell(cx + 8 * u * facing, hc + 22 * u, 6 * u, 7 * u, "#5a1e28", 2 * u);
   }

@@ -42,7 +42,13 @@ for f in range(N):
     a1 = sm((f - FC - 4) / 10); a2 = sm((f - F2 + 2) / 8)
     if END1:
         y = text_block(im, [(END1, 130, (255, 214, 92))], a1, 1250)
-        if END2: text_block(im, [(END2, 96, (255, 255, 255))], sm((f - FC - 14) / 10), y + 20)
+        if END2:
+            arrow = END2.endswith('↑'); t2 = END2.rstrip('↑ ').strip() if arrow else END2; a2e = sm((f - FC - 14) / 10)
+            y2 = text_block(im, [(t2, 96, (255, 255, 255))], a2e, y + 20)
+            if arrow and a2e > 0:  # Poppins has no arrow glyph: draw it
+                d = ImageDraw.Draw(im, 'RGBA'); cx, top = W // 2, y2 + 30; A = int(255 * a2e); bob = int(8 * __import__('math').sin(k * 0.3))
+                pts = [(cx, top - bob), (cx + 70, top + 80 - bob), (cx + 26, top + 80 - bob), (cx + 26, top + 170 - bob), (cx - 26, top + 170 - bob), (cx - 26, top + 80 - bob), (cx - 70, top + 80 - bob)]
+                d.polygon(pts, fill=(255, 214, 92, A), outline=(36, 23, 38, A), width=10)
     else:
         y = text_block(im, [('Tudo isso foi um', 88, (255, 255, 255)), ('pensamento, mas...', 88, (255, 255, 255))], a1, 1250)
         if a2 > 0: text_block(im, [('imagina se', 104, (255, 214, 92)), ('fosse verdade?', 104, (255, 214, 92))], a2, y + 30)

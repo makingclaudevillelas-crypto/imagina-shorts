@@ -3,7 +3,8 @@
 //  BAKERY  (x 120, z 0)    street, padaria, oven, clothesline -> pao
 //  WELL    (x -120, z 0)   field with a cut-away well         -> caracol
 //  ROOM    (x 0, z 140)    small bedroom at night             -> meias
-export const SETS = { cinema: [0, 0, 0], bakery: [120, 0, 0], well: [-120, 0, 0], room: [0, 0, 140], train: [0, 0, -240], school: [260, 0, 0], tower: [-260, 0, 0], river: [-260, 0, -420] };
+//  CAMPUS  (x 260, z 220)  faculdade: patio+chafariz, banheiro, sala de aula -> serie-joaozinho
+export const SETS = { cinema: [0, 0, 0], bakery: [120, 0, 0], well: [-120, 0, 0], room: [0, 0, 140], train: [0, 0, -240], school: [260, 0, 0], tower: [-260, 0, 0], river: [-260, 0, -420], campus: [260, 0, 220] };
 
 export function buildWorld({ THREE, scene, P, T, toon, add, box, tbox }) {
   const world = new THREE.Group(); scene.add(world);
@@ -334,6 +335,64 @@ export function buildWorld({ THREE, scene, P, T, toon, add, box, tbox }) {
     add(box(3, 0.2, 1.6), M.plank, 4.6, 0.3, -40, g); for (const sx of [3.4, 5.8]) add(cyl(0.1, 0.1, 1.2, 6), M.wood, sx, -0.2, -40.6, g);
   }
 
+
+  // ================= CAMPUS (serie-joaozinho: patio com chafariz, banheiro, sala de aula) =================
+  const campusG = new THREE.Group(); campusG.position.set(...SETS.campus); world.add(campusG);
+  const campusParts = {};
+  {
+    const g = campusG;
+    // --- patio at origin: faculty building at z -16, fountain at center, trees, benches
+    const pa = new THREE.Group(); g.add(pa); campusParts.patio = pa;
+    const pv = add(new THREE.PlaneGeometry(30, 26), toon({ map: canvasTex(256, 256, (x, w, h) => { x.fillStyle = '#d8cdb8'; x.fillRect(0, 0, w, h); x.strokeStyle = '#a89c86'; x.lineWidth = 4; for (let i = 0; i <= 8; i++) { x.beginPath(); x.moveTo(i * 32, 0); x.lineTo(i * 32, h); x.stroke(); x.beginPath(); x.moveTo(0, i * 32); x.lineTo(w, i * 32); x.stroke(); } }) }), 0, 0.02, -2, pa, { cast: false });
+    pv.rotation.x = -Math.PI / 2; pv.material.map.repeat.set(4, 3.5);
+    const fac = new THREE.Group(); fac.position.set(0, 0, -16); pa.add(fac);
+    add(tbox(26, 9, 6, 2), M.brick, 0, 4.5, 0, fac);
+    for (let r = 0; r < 2; r++) for (let c = 0; c < 7; c++) { if (r === 0 && c === 3) continue; add(box(1.6, 1.6, 0.1), M.window, -9 + c * 3, 2.4 + r * 3.4, 3.03, fac, { cast: false }); add(box(1.8, 0.15, 0.25), M.cream, -9 + c * 3, 1.55 + r * 3.4, 3.1, fac, { cast: false }); }
+    add(box(2.4, 2.8, 0.12), M.woodDark, 0, 1.4, 3.05, fac, { cast: false });
+    for (const sx of [-2, 2]) add(cyl(0.3, 0.34, 9.2, 14), M.cream, sx, 4.6, 3.6, fac);
+    add(box(6, 0.6, 1.4), M.cream, 0, 9.2, 3.4, fac);
+    add(box(9, 1.4, 0.15), signMat(1024, 160, (x, w, h) => { x.fillStyle = '#2f4a7a'; x.fillRect(0, 0, w, h); x.strokeStyle = '#f2c23a'; x.lineWidth = 10; x.strokeRect(8, 8, w - 16, h - 16); inkText(x, 'FACULDADE', w / 2, h / 2 + 4, 104, '#f2c23a'); }), 0, 7.6, 3.1, fac, { cast: false });
+    // fountain (chafariz)
+    const ch = new THREE.Group(); ch.position.set(0, 0, -3); pa.add(ch); campusParts.fountain = ch;
+    add(cyl(2.6, 2.8, 0.7, 28), M.stone, 0, 0.35, 0, ch);
+    const fw = add(cyl(2.3, 2.3, 0.08, 28), toon({ color: '#5aa6d6' }), 0, 0.62, 0, ch, { cast: false });
+    add(cyl(0.35, 0.5, 1.6, 14), M.stone, 0, 1.2, 0, ch); add(cyl(1.0, 0.6, 0.35, 20), M.stone, 0, 2.0, 0, ch);
+    const jet = add(new THREE.SphereGeometry(0.35, 12, 10), toon({ color: '#bfe6ff' }), 0, 2.4, 0, ch, { cast: false }); jet.scale.set(1, 1.6, 1); campusParts.jet = jet;
+    for (const [x, z] of [[-11, -9], [11, -9], [-12, 4], [12, 5]]) tree(x, z, 5, 0, pa);
+    for (const sx of [-6.5, 6.5]) { add(box(2.4, 0.12, 0.6), M.wood, sx, 0.5, -7.5, pa); for (const dx of [-1, 1]) add(box(0.1, 0.5, 0.5), M.metal, sx + dx, 0.25, -7.5, pa); }
+    for (const sx of [-14, 14]) house(sx, -14, 6, 6, 5, 0, M.plaster2, '#c86a4a', pa);
+    // --- bathroom at +40: tiled back wall with a mirror window; the "reflection" room sits behind it
+    const ba = new THREE.Group(); ba.position.set(40, 0, 0); g.add(ba); campusParts.bathroom = ba;
+    const tile = toon({ map: canvasTex(256, 256, (x, w, h) => { x.fillStyle = '#d6ecee'; x.fillRect(0, 0, w, h); x.strokeStyle = '#8fb8bc'; x.lineWidth = 5; for (let i = 0; i <= 4; i++) { x.beginPath(); x.moveTo(i * 64, 0); x.lineTo(i * 64, h); x.stroke(); x.beginPath(); x.moveTo(0, i * 64); x.lineTo(w, i * 64); x.stroke(); } }) });
+    tile.map.repeat.set(3, 2);
+    const bfl = add(new THREE.PlaneGeometry(8, 8), toon({ map: canvasTex(128, 128, (x, w, h) => { x.fillStyle = '#9ab0b8'; x.fillRect(0, 0, w, h); x.fillStyle = '#c8d8dc'; x.fillRect(0, 0, 64, 64); x.fillRect(64, 64, 64, 64); }) }), 0, 0.02, 0, ba, { cast: false }); bfl.rotation.x = -Math.PI / 2; bfl.material.map.repeat.set(8, 8);
+    // back wall in pieces around a mirror opening (x -1.1..1.1, y 1.0..2.9) at z -2
+    add(box(2.9, 4, 0.2), tile, -2.55, 2, -2, ba); add(box(2.9, 4, 0.2), tile, 2.55, 2, -2, ba);
+    add(box(2.2, 1.0, 0.2), tile, 0, 0.5, -2, ba); add(box(2.2, 1.1, 0.2), tile, 0, 3.45, -2, ba);
+    for (const sx of [-4, 4]) add(box(0.2, 4, 6), tile, sx, 2, 1, ba);
+    // mirror frame
+    add(box(2.4, 0.12, 0.16), M.metal, 0, 2.95, -1.9, ba); add(box(2.4, 0.12, 0.16), M.metal, 0, 0.98, -1.9, ba);
+    for (const sx of [-1.16, 1.16]) add(box(0.12, 2.05, 0.16), M.metal, sx, 1.96, -1.9, ba);
+    // reflection room behind the mirror (pale blue, mirrored tiles)
+    const rb = toon({ color: '#cfe6f0' });
+    add(box(4, 4, 0.2), tile, 0, 2, -6.2, ba); for (const sx of [-2, 2]) add(box(0.2, 4, 4.2), rb, sx, 2, -4.1, ba);
+    const rfl = add(new THREE.PlaneGeometry(4, 4.2), toon({ color: '#b8d4dc' }), 0, 0.03, -4.1, ba, { cast: false }); rfl.rotation.x = -Math.PI / 2;
+    // sink
+    add(box(1.6, 0.18, 0.7), M.white, 0, 0.92, -1.55, ba); add(cyl(0.12, 0.08, 0.9, 10), M.white, 0, 0.45, -1.6, ba); add(box(0.08, 0.3, 0.08), M.metal, 0, 1.15, -1.8, ba);
+    add(box(0.5, 0.05, 0.3), M.metal, 0, 0.96, -1.5, ba, { cast: false });
+    // --- classroom at +80 (open to +z): chalkboard, desks, teacher table
+    const sa = new THREE.Group(); sa.position.set(80, 0, 0); g.add(sa); campusParts.classroom = sa;
+    const sfl = add(new THREE.PlaneGeometry(14, 12), M.plank, 0, 0.02, 0, sa, { cast: false }); sfl.rotation.x = -Math.PI / 2;
+    const sw = toon({ map: canvasTex(256, 256, (x, w, h) => { x.fillStyle = '#e8e0cc'; x.fillRect(0, 0, w, h); x.fillStyle = '#5a7ab0'; x.fillRect(0, 180, w, 76); x.fillStyle = '#3f5a8a'; x.fillRect(0, 176, w, 6); }) });
+    add(box(14, 4.2, 0.2), sw, 0, 2.1, -6, sa); for (const sx of [-7, 7]) add(box(0.2, 4.2, 12), sw, sx, 2.1, 0, sa);
+    add(box(6, 2.1, 0.1), signMat(768, 270, (x, w, h) => { x.fillStyle = '#2f4a3a'; x.fillRect(0, 0, w, h); x.strokeStyle = '#ffffffcc'; x.lineWidth = 5; x.font = '700 54px Arial'; x.fillStyle = '#ffffffdd'; x.textAlign = 'left'; x.fillText('TCC - ENTREGA', 40, 80); x.fillText('SEXTA-FEIRA', 40, 150); x.beginPath(); x.moveTo(40, 190); x.lineTo(500, 190); x.stroke(); }), 0, 2.3, -5.85, sa, { cast: false });
+    add(box(6.2, 0.12, 0.22), M.wood, 0, 1.2, -5.8, sa);
+    add(box(2, 0.85, 0.9), M.woodDark, -4.2, 0.43, -4.2, sa);
+    for (let r = 0; r < 3; r++) for (let c = 0; c < 4; c++) { const x = -4.2 + c * 2.8, z = -2.0 + r * 2.1; add(box(1.3, 0.08, 0.7), C('#d9b07a'), x, 0.75, z, sa); for (const dx of [-0.55, 0.55]) add(box(0.08, 0.75, 0.08), M.metal, x + dx, 0.37, z, sa); }
+    for (const sx of [-6.85, 6.85]) for (const z of [-3, 1.5]) add(box(0.1, 1.6, 2.0), M.window, sx, 2.3, z, sa, { cast: false });
+    add(cyl(0.32, 0.32, 0.1, 16), M.white, 5, 3.5, -5.85, sa).rotation.x = Math.PI / 2;
+  }
+
   const v3 = new THREE.Vector3();
   const state = (W, f) => {
     if (ovenGlow) { ovenGlow.material.color.set(W.ovenGlow ?? '#ff8a2a'); ovenGlow.visible = W.ovenGlow !== 'off'; ovenDoor.visible = W.ovenGlow === 'off'; }
@@ -342,6 +401,7 @@ export function buildWorld({ THREE, scene, P, T, toon, add, box, tbox }) {
     if (lampOn) lampOn.material.color.set(W.lamp ? '#fff2b8' : '#6a6458');
     trainMove.position.x = W.trainX ?? 0;
     for (const k in schoolParts) if (W.hide && k in W.hide) schoolParts[k].visible = !W.hide[k];
+    if (campusParts.jet) { const j = 1 + 0.12 * Math.sin(f * 0.5); campusParts.jet.scale.set(1 / j, 1.6 * j, 1 / j); }
   };
   return { state, clouds, SETS, WELL };
 }

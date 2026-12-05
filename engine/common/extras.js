@@ -166,3 +166,48 @@ export const fxBowl = (p) => { p.poly([[120, 520], [480, 520], [420, 760], [180,
 export const fxLetters = (p, s, col = "#ffffff", px = 140) => { const g = p.g; g.save(); g.translate(300, 500); g.rotate(-0.06); g.translate(-300, -500); txt(p, s, 300, 500, px, col, 0.16); g.restore(); };
 export const fxNet = (p, inner) => { p.ell(300, 520, 240, 200, "#f6ecd8", 0); const g = p.g; g.save(); g.strokeStyle = INK; g.lineWidth = 5; for (let i = -6; i <= 6; i++) { g.beginPath(); g.moveTo(300 + i * 40 - 200, 320); g.lineTo(300 + i * 40 + 200, 720); g.stroke(); g.beginPath(); g.moveTo(300 + i * 40 + 200, 320); g.lineTo(300 + i * 40 - 200, 720); g.stroke(); } g.restore(); g.save(); g.globalCompositeOperation = "destination-in"; p.ell(300, 520, 240, 200, "#000", 0); g.restore(); p.ell(300, 520, 240, 200, null, 12); if (inner) inner(p); p.stroke([[300, 320], [300, 100]], 16); };
 export const fxMail = (p) => { p.poly(rrect(120, 380, 480, 640, 18), "#f4efe6", 12); p.stroke([[120, 390], [300, 530], [480, 390]], 12); txt(p, "FALIU", 300, 760, 90, "#e0302c", 0.14); };
+
+// ---------------- serie-joaozinho (Joãozinho e as curtidas) ----------------
+Object.assign(OUTFITS, {
+  joaozinho: { tunic: "#3f7fd0", skin: "#f5c9a0", hair: "#3b2a20" },
+  kleber: { tunic: "#e0b030", skin: "#c99067", hair: "#1e1714", shades: "#1e1a24" },
+  livia: { tunic: "#3a9a5a", skin: "#8a5a3c", hair: "#1e1714", dress: "#3a9a5a" },
+  otavio: { tunic: "#7a7f8a", skin: "#f3d6bb", tufts: "#d8d0c8", moustache: "#5a4a3a", stout: true },
+  neide: { tunic: "#c25a7a", skin: "#c99067", hair: "#e8e4dc", dress: "#c25a7a", apron: "#f4efe6" },
+  colega1: { tunic: "#c8302c", skin: "#f3d6bb", hair: "#a0522d" },
+  colega2: { tunic: "#8a4ab0", skin: "#c99067", hair: "#1e1714", dress: "#8a4ab0" },
+  colega3: { tunic: "#5d8a3a", skin: "#8a5a3c", cap: "#2a2430" },
+});
+/** heart (curtida) */
+export const fxHeart = (p, col = "#e0304c") => { const g = p.g; g.save(); g.beginPath(); g.moveTo(300, 820); g.bezierCurveTo(40, 620, 60, 280, 300, 400); g.bezierCurveTo(540, 280, 560, 620, 300, 820); g.closePath(); g.fillStyle = col; g.fill(); g.lineWidth = 16; g.strokeStyle = INK; g.lineJoin = "round"; g.stroke(); g.restore(); p.ell(200, 450, 40, 24, "#ffffff88", 0); };
+/** coin with value */
+export const fxCoin = (p, s = "R$1") => { p.ell(300, 500, 250, 250, "#f2c23a", 14); p.ell(300, 500, 200, 200, null, 8); txt(p, s, 300, 510, s.length > 3 ? 110 : 140, "#ffffff", 0.14); };
+/** top HUD: META R$ 4.000 · TEM R$ X (green / red when frozen) */
+export const fxCounter = (p, tem, col = "#3cc060") => {
+  p.poly(rrect(20, 330, 580, 670, 40), "#241726", 0); p.poly(rrect(30, 340, 570, 660, 34), "#fff6d8", 10);
+  txt(p, "META R$ 4.000", 300, 420, 74, INK, 0); p.poly(rrect(60, 480, 540, 630, 26), col, 8); txt(p, "TEM R$ " + tem, 300, 557, 86, "#ffffff", 0.14);
+};
+/** corner badge PARTE N */
+export const fxBadge = (p, s) => { const g = p.g; g.save(); g.translate(300, 500); g.rotate(-0.06); g.translate(-300, -500); p.poly(rrect(40, 380, 560, 620, 36), "#f2c23a", 14); txt(p, s, 300, 506, 120, INK, 0); g.restore(); };
+/** smartphone; inner(p) draws on the screen (screen box 150..450 x 190..790) */
+export const fxPhone = (p, inner, shake = 0) => { const g = p.g; g.save(); g.translate(300, 500); g.rotate(shake * 0.08); g.translate(-300, -500);
+  p.poly(rrect(120, 120, 480, 880, 54), "#2a2430", 14); p.poly(rrect(150, 190, 450, 790, 20), "#f4f1ea", 0); p.poly(rrect(250, 145, 350, 165, 10), "#55505e", 0);
+  if (inner) { g.save(); g.beginPath(); g.rect(150, 190, 300, 600); g.clip(); inner(p); g.restore(); }
+  if (shake) for (const s of [-1, 1]) for (let i = 0; i < 3; i++) p.stroke([[300 + s * (210 + i * 30), 380 + i * 90], [300 + s * (250 + i * 30), 360 + i * 90]], 12);
+  g.restore(); };
+/** phone screen: post with N likes */
+export const scrPost = (p, likes, img) => { p.poly([[150, 190], [450, 190], [450, 250], [150, 250]], "#ffffff", 0); p.ell(185, 220, 20, 20, "#3f7fd0", 4); txt(p, "joaozinho", 290, 222, 30, INK, 0);
+  p.poly([[150, 255], [450, 255], [450, 600], [150, 600]], "#a8d8f0", 0); if (img) img(p);
+  const g = p.g; g.save(); g.translate(200, 655); g.scale(0.16, 0.16); g.translate(-300, -560); fxHeart(p); g.restore(); txt(p, likes, 330, 655, 40, INK, 0); };
+/** DM card: avatar + name + message lines */
+export const fxDM = (p, name, lines, k = 1) => {
+  p.poly(rrect(20, 260, 580, 760, 40), "#ffffff", 12); p.ell(110, 350, 56, 56, "#b8b4be", 8); p.ell(110, 335, 20, 20, "#8a8690", 0); p.ell(110, 380, 34, 18, "#8a8690", 0);
+  txt(p, name, 300, 352, 56, INK, 0); p.stroke([[50, 425], [550, 425]], 5, "#d8d4dc");
+  let y = 500; for (const [s, px, col] of lines) { txt(p, s, 300, y, px, col || INK, col && col !== INK ? 0.12 : 0); y += px * 1.3; }
+};
+/** bills paper: rows [label, value] shown up to n */
+export const fxBills = (p, rows, n) => {
+  p.poly([[60, 120], [540, 110], [550, 900], [50, 910]], "#ffffff", 12); txt(p, "CONTAS", 300, 190, 70, "#e0302c", 0); p.stroke([[90, 245], [510, 240]], 6, "#e0302c");
+  rows.slice(0, n).forEach(([a, b], i) => { const y = 320 + i * 120; txt(p, a, 300, y, 46, INK, 0); txt(p, "R$ " + b, 300, y + 50, 50, "#e0302c", 0); });
+};
+export const fxDuck = (p, look = 0) => { p.ell(300, 640, 200, 130, "#f6f0dc", 12); p.ell(400 + look * 20, 470, 100, 100, "#f6f0dc", 12); p.poly([[480, 470], [570, 490], [480, 510]], "#f2a23a", 8); p.dot(420 + look * 20, 450, 14); p.stroke([[190, 620], [280, 660], [340, 620]], 10); };
