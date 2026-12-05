@@ -211,3 +211,10 @@ export const fxBills = (p, rows, n) => {
   rows.slice(0, n).forEach(([a, b], i) => { const y = 320 + i * 120; txt(p, a, 300, y, 46, INK, 0); txt(p, "R$ " + b, 300, y + 50, 50, "#e0302c", 0); });
 };
 export const fxDuck = (p, look = 0) => { p.ell(300, 640, 200, 130, "#f6f0dc", 12); p.ell(400 + look * 20, 470, 100, 100, "#f6f0dc", 12); p.poly([[480, 470], [570, 490], [480, 510]], "#f2a23a", 8); p.dot(420 + look * 20, 450, 14); p.stroke([[190, 620], [280, 660], [340, 620]], 10); };
+// serie-joaozinho-2: party banner + rubber stamp + tiny filming phone
+export const fxBanner = (p, l1, l2) => { const c = ["#e0302c", "#3f6fb0", "#f2c23a", "#3cc060", "#e080b0"]; p.stroke([[20, 330], [300, 380], [580, 330]], 8);
+  for (let i = 0; i < 7; i++) { const x = 60 + i * 80, y = 340 + Math.sin(i / 6 * Math.PI) * 45; p.poly([[x - 32, y], [x + 32, y], [x, y + 70]], c[i % 5], 6); }
+  p.poly(rrect(30, 460, 570, 720, 30), "#fff6d8", 12); txt(p, l1, 300, 540, 60, INK, 0); txt(p, l2, 300, 640, 50, "#3f6fb0", 0); };
+export const fxStamp = (p, s, px = 110) => { const g = p.g; g.save(); g.translate(300, 500); g.rotate(-0.22); g.translate(-300, -500);
+  g.lineWidth = 22; g.strokeStyle = "#e0302c"; g.strokeRect(50, 400, 500, 200); txt(p, s, 300, 506, px, "#e0302c", 0); g.restore(); };
+export const fxRec = (p) => { fxPhone(p, (pp) => { pp.poly([[150, 190], [450, 190], [450, 790], [150, 790]], "#3a3a48", 0); pp.ell(210, 250, 26, 26, "#e0302c", 0); txt(pp, "REC", 320, 252, 52, "#ffffff", 0); }); };

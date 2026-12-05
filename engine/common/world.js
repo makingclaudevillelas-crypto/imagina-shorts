@@ -3,7 +3,7 @@
 //  BAKERY  (x 120, z 0)    street, padaria, oven, clothesline -> pao
 //  WELL    (x -120, z 0)   field with a cut-away well         -> caracol
 //  ROOM    (x 0, z 140)    small bedroom at night             -> meias
-//  CAMPUS  (x 260, z 220)  faculdade: patio+chafariz, banheiro, sala de aula -> serie-joaozinho
+//  CAMPUS  (x 260, z 220)  faculdade: patio+chafariz, banheiro (+40), sala de aula (+80), bandejao (-45) -> serie-joaozinho
 export const SETS = { cinema: [0, 0, 0], bakery: [120, 0, 0], well: [-120, 0, 0], room: [0, 0, 140], train: [0, 0, -240], school: [260, 0, 0], tower: [-260, 0, 0], river: [-260, 0, -420], campus: [260, 0, 220] };
 
 export function buildWorld({ THREE, scene, P, T, toon, add, box, tbox }) {
@@ -391,6 +391,30 @@ export function buildWorld({ THREE, scene, P, T, toon, add, box, tbox }) {
     for (let r = 0; r < 3; r++) for (let c = 0; c < 4; c++) { const x = -4.2 + c * 2.8, z = -2.0 + r * 2.1; add(box(1.3, 0.08, 0.7), C('#d9b07a'), x, 0.75, z, sa); for (const dx of [-0.55, 0.55]) add(box(0.08, 0.75, 0.08), M.metal, x + dx, 0.37, z, sa); }
     for (const sx of [-6.85, 6.85]) for (const z of [-3, 1.5]) add(box(0.1, 1.6, 2.0), M.window, sx, 2.3, z, sa, { cast: false });
     add(cyl(0.32, 0.32, 0.1, 16), M.white, 5, 3.5, -5.85, sa).rotation.x = Math.PI / 2;
+    // --- bandejao (refeitorio) at -45: serving counter with pots, long table in the middle, open to +z
+    const bj = new THREE.Group(); bj.position.set(-45, 0, 0); g.add(bj); campusParts.bandejao = bj;
+    const bfl2 = add(new THREE.PlaneGeometry(18, 14), toon({ map: canvasTex(128, 128, (x, w, h) => { x.fillStyle = '#c8b89a'; x.fillRect(0, 0, w, h); x.fillStyle = '#b0a080'; x.fillRect(0, 0, 64, 64); x.fillRect(64, 64, 64, 64); }) }), 0, 0.02, 0, bj, { cast: false }); bfl2.rotation.x = -Math.PI / 2; bfl2.material.map.repeat.set(9, 7);
+    const bw = toon({ map: canvasTex(256, 256, (x, w, h) => { x.fillStyle = '#f0e6c8'; x.fillRect(0, 0, w, h); x.fillStyle = '#e07a3a'; x.fillRect(0, 170, w, 86); x.fillStyle = '#b85a2a'; x.fillRect(0, 166, w, 6); }) });
+    add(box(18, 4.6, 0.2), bw, 0, 2.3, -6.5, bj); for (const sx of [-9, 9]) add(box(0.2, 4.6, 13), bw, sx, 2.3, 0, bj);
+    add(box(7, 1.3, 0.12), signMat(1024, 190, (x, w, h) => { x.fillStyle = '#c8302c'; x.fillRect(0, 0, w, h); x.strokeStyle = '#f2c23a'; x.lineWidth = 10; x.strokeRect(8, 8, w - 16, h - 16); inkText(x, 'BANDEJÃO', w / 2, h / 2 + 6, 120, '#ffffff'); }), 0, 3.7, -6.35, bj, { cast: false });
+    add(box(4.2, 1.1, 0.1), signMat(768, 200, (x, w, h) => { x.fillStyle = '#2a2430'; x.fillRect(0, 0, w, h); x.font = '700 52px Arial'; x.fillStyle = '#ffffff'; x.textAlign = 'center'; x.fillText('HOJE: ARROZ, FEIJÃO', w / 2, 80); x.fillStyle = '#f2c23a'; x.fillText('E OVO  ·  R$ 3', w / 2, 150); }), -5.6, 3.3, -6.35, bj, { cast: false });
+    // serving counter (steel) with pots
+    add(box(12, 1.0, 1.2), M.metal, 0, 0.5, -4.6, bj); add(box(12.2, 0.1, 1.4), C('#c8d0d8'), 0, 1.05, -4.6, bj);
+    add(box(12, 0.08, 0.5), C('#d8dee4'), 0, 1.6, -4.2, bj, { cast: false });
+    for (const sx of [-5.9, 5.9]) add(cyl(0.04, 0.04, 0.6, 6), M.metal, sx, 1.33, -4.2, bj);
+    const pot = (x, col) => { add(cyl(0.42, 0.38, 0.4, 18), M.metal, x, 1.28, -4.75, bj); add(cyl(0.38, 0.38, 0.05, 18), C(col), x, 1.47, -4.75, bj, { cast: false }); };
+    pot(-3.6, '#5a3420'); pot(-2.4, '#f6f2e6'); pot(-1.2, '#f2c23a'); pot(0.0, '#7aa64c'); pot(1.2, '#c8302c');
+    // tray stack + juice machine
+    for (let i = 0; i < 6; i++) add(box(0.9, 0.04, 0.6), C(i % 2 ? '#e07a3a' : '#d06a2a'), 4.6, 1.12 + i * 0.05, -4.6, bj, { cast: false });
+    add(box(0.8, 1.1, 0.6), C('#f4efe6'), 3.2, 1.6, -4.7, bj); add(box(0.6, 0.5, 0.05), C('#f2a23a'), 3.2, 1.75, -4.38, bj, { cast: false });
+    // long table + benches in the middle (top at y 0.8) where he dances
+    add(box(6, 0.12, 1.3), C('#d9b07a'), 0, 0.8, 0, bj); for (const sx of [-2.6, 2.6]) for (const dz of [-0.5, 0.5]) add(box(0.1, 0.8, 0.1), M.metal, sx, 0.4, dz, bj);
+    for (const dz of [-1.1, 1.1]) { add(box(6, 0.08, 0.4), C('#c89a60'), 0, 0.45, dz, bj); for (const sx of [-2.6, 2.6]) add(box(0.08, 0.45, 0.3), M.metal, sx, 0.22, dz, bj); }
+    for (const [sx, sz] of [[-6.5, 2.5], [6.5, 2.5]]) { add(box(3, 0.1, 1.1), C('#d9b07a'), sx, 0.75, sz, bj); add(box(0.1, 0.75, 0.9), M.metal, sx, 0.37, sz, bj); }
+    // trays on the table
+    for (const tx of [-2, -0.6, 1.9]) add(box(0.7, 0.04, 0.5), C('#e07a3a'), tx, 0.88, 0.2, bj, { cast: false });
+    // windows on side walls
+    for (const sx of [-8.85, 8.85]) for (const z of [-2.5, 2]) add(box(0.1, 1.6, 2.2), M.window, sx, 2.4, z, bj, { cast: false });
   }
 
   const v3 = new THREE.Vector3();
