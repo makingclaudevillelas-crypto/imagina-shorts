@@ -11,5 +11,5 @@
 | 2026-12-04 | 23:00 | rio-das-palavras | O rio onde as palavras boiam | YouTube agendado 23:00 (Zapier) | Reel agendado 23:00 |
 | 2026-12-05 | 14:30 | serie-joaozinho-1 | Joãozinho e as curtidas – Parte 1 | https://www.youtube.com/watch?v=6v2djzpY0fk | Reel 18405605170163623 |
 | 2026-12-05 | 18:30 | serie-joaozinho-2 | Joãozinho e as curtidas – Parte 2 | https://www.youtube.com/watch?v=Eu26v67nuwc | Reel 18104719946429356 |
-| 2026-12-05 | 21:00 | serie-joaozinho-3 | Joãozinho e as curtidas – Parte 3 | pronto, publica 21:00 | pronto, publica 21:00 |
+| 2026-12-05 | 21:00 | serie-joaozinho-3 | Joãozinho e as curtidas – Parte 3 | https://www.youtube.com/watch?v=idsUXkAcbjM | Reel 18505029604128566 |
 | 2026-12-05 | 23:00 | serie-joaozinho-4? | (em produção) | | |
