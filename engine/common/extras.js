@@ -218,3 +218,16 @@ export const fxBanner = (p, l1, l2) => { const c = ["#e0302c", "#3f6fb0", "#f2c2
 export const fxStamp = (p, s, px = 110) => { const g = p.g; g.save(); g.translate(300, 500); g.rotate(-0.22); g.translate(-300, -500);
   g.lineWidth = 22; g.strokeStyle = "#e0302c"; g.strokeRect(50, 400, 500, 200); txt(p, s, 300, 506, px, "#e0302c", 0); g.restore(); };
 export const fxRec = (p) => { fxPhone(p, (pp) => { pp.poly([[150, 190], [450, 190], [450, 790], [150, 790]], "#3a3a48", 0); pp.ell(210, 250, 26, 26, "#e0302c", 0); txt(pp, "REC", 320, 252, 52, "#ffffff", 0); }); };
+// serie-joaozinho-4: coxinha, tears, post with any account name, phone crossed out, ice
+export const fxCoxinha = (p, x = 300, y = 520, k = 1) => { const g = p.g; g.save(); g.translate(x, y); g.scale(k, k); g.translate(-300, -520);
+  p.poly([[300, 250], [360, 330], [440, 520], [430, 640], [370, 720], [230, 720], [170, 640], [160, 520], [240, 330]], "#e0a040", 14);
+  for (let i = 0; i < 14; i++) p.ell(200 + (i * 73) % 220, 420 + (i * 131) % 260, 9, 7, "#b87424", 0); p.ell(250, 420, 30, 60, "#f4c870", 0); g.restore(); };
+export const fxTears = (p, t = 0) => { for (let i = 0; i < 4; i++) { const k = ((t * 0.06 + i * 0.25) % 1), x = i % 2 ? 420 + k * 60 : 180 - k * 60, y = 300 + k * 500;
+  p.poly([[x, y - 50], [x + 28, y + 10], [x, y + 36], [x - 28, y + 10]], "#8fd0ff", 8); } };
+export const scrPostN = (p, name, likes, img, av = "#3f7fd0") => { p.poly([[150, 190], [450, 190], [450, 250], [150, 250]], "#ffffff", 0); p.ell(185, 220, 20, 20, av, 4); txt(p, name, 300, 222, 28, INK, 0);
+  p.poly([[150, 255], [450, 255], [450, 600], [150, 600]], "#a8d8f0", 0); if (img) img(p);
+  const g = p.g; g.save(); g.translate(200, 655); g.scale(0.16, 0.16); g.translate(-300, -560); fxHeart(p, likes === "0" ? "#c8c4cc" : "#e0304c"); g.restore(); txt(p, likes, 340, 655, 40, INK, 0); };
+export const scrProfile = (p, name, segs) => { p.poly([[150, 190], [450, 190], [450, 790], [150, 790]], "#ffffff", 0); p.ell(300, 300, 60, 60, "#c8c4cc", 8); txt(p, name, 300, 400, 30, INK, 0);
+  txt(p, segs, 300, 470, 74, "#e0302c", 0.1); txt(p, "seguidores", 300, 530, 30, INK, 0); for (let r = 0; r < 2; r++) for (let c = 0; c < 3; c++) p.poly([[160 + c * 96, 580 + r * 96], [250 + c * 96, 580 + r * 96], [250 + c * 96, 670 + r * 96], [160 + c * 96, 670 + r * 96]], "#ece8f0", 0); };
+export const fxNoPhone = (p) => { fxPhone(p, null); p.stroke([[110, 180], [490, 820]], 70, INK); p.stroke([[110, 180], [490, 820]], 46, "#e0302c"); };
+export const fxIce = (p) => { p.poly([[80, 260], [520, 230], [550, 780], [60, 800]], "#bfe8ffcc", 14); p.stroke([[140, 330], [220, 300]], 18, "#ffffff"); p.stroke([[130, 400], [170, 385]], 14, "#ffffff"); };

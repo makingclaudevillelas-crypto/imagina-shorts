@@ -4,6 +4,7 @@
 //  WELL    (x -120, z 0)   field with a cut-away well         -> caracol
 //  ROOM    (x 0, z 140)    small bedroom at night             -> meias
 //  CAMPUS  (x 260, z 220)  faculdade: patio+chafariz, banheiro (+40), sala de aula (+80), bandejao (-45) -> serie-joaozinho
+//    + cantina (+120) -> serie-joaozinho-4
 export const SETS = { cinema: [0, 0, 0], bakery: [120, 0, 0], well: [-120, 0, 0], room: [0, 0, 140], train: [0, 0, -240], school: [260, 0, 0], tower: [-260, 0, 0], river: [-260, 0, -420], campus: [260, 0, 220] };
 
 export function buildWorld({ THREE, scene, P, T, toon, add, box, tbox }) {
@@ -415,6 +416,33 @@ export function buildWorld({ THREE, scene, P, T, toon, add, box, tbox }) {
     for (const tx of [-2, -0.6, 1.9]) add(box(0.7, 0.04, 0.5), C('#e07a3a'), tx, 0.88, 0.2, bj, { cast: false });
     // windows on side walls
     for (const sx of [-8.85, 8.85]) for (const z of [-2.5, 2]) add(box(0.1, 1.6, 2.2), M.window, sx, 2.4, z, bj, { cast: false });
+    // --- cantina da Dona Neide at +120 (serie-joaozinho-4): back wall + menu, glass counter with coxinhas, stools, little tables; open to +z
+    const ct = new THREE.Group(); ct.position.set(120, 0, 0); g.add(ct); campusParts.cantina = ct;
+    const cfl = add(new THREE.PlaneGeometry(14, 12), toon({ map: canvasTex(128, 128, (x, w, h) => { x.fillStyle = '#e8d6b0'; x.fillRect(0, 0, w, h); x.fillStyle = '#c0583a'; x.fillRect(0, 0, 64, 64); x.fillRect(64, 64, 64, 64); }) }), 0, 0.02, 0, ct, { cast: false }); cfl.rotation.x = -Math.PI / 2; cfl.material.map.repeat.set(7, 6);
+    const cw = toon({ map: canvasTex(256, 256, (x, w, h) => { x.fillStyle = '#f6e8c4'; x.fillRect(0, 0, w, h); x.fillStyle = '#3a8a6a'; x.fillRect(0, 176, w, 80); x.fillStyle = '#2a6a50'; x.fillRect(0, 172, w, 6); for (let i = 0; i < 8; i++) { x.fillStyle = i % 2 ? '#f2c23a' : '#e07a3a'; x.fillRect(i * 32, 0, 32, 14); } }) });
+    add(box(14, 4.4, 0.2), cw, 0, 2.2, -5.5, ct); for (const sx of [-7, 7]) add(box(0.2, 4.4, 11), cw, sx, 2.2, 0, ct);
+    add(box(6.4, 1.2, 0.12), signMat(1024, 192, (x, w, h) => { x.fillStyle = '#c8302c'; x.fillRect(0, 0, w, h); x.strokeStyle = '#f2c23a'; x.lineWidth = 10; x.strokeRect(8, 8, w - 16, h - 16); inkText(x, 'CANTINA DA NEIDE', w / 2, h / 2 + 6, 96, '#ffffff'); }), 0, 3.75, -5.35, ct, { cast: false });
+    add(box(2.6, 1.6, 0.1), signMat(512, 316, (x, w, h) => { x.fillStyle = '#2a2430'; x.fillRect(0, 0, w, h); x.font = '700 50px Arial'; x.textAlign = 'left'; const it = [['COXINHA', '5'], ['PASTEL', '6'], ['PÃO DE QUEIJO', '3'], ['CAFÉ', '2']]; it.forEach(([a, b], i) => { x.fillStyle = '#ffffff'; x.fillText(a, 24, 70 + i * 70); x.fillStyle = '#f2c23a'; x.textAlign = 'right'; x.fillText('R$ ' + b, w - 24, 70 + i * 70); x.textAlign = 'left'; }); }), -4.2, 2.6, -5.35, ct, { cast: false });
+    // shelves with bottles and jars (right side of back wall)
+    for (const sy of [1.9, 2.7]) { add(box(3, 0.08, 0.4), M.wood, 3.8, sy, -5.15, ct); for (let i = 0; i < 6; i++) add(cyl(0.11, 0.11, 0.42, 10), C(['#3cc060', '#e0302c', '#f2a23a', '#3f6fb0'][(i + (sy > 2 ? 1 : 0)) % 4]), 2.6 + i * 0.48, sy + 0.25, -5.1, ct); }
+    // old radio + coffee urn on the back bench (she never had a phone)
+    add(box(8, 0.9, 0.7), M.woodDark, 0, 0.45, -4.9, ct); add(box(8.2, 0.08, 0.8), C('#d9b07a'), 0, 0.92, -4.9, ct);
+    add(box(0.7, 0.45, 0.3), C('#8a5a34'), -1.8, 1.18, -4.9, ct); add(cyl(0.12, 0.12, 0.04, 12), M.metal, -1.62, 1.2, -4.74, ct, { cast: false }).rotation.x = Math.PI / 2;
+    add(cyl(0.28, 0.28, 0.75, 14), M.metal, 1.4, 1.33, -4.9, ct);
+    // glass counter: wooden base, glass case on top with coxinhas
+    add(box(6, 1.0, 1.0), C('#c0583a'), 0, 0.5, -2.4, ct); add(box(6.2, 0.08, 1.15), C('#e8d6b0'), 0, 1.04, -2.4, ct);
+    add(box(3.2, 0.06, 0.8), M.metal, -1.2, 1.1, -2.45, ct, { cast: false });
+    const cox = (x, y, z) => { const m = add(new THREE.ConeGeometry(0.11, 0.22, 10), C('#e0a040'), x, y, z, ct); add(new THREE.SphereGeometry(0.11, 10, 8), C('#e0a040'), x, y - 0.1, z, ct); return m; };
+    for (let i = 0; i < 6; i++) for (let r = 0; r < 2; r++) cox(-2.4 + i * 0.45, 1.28, -2.6 + r * 0.28);
+    // napkin holder + cash box on the free side of the counter
+    add(box(0.3, 0.25, 0.15), M.metal, 1.4, 1.2, -2.4, ct); add(box(0.6, 0.3, 0.45), C('#3f6fb0'), 2.4, 1.23, -2.45, ct);
+    // stools in front of the counter
+    for (const sx of [-1.8, 0.4, 2.4]) { add(cyl(0.28, 0.28, 0.08, 14), C('#e0302c'), sx, 0.78, -1.3, ct); add(cyl(0.05, 0.05, 0.75, 8), M.metal, sx, 0.38, -1.3, ct); }
+    // little round tables
+    for (const [tx, tz] of [[-4.5, 1.8], [4.5, 1.8], [-4.8, -0.6]]) { add(cyl(0.6, 0.6, 0.06, 18), C('#f4efe6'), tx, 0.78, tz, ct); add(cyl(0.06, 0.06, 0.78, 8), M.metal, tx, 0.39, tz, ct); }
+    // windows + hanging lamps
+    for (const sx of [-6.85, 6.85]) add(box(0.1, 1.6, 2.4), M.window, sx, 2.4, -0.5, ct, { cast: false });
+    for (const lx of [-2, 2]) { add(cyl(0.01, 0.01, 1.0, 4), M.black, lx, 3.9, -1.5, ct, { cast: false }); add(new THREE.ConeGeometry(0.35, 0.3, 14, 1, true), C('#3a8a6a'), lx, 3.3, -1.5, ct, { cast: false }); }
   }
 
   const v3 = new THREE.Vector3();
