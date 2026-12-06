@@ -255,3 +255,21 @@ export const fxShadowGuy = (p, who = "kleber", opts = {}) => { const g = p.g; g.
   g.save(); g.globalAlpha = 0.9; p.ell(250, 470, 10, 7, "#f6f0dc", 0); p.ell(300, 470, 10, 7, "#f6f0dc", 0); g.restore(); };
 export const fxCable = (p, t = 0) => { const g = p.g; g.save(); g.lineCap = "round"; g.beginPath(); g.moveTo(410, 560); g.bezierCurveTo(470, 700 + Math.sin(t) * 20, 600, 900, 520, 960); g.lineWidth = 34; g.strokeStyle = INK; g.stroke(); g.lineWidth = 18; g.strokeStyle = "#3f6fb0"; g.stroke(); g.restore();
   p.poly(rrect(380, 520, 450, 590, 10), "#f2c23a", 10); };
+
+// serie-joaozinho-6: graduation gowns + mortarboard drawn on top of the head
+Object.assign(OUTFITS, {
+  joaoBeca: { tunic: "#241f2e", skin: "#f5c9a0", hair: "#3b2a20" },
+  kleberBeca: { tunic: "#241f2e", skin: "#c99067", hair: "#1e1714", shades: "#1e1a24" },
+});
+export const romanGrad = (p, who, opts = {}) => { romanFront(p, who, opts);
+  const O = OUTFITS[who], H = headBlob(opts.seed ?? 3, 118, opts.facing || 0), HH = 2 * H.b, u = 2 * H.a / 100;
+  const torsoBot = 975 - 1.38 * HH - (opts.bob || 0) * HH, chin = torsoBot - (O.stout ? 1.12 : 1.08) * HH, hc = chin - H.b, top = hc - 0.78 * H.b, cx = 300;
+  p.poly([[cx - 0.62 * H.a, top + 22 * u], [cx + 0.62 * H.a, top + 22 * u], [cx + 0.58 * H.a, top - 2 * u], [cx - 0.58 * H.a, top - 2 * u]], "#241f2e", 3 * u);
+  p.poly([[cx - 1.25 * H.a, top - 6 * u], [cx, top - 30 * u], [cx + 1.25 * H.a, top - 6 * u], [cx, top + 16 * u]], "#2e2838", 3.5 * u);
+  p.stroke([[cx, top - 8 * u], [cx + 0.95 * H.a, top + 2 * u], [cx + 1.0 * H.a, top + 34 * u]], 2.6 * u, "#f2c23a"); p.ell(cx + 1.0 * H.a, top + 38 * u, 4 * u, 6 * u, "#f2c23a", 1.5 * u);
+  // diploma
+  if (opts.diploma) { const hx = cx + 0.95 * H.a * (opts.diploma > 0 ? 1 : -1); p.poly(rrect(hx - 50 * u, chin + 0.5 * HH, hx + 50 * u, chin + 0.5 * HH + 22 * u, 10 * u), "#f6f0dc", 3 * u); p.stroke([[hx - 6 * u, chin + 0.5 * HH], [hx - 6 * u, chin + 0.5 * HH + 22 * u]], 6 * u, "#c8302c"); }
+};
+export const fxWifiOk = (p) => { const g = p.g; g.save(); g.lineCap = "round";
+  for (const [r, w] of [[260, 46], [180, 46], [100, 46]]) { g.beginPath(); g.arc(300, 640, r, -Math.PI * 0.78, -Math.PI * 0.22); g.lineWidth = w + 24; g.strokeStyle = INK; g.stroke(); g.lineWidth = w; g.strokeStyle = "#3cc060"; g.stroke(); }
+  g.restore(); p.ell(300, 640, 40, 40, "#3cc060", 12); };

@@ -362,6 +362,12 @@ export function buildWorld({ THREE, scene, P, T, toon, add, box, tbox }) {
     for (const [x, z] of [[-11, -9], [11, -9], [-12, 4], [12, 5]]) tree(x, z, 5, 0, pa);
     for (const sx of [-6.5, 6.5]) { add(box(2.4, 0.12, 0.6), M.wood, sx, 0.5, -7.5, pa); for (const dx of [-1, 1]) add(box(0.1, 0.5, 0.5), M.metal, sx + dx, 0.25, -7.5, pa); }
     for (const sx of [-14, 14]) house(sx, -14, 6, 6, 5, 0, M.plaster2, '#c86a4a', pa);
+    // serie-joaozinho-6: graduation stage in front of the faculty (shown with W.grad)
+    const gr = new THREE.Group(); pa.add(gr); campusParts.grad = gr; gr.visible = false;
+    add(box(9, 0.5, 3.2), C('#2f4a7a'), 0, 0.25, -11.4, gr); add(box(9.2, 0.08, 3.4), C('#f2c23a'), 0, 0.52, -11.4, gr);
+    add(box(8, 1.3, 0.12), signMat(1024, 190, (x, w, h) => { x.fillStyle = '#c8302c'; x.fillRect(0, 0, w, h); x.strokeStyle = '#f2c23a'; x.lineWidth = 10; x.strokeRect(8, 8, w - 16, h - 16); inkText(x, 'FORMATURA 2026', w / 2, h / 2 + 6, 104, '#ffffff'); }), 0, 3.6, -12.9, gr, { cast: false });
+    for (const sx of [-4, 4]) add(cyl(0.06, 0.06, 3.6, 8), M.metal, sx, 1.8, -12.9, gr);
+    for (let r = 0; r < 2; r++) for (let c = 0; c < 6; c++) { const x = -3.75 + c * 1.5, z = 1.2 + r * 1.6; add(box(0.6, 0.08, 0.55), C('#f4efe6'), x, 0.5, z, gr); add(box(0.6, 0.6, 0.08), C('#f4efe6'), x, 0.8, z + 0.26, gr); for (const dx of [-0.25, 0.25]) add(box(0.05, 0.5, 0.05), M.metal, x + dx, 0.25, z, gr); }
     // --- bathroom at +40: tiled back wall with a mirror window; the "reflection" room sits behind it
     const ba = new THREE.Group(); ba.position.set(40, 0, 0); g.add(ba); campusParts.bathroom = ba;
     const tile = toon({ map: canvasTex(256, 256, (x, w, h) => { x.fillStyle = '#d6ecee'; x.fillRect(0, 0, w, h); x.strokeStyle = '#8fb8bc'; x.lineWidth = 5; for (let i = 0; i <= 4; i++) { x.beginPath(); x.moveTo(i * 64, 0); x.lineTo(i * 64, h); x.stroke(); x.beginPath(); x.moveTo(0, i * 64); x.lineTo(w, i * 64); x.stroke(); } }) });
@@ -443,6 +449,8 @@ export function buildWorld({ THREE, scene, P, T, toon, add, box, tbox }) {
     // windows + hanging lamps
     for (const sx of [-6.85, 6.85]) add(box(0.1, 1.6, 2.4), M.window, sx, 2.4, -0.5, ct, { cast: false });
     for (const lx of [-2, 2]) { add(cyl(0.01, 0.01, 1.0, 4), M.black, lx, 3.9, -1.5, ct, { cast: false }); add(new THREE.ConeGeometry(0.35, 0.3, 14, 1, true), C('#3a8a6a'), lx, 3.3, -1.5, ct, { cast: false }); }
+    // serie-joaozinho-6: WI-FI password board on the cantina wall (left of the shelves)
+    add(box(2.0, 1.1, 0.1), signMat(640, 352, (x, w, h) => { x.fillStyle = '#fff6d8'; x.fillRect(0, 0, w, h); x.strokeStyle = '#241726'; x.lineWidth = 14; x.strokeRect(7, 7, w - 14, h - 14); inkText(x, 'WI-FI', w / 2, 100, 96, '#3f6fb0'); inkText(x, 'coxinha123', w / 2, 240, 92, '#c8302c'); }), 1.3, 2.75, -5.35, ct, { cast: false });
     // --- sala 12 at +160 (serie-joaozinho-5): small dim office/classroom, door plate "SALA 12", desk, window with dawn, open to +z
     const s12 = new THREE.Group(); s12.position.set(160, 0, 0); g.add(s12); campusParts.sala12 = s12;
     const s12f = add(new THREE.PlaneGeometry(12, 12), M.plank, 0, 0.02, 0, s12, { cast: false }); s12f.rotation.x = -Math.PI / 2;
@@ -480,6 +488,7 @@ export function buildWorld({ THREE, scene, P, T, toon, add, box, tbox }) {
     trainMove.position.x = W.trainX ?? 0;
     for (const k in schoolParts) if (W.hide && k in W.hide) schoolParts[k].visible = !W.hide[k];
     if (campusParts.lamps) for (const l of campusParts.lamps) { l.material.color.set(W.lampsOff ? '#4a4650' : '#fff6c8'); l.material.emissiveIntensity = W.lampsOff ? 0 : 0.6; }
+    if (campusParts.grad) campusParts.grad.visible = !!W.grad;
     if (campusParts.jet) { const j = 1 + 0.12 * Math.sin(f * 0.5); campusParts.jet.scale.set(1 / j, 1.6 * j, 1 / j); }
   };
   return { state, clouds, SETS, WELL };
