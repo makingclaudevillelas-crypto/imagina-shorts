@@ -231,3 +231,27 @@ export const scrProfile = (p, name, segs) => { p.poly([[150, 190], [450, 190], [
   txt(p, segs, 300, 470, 74, "#e0302c", 0.1); txt(p, "seguidores", 300, 530, 30, INK, 0); for (let r = 0; r < 2; r++) for (let c = 0; c < 3; c++) p.poly([[160 + c * 96, 580 + r * 96], [250 + c * 96, 580 + r * 96], [250 + c * 96, 670 + r * 96], [160 + c * 96, 670 + r * 96]], "#ece8f0", 0); };
 export const fxNoPhone = (p) => { fxPhone(p, null); p.stroke([[110, 180], [490, 820]], 70, INK); p.stroke([[110, 180], [490, 820]], 46, "#e0302c"); };
 export const fxIce = (p) => { p.poly([[80, 260], [520, 230], [550, 780], [60, 800]], "#bfe8ffcc", 14); p.stroke([[140, 330], [220, 300]], 18, "#ffffff"); p.stroke([[130, 400], [170, 385]], 14, "#ffffff"); };
+// serie-joaozinho-5: swivel chair (back -> turn -> front with Otavio seated), live screen, wifi down, silhouette holding a cable
+const chairBack = (p) => { p.poly(rrect(150, 300, 450, 760, 60), "#2a2430", 14); p.poly(rrect(185, 335, 415, 725, 44), "#3a3242", 0); };
+const chairBase = (p) => { p.stroke([[300, 840], [300, 930]], 30, INK); p.stroke([[300, 840], [300, 930]], 18, "#8a8690");
+  for (const [x, y] of [[130, 965], [470, 965], [210, 950], [390, 950]]) { p.stroke([[300, 935], [x, y]], 26, INK); p.stroke([[300, 935], [x, y]], 14, "#8a8690"); p.ell(x, y, 18, 14, INK, 0); } };
+export const fxChair = (p, k, who = "otavio", opts = {}) => { // k: 0 back view, 0..1 turning (squash), 1 front with sitter
+  const g = p.g, front = k >= 0.5, sx = Math.max(0.04, Math.abs(Math.cos(k * Math.PI)));
+  chairBase(p); g.save(); g.translate(300, 0); g.scale(sx, 1); g.translate(-300, 0);
+  if (!front) { chairBack(p); p.poly(rrect(130, 740, 470, 850, 30), "#2a2430", 14); }
+  else { chairBack(p); g.save(); g.beginPath(); g.rect(0, 0, 600, 800); g.clip(); g.translate(24, 208); g.scale(0.92, 0.92); romanFront(p, who, opts); g.restore();
+    p.poly(rrect(120, 740, 480, 850, 30), "#3a3242", 14); for (const x of [110, 490]) p.poly(rrect(x - 30, 640, x + 30, 780, 20), "#2a2430", 10); }
+  g.restore(); };
+export const scrLive = (p, viewers, likes, dark = 0) => { p.poly([[150, 190], [450, 190], [450, 790], [150, 790]], dark ? "#08060c" : "#3a5a8a", 0);
+  if (dark) { txt(p, "SEM", 300, 440, 64, "#ffffff", 0); txt(p, "CONEXÃO", 300, 520, 56, "#ffffff", 0); return; }
+  p.poly(rrect(170, 340, 430, 560, 14), "#2f4a3a", 6); txt(p, "TCC", 300, 420, 70, "#ffffff", 0); p.stroke([[200, 480], [400, 480]], 6, "#ffffffaa"); p.stroke([[200, 515], [360, 515]], 6, "#ffffffaa");
+  p.poly(rrect(165, 205, 285, 255, 12), "#e0302c", 0); txt(p, "AO VIVO", 225, 231, 28, "#ffffff", 0);
+  p.poly(rrect(295, 205, 440, 255, 12), "#00000088", 0); txt(p, "👁 " + viewers, 368, 231, 30, "#ffffff", 0);
+  const gg = p.g; gg.save(); gg.translate(215, 720); gg.scale(0.18, 0.18); gg.translate(-300, -560); fxHeart(p); gg.restore(); txt(p, likes, 330, 720, 46, "#ffffff", 0.1); };
+export const fxWifiX = (p) => { const g = p.g; g.save(); g.lineCap = "round";
+  for (const [r, w] of [[260, 46], [180, 46], [100, 46]]) { g.beginPath(); g.arc(300, 640, r, -Math.PI * 0.78, -Math.PI * 0.22); g.lineWidth = w + 24; g.strokeStyle = INK; g.stroke(); g.lineWidth = w; g.strokeStyle = "#b8b4be"; g.stroke(); }
+  g.restore(); p.ell(300, 640, 40, 40, "#b8b4be", 12); p.stroke([[150, 300], [450, 700]], 70, INK); p.stroke([[450, 300], [150, 700]], 70, INK); p.stroke([[150, 300], [450, 700]], 46, "#e0302c"); p.stroke([[450, 300], [150, 700]], 46, "#e0302c"); };
+export const fxShadowGuy = (p, who = "kleber", opts = {}) => { const g = p.g; g.save(); romanFront(p, who, opts); g.globalCompositeOperation = "source-atop"; g.fillStyle = "#120c18"; g.fillRect(0, 0, 600, 1000); g.restore();
+  g.save(); g.globalAlpha = 0.9; p.ell(250, 470, 10, 7, "#f6f0dc", 0); p.ell(300, 470, 10, 7, "#f6f0dc", 0); g.restore(); };
+export const fxCable = (p, t = 0) => { const g = p.g; g.save(); g.lineCap = "round"; g.beginPath(); g.moveTo(410, 560); g.bezierCurveTo(470, 700 + Math.sin(t) * 20, 600, 900, 520, 960); g.lineWidth = 34; g.strokeStyle = INK; g.stroke(); g.lineWidth = 18; g.strokeStyle = "#3f6fb0"; g.stroke(); g.restore();
+  p.poly(rrect(380, 520, 450, 590, 10), "#f2c23a", 10); };

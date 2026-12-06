@@ -4,7 +4,7 @@
 //  WELL    (x -120, z 0)   field with a cut-away well         -> caracol
 //  ROOM    (x 0, z 140)    small bedroom at night             -> meias
 //  CAMPUS  (x 260, z 220)  faculdade: patio+chafariz, banheiro (+40), sala de aula (+80), bandejao (-45) -> serie-joaozinho
-//    + cantina (+120) -> serie-joaozinho-4
+//    + cantina (+120) -> serie-joaozinho-4; sala 12 (+160) + corredor (+200) -> serie-joaozinho-5
 export const SETS = { cinema: [0, 0, 0], bakery: [120, 0, 0], well: [-120, 0, 0], room: [0, 0, 140], train: [0, 0, -240], school: [260, 0, 0], tower: [-260, 0, 0], river: [-260, 0, -420], campus: [260, 0, 220] };
 
 export function buildWorld({ THREE, scene, P, T, toon, add, box, tbox }) {
@@ -443,6 +443,32 @@ export function buildWorld({ THREE, scene, P, T, toon, add, box, tbox }) {
     // windows + hanging lamps
     for (const sx of [-6.85, 6.85]) add(box(0.1, 1.6, 2.4), M.window, sx, 2.4, -0.5, ct, { cast: false });
     for (const lx of [-2, 2]) { add(cyl(0.01, 0.01, 1.0, 4), M.black, lx, 3.9, -1.5, ct, { cast: false }); add(new THREE.ConeGeometry(0.35, 0.3, 14, 1, true), C('#3a8a6a'), lx, 3.3, -1.5, ct, { cast: false }); }
+    // --- sala 12 at +160 (serie-joaozinho-5): small dim office/classroom, door plate "SALA 12", desk, window with dawn, open to +z
+    const s12 = new THREE.Group(); s12.position.set(160, 0, 0); g.add(s12); campusParts.sala12 = s12;
+    const s12f = add(new THREE.PlaneGeometry(12, 12), M.plank, 0, 0.02, 0, s12, { cast: false }); s12f.rotation.x = -Math.PI / 2;
+    const s12w = toon({ map: canvasTex(256, 256, (x, w, h) => { x.fillStyle = '#b8b0c8'; x.fillRect(0, 0, w, h); x.fillStyle = '#5a4a7a'; x.fillRect(0, 180, w, 76); x.fillStyle = '#3f3260'; x.fillRect(0, 176, w, 6); }) });
+    add(box(12, 4.2, 0.2), s12w, 0, 2.1, -5, s12); for (const sx of [-6, 6]) add(box(0.2, 4.2, 10), s12w, sx, 2.1, 0, s12);
+    add(box(1.4, 2.6, 0.1), M.woodDark, -3.6, 1.3, -4.88, s12, { cast: false });
+    add(box(1.3, 0.5, 0.08), signMat(512, 200, (x, w, h) => { x.fillStyle = '#f2c23a'; x.fillRect(0, 0, w, h); x.strokeStyle = '#241726'; x.lineWidth = 12; x.strokeRect(6, 6, w - 12, h - 12); inkText(x, 'SALA 12', w / 2, h / 2 + 4, 110, '#241726', '#241726', 0); }), -3.6, 2.95, -4.84, s12, { cast: false });
+    add(box(2.6, 1.8, 0.1), toon({ color: '#f4b880' }), 2.6, 2.4, -4.88, s12, { cast: false });
+    add(box(0.08, 1.8, 0.14), M.woodDark, 2.6, 2.4, -4.82, s12, { cast: false }); add(box(2.6, 0.08, 0.14), M.woodDark, 2.6, 2.4, -4.82, s12, { cast: false });
+    add(box(2.4, 0.1, 1.1), M.woodDark, 0.4, 0.8, -3.2, s12); for (const dx of [-1.1, 1.1]) add(box(0.1, 0.8, 1.0), M.woodDark, 0.4 + dx, 0.4, -3.2, s12);
+    add(box(0.5, 0.06, 0.35), M.cream, -0.3, 0.88, -3.2, s12, { cast: false }); add(cyl(0.08, 0.08, 0.18, 10), M.red, 1.2, 0.94, -3.3, s12);
+    for (let i = 0; i < 4; i++) add(box(0.3, 0.06 + (i % 2) * 0.03, 0.4), C(['#c8302c', '#3f6fb0', '#3a8a4a', '#f2c23a'][i]), 1.0, 0.88 + i * 0.07, -3.0, s12, { cast: false });
+    add(box(3, 0.08, 0.35), M.wood, -3.5, 2.0, -4.75, s12); for (let i = 0; i < 7; i++) add(box(0.2, 0.5, 0.3), C(['#c8302c', '#3f6fb0', '#3a8a4a', '#f2c23a', '#8a4ab0'][i % 5]), -4.7 + i * 0.4, 2.29, -4.75, s12, { cast: false });
+    // --- corredor at +200 (serie-joaozinho-5): long hallway toward -z, doors on both walls, ceiling lamps (can go dark), COORDENACAO door
+    const co = new THREE.Group(); co.position.set(200, 0, 0); g.add(co); campusParts.corredor = co;
+    const cof = add(new THREE.PlaneGeometry(4.4, 34), toon({ map: canvasTex(128, 128, (x, w, h) => { x.fillStyle = '#c8c0b0'; x.fillRect(0, 0, w, h); x.fillStyle = '#a89e8c'; x.fillRect(0, 0, 64, 64); x.fillRect(64, 64, 64, 64); }) }), 0, 0.02, -13, co, { cast: false }); cof.rotation.x = -Math.PI / 2; cof.material.map.repeat.set(2, 16);
+    const cow = toon({ map: canvasTex(256, 256, (x, w, h) => { x.fillStyle = '#ece4cc'; x.fillRect(0, 0, w, h); x.fillStyle = '#3f6fb0'; x.fillRect(0, 186, w, 70); x.fillStyle = '#2f5590'; x.fillRect(0, 182, w, 6); }) });
+    for (const sx of [-2.2, 2.2]) add(box(0.2, 3.4, 34), cow, sx, 1.7, -13, co);
+    add(box(4.4, 3.4, 0.2), cow, 0, 1.7, -30, co); add(box(4.4, 0.1, 34), C('#f4efe6'), 0, 3.4, -13, co, { cast: false });
+    for (let i = 0; i < 6; i++) for (const s of [-1, 1]) { const z = -4 - i * 4.4 + (s > 0 ? 1.6 : 0); add(box(0.1, 2.3, 1.1), C(i % 2 ? '#8a5a34' : '#5a3a24'), s * 2.08, 1.15, z, co, { cast: false }); add(box(0.08, 0.35, 0.6), M.white, s * 2.06, 2.6, z, co, { cast: false }); }
+    add(box(0.08, 0.5, 1.9), signMat(760, 200, (x, w, h) => { x.fillStyle = '#c8302c'; x.fillRect(0, 0, w, h); x.strokeStyle = '#f2c23a'; x.lineWidth = 10; x.strokeRect(6, 6, w - 12, h - 12); inkText(x, 'COORDENAÇÃO', w / 2, h / 2 + 4, 92, '#ffffff'); }), -2.04, 2.65, -1.4, co, { cast: false }).rotation.y = 0;
+    add(box(0.1, 2.3, 1.2), M.woodDark, -2.08, 1.15, -1.4, co, { cast: false });
+    const lamps = []; for (let i = 0; i < 7; i++) lamps.push(add(box(0.5, 0.06, 1.2), toon({ color: '#fff6c8', emissive: '#fff2b0', emissiveIntensity: 0.6 }), 0, 3.33, -1 - i * 4.2, co, { cast: false }));
+    campusParts.lamps = lamps;
+    // network rack + router at the far end (the cable)
+    add(box(0.8, 1.6, 0.5), M.black, 1.4, 0.8, -29.6, co); add(box(0.6, 0.12, 0.3), C('#3f6fb0'), 1.4, 1.75, -29.6, co, { cast: false });
   }
 
   const v3 = new THREE.Vector3();
@@ -453,6 +479,7 @@ export function buildWorld({ THREE, scene, P, T, toon, add, box, tbox }) {
     if (lampOn) lampOn.material.color.set(W.lamp ? '#fff2b8' : '#6a6458');
     trainMove.position.x = W.trainX ?? 0;
     for (const k in schoolParts) if (W.hide && k in W.hide) schoolParts[k].visible = !W.hide[k];
+    if (campusParts.lamps) for (const l of campusParts.lamps) { l.material.color.set(W.lampsOff ? '#4a4650' : '#fff6c8'); l.material.emissiveIntensity = W.lampsOff ? 0 : 0.6; }
     if (campusParts.jet) { const j = 1 + 0.12 * Math.sin(f * 0.5); campusParts.jet.scale.set(1 / j, 1.6 * j, 1 / j); }
   };
   return { state, clouds, SETS, WELL };
