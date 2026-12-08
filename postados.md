@@ -15,3 +15,4 @@
 | 2026-12-05 | 23:00 | serie-joaozinho-4 | Joãozinho e as curtidas – Parte 4 | https://www.youtube.com/watch?v=XnX9yqMA3DE | Reel 17960492586325615 |
 | 2026-12-06 | 14:30 | serie-joaozinho-5 | Joãozinho e as curtidas – Parte 5 | https://www.youtube.com/watch?v=SsXSux5dBNs | Reel 18116579465615053 |
 | 2026-12-06 | 18:30 | serie-joaozinho-6 | Joãozinho e as curtidas – Parte 6 (final) | https://www.youtube.com/watch?v=zFwtO1gx0-A | Reel 18009159458793308 |
+| 2026-12-08 | 21:00 | (a definir) | (em produção) | | |
