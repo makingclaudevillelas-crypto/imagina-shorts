@@ -273,3 +273,54 @@ export const romanGrad = (p, who, opts = {}) => { romanFront(p, who, opts);
 export const fxWifiOk = (p) => { const g = p.g; g.save(); g.lineCap = "round";
   for (const [r, w] of [[260, 46], [180, 46], [100, 46]]) { g.beginPath(); g.arc(300, 640, r, -Math.PI * 0.78, -Math.PI * 0.22); g.lineWidth = w + 24; g.strokeStyle = INK; g.stroke(); g.lineWidth = w; g.strokeStyle = "#3cc060"; g.stroke(); }
   g.restore(); p.ell(300, 640, 40, 40, "#3cc060", 12); };
+
+// ---------------- serie-natal (Especial de Natal do Joãozinho) ----------------
+Object.assign(OUTFITS, {
+  voCida: { tunic: "#4a6a9a", skin: "#f3cfae", hair: "#eeeae2", dress: "#4a6a9a" },
+  donoLoja: { tunic: "#2f6a4a", skin: "#f3d6bb", hair: "#5a3b2a", moustache: "#5a3b2a", apron: "#e8c88a", stout: true },
+  joaoNoel: { tunic: "#d22c2c", skin: "#f5c9a0", hair: "#3b2a20", stout: true },
+  joaoKid: { tunic: "#3f7fd0", skin: "#f5c9a0", hair: "#3b2a20" },
+});
+/** geometry of romanFront's head/torso, with the same tilt applied to p.rot (head) */
+const natalHead = (p, who, opts) => { const O = OUTFITS[who], H = headBlob(opts.seed ?? 3, 118, opts.facing || 0), HH = 2 * H.b, u = 2 * H.a / 100, cx = 300;
+  const torsoBot = 975 - 1.38 * HH - (opts.bob || 0) * HH, chin = torsoBot - (O.stout ? 1.12 : 1.08) * HH, hc = chin - H.b, hipY = torsoBot - 0.12 * HH;
+  const tilt = opts.tilt || 0, Ah = tilt + (opts.headTilt || 0), [cpx, cpy] = rotAbout([cx, chin], rad(tilt), [cx, hipY]);
+  return { H, HH, u, cx, torsoBot, chin, hc, hipY, body: tilt ? [rad(tilt), cx, hipY] : null, head: Ah ? [rad(Ah), cx, chin, cpx - cx, cpy - chin] : null }; };
+const santaHat = (p, h) => { const { H, u, cx, hc } = h, y = hc - 0.5 * H.b; p.rot = h.head;
+  p.poly([[cx - 0.95 * H.a, y], [cx - 0.6 * H.a, y - 0.75 * H.b], [cx + 0.1 * H.a, y - 1.15 * H.b], [cx + 0.95 * H.a, y - 0.75 * H.b], [cx + 1.3 * H.a, y - 0.15 * H.b], [cx + 1.05 * H.a, y - 0.2 * H.b], [cx + 0.9 * H.a, y]], "#d22c2c", 5 * u);
+  p.poly(rrect(cx - 1.12 * H.a, y - 0.16 * H.b, cx + 1.12 * H.a, y + 0.2 * H.b, 12 * u), "#ffffff", 4.5 * u); p.ell(cx + 1.24 * H.a, y - 0.08 * H.b, 13 * u, 13 * u, "#ffffff", 4 * u); p.rot = null; };
+/** any character with a Santa hat; opts.beard adds a cotton beard */
+export const romanNoel = (p, who, opts = {}) => { romanFront(p, who, opts); const h = natalHead(p, who, opts), { H, u, cx, hc } = h;
+  if (opts.cotton) { p.rot = h.head; const y = hc + 0.62 * H.b; for (const [dx, dy, r] of [[-0.75, -0.1, 0.3], [0.75, -0.1, 0.3], [-0.45, 0.28, 0.34], [0.45, 0.28, 0.34], [0, 0.5, 0.42]]) p.ell(cx + dx * H.a, y + dy * H.b, r * H.a, r * H.a, "#ffffff", 4 * u);
+    for (const [dx, dy, r] of [[-0.4, 0.2, 0.28], [0.4, 0.2, 0.28], [0, 0.4, 0.34], [-0.72, -0.1, 0.2], [0.72, -0.1, 0.2]]) p.ell(cx + dx * H.a, y + dy * H.b, r * H.a, r * H.a, "#ffffff", 0); p.rot = null; }
+  santaHat(p, h); };
+/** vó Cida: white bun, round glasses, red shawl */
+export const romanVo = (p, opts = {}) => { const who = "voCida", h = natalHead(p, who, opts), { H, HH, u, cx, hc, chin } = h;
+  p.rot = h.head; p.ell(cx, hc - 1.12 * H.b, 0.42 * H.a, 0.36 * H.b, "#eeeae2", 5 * u); p.rot = null;
+  romanFront(p, who, opts);
+  p.rot = h.body; p.poly([[cx - 0.3 * H.a, chin + 0.02 * HH], [cx + 0.3 * H.a, chin + 0.02 * HH], [cx + 0.98 * H.a, chin + 0.3 * HH], [cx + 0.9 * H.a, chin + 0.46 * HH], [cx + 0.08 * H.a, chin + 0.3 * HH], [cx, chin + 0.62 * HH], [cx - 0.08 * H.a, chin + 0.3 * HH], [cx - 0.9 * H.a, chin + 0.46 * HH], [cx - 0.98 * H.a, chin + 0.3 * HH]], "#c8302c", 4.5 * u);
+  p.rot = h.head; for (const s of [-1, 1]) p.ell(cx + s * 0.36 * H.a, hc + 0.02 * H.b, 0.3 * H.a, 0.3 * H.a, null, 3.4 * u); p.stroke([[cx - 0.06 * H.a, hc], [cx + 0.06 * H.a, hc]], 3.4 * u); p.rot = null; };
+/** top HUD of the Christmas series: badge + R$ x / R$ 500 bar + FALTAM n DIAS */
+export const fxNatalHud = (p, parte, val, meta, dias) => {
+  p.poly(rrect(14, 376, 586, 478, 30), "#c8262a", 0); p.poly(rrect(14, 376, 586, 478, 30), null, 12); p.poly(rrect(24, 386, 576, 468, 22), null, 5, "#f2c23a");
+  txt(p, "ESPECIAL DE NATAL · " + parte, 300, 430, 31, "#ffe08a", 0.16);
+  p.poly(rrect(14, 492, 366, 624, 28), "#fff6d8", 10); txt(p, "R$ " + val + " / R$ " + meta, 190, 530, 38, INK, 0);
+  p.poly(rrect(40, 562, 340, 604, 18), "#d8cfb8", 7); const k = Math.min(1, val / meta); if (k > 0.03) p.poly(rrect(43, 565, 43 + 294 * k, 601, Math.min(16, 140 * k)), "#3cc060", 0);
+  p.poly(rrect(380, 492, 586, 624, 28), "#24406a", 10); txt(p, "FALTAM", 483, 526, 32, "#ffffff", 0); txt(p, dias, 483, 580, 46, "#f2c23a", 0.12); };
+/** hypothetical-result panel: title, amount, animated bar */
+export const fxSeDer = (p, title, amount, k, col = "#3cc060") => { p.poly(rrect(20, 330, 580, 670, 40), "#fff6d8", 12); txt(p, title, 300, 400, 43, "#e0302c", 0); txt(p, amount, 300, 500, 100, col, 0.14);
+  p.poly(rrect(60, 580, 540, 634, 24), "#d8cfb8", 9); if (k > 0.02) p.poly(rrect(64, 584, 64 + 472 * k, 630, Math.min(20, 200 * k)), col, 0); };
+export const fxPig = (p, sad = 0, sq = 0) => { const g = p.g; g.save(); g.translate(300, 760); g.scale(1 + sq * 0.12, 1 - sq * 0.12); g.translate(-300, -760);
+  for (const x of [190, 250, 360, 420]) p.poly(rrect(x - 26, 690, x + 26, 790, 12), "#e080a0", 10); p.stroke([[82, 520], [50, 490], [74, 462], [100, 486]], 16);
+  p.ell(300, 560, 220, 170, "#f4a0b8", 13); p.poly([[370, 430], [430, 340], [470, 450]], "#e080a0", 11); p.ell(500, 570, 52, 62, "#f4b8c8", 11); p.dot(486, 570, 9); p.dot(516, 570, 9);
+  p.dot(418, 520, 14); if (sad) { p.stroke([[390, 655], [420, 635], [450, 655]], 10); p.stroke([[392, 482], [432, 492]], 9); } else p.stroke([[390, 635], [420, 655], [450, 635]], 10);
+  p.poly(rrect(230, 396, 350, 418, 10), INK, 0); g.restore(); };
+/** red accordion, k = bellows opening 0..1 */
+export const fxSanfona = (p, k = 0.4, a = 0) => { const g = p.g; g.save(); g.translate(300, 500); g.rotate(a); const w = 80 + 110 * k, n = 9;
+  for (let i = 0; i < n; i++) { const x0 = -w + 2 * w * i / n, x1 = -w + 2 * w * (i + 1) / n, o = i % 2 ? 14 : 0; p.poly([[x0, -120 + o], [x1, -134 + (14 - o)], [x1, 134 - (14 - o)], [x0, 120 - o]], i % 2 ? "#7a1a22" : "#2a2430", 6); }
+  for (const s of [-1, 1]) { const x = s * (w + 42); p.poly(rrect(x - 48, -160, x + 48, 160, 22), "#d82a2c", 12); p.poly(rrect(x - 34, -146, x + 34, -126, 8), "#f2c23a", 0); p.poly(rrect(x - 34, 126, x + 34, 146, 8), "#f2c23a", 0); }
+  const kx = w + 42; p.poly(rrect(kx - 2, -112, kx + 40, 112, 6), "#ffffff", 7); for (let i = 0; i < 8; i++) { p.stroke([[kx, -84 + i * 28], [kx + 38, -84 + i * 28]], 4); if (i % 7 !== 2 && i % 7 !== 6) p.poly([[kx, -78 + i * 28], [kx + 20, -78 + i * 28], [kx + 20, -62 + i * 28], [kx, -62 + i * 28]], INK, 0); }
+  for (let i = 0; i < 3; i++) for (let j = 0; j < 6; j++) p.ell(-w - 64 + i * 22, -90 + j * 36, 7, 7, "#fff6d8", 3); g.restore(); };
+export const fxRifa = (p) => { const g = p.g; g.save(); g.translate(300, 500); g.rotate(-0.08); p.poly(rrect(-250, -130, 250, 130, 18), "#f2c23a", 12); p.stroke([[110, -120], [110, 120]], 8); txt(p, "RIFA", -70, -24, 110, "#e0302c", 0.12); txt(p, "R$ 2", -70, 76, 54, INK, 0); txt(p, "07", 180, 4, 76, INK, 0); g.restore(); };
+export const fxKnit = (p, t = 0) => { p.poly([[190, 480], [410, 480], [430, 720], [170, 720]], "#3a8a4a", 12); for (let i = 0; i < 5; i++) p.stroke([[200, 520 + i * 42], [405, 520 + i * 42]], 7, i % 2 ? "#ffffff" : "#e0302c"); const d = Math.sin(t) * 22;
+  p.stroke([[150, 380 + d], [330, 500]], 16); p.stroke([[450, 380 - d], [270, 500]], 16); p.stroke([[150, 380 + d], [330, 500]], 7, "#f2c23a"); p.stroke([[450, 380 - d], [270, 500]], 7, "#f2c23a"); };
