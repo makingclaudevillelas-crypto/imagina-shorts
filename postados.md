@@ -16,4 +16,4 @@
 | 2026-12-06 | 14:30 | serie-joaozinho-5 | Joãozinho e as curtidas – Parte 5 | https://www.youtube.com/watch?v=SsXSux5dBNs | Reel 18116579465615053 |
 | 2026-12-06 | 18:30 | serie-joaozinho-6 | Joãozinho e as curtidas – Parte 6 (final) | https://www.youtube.com/watch?v=zFwtO1gx0-A | Reel 18009159458793308 |
 | 2026-12-20 | 18:30 | serie-natal-1 | Joãozinho – Especial de Natal, Parte 1 | https://www.youtube.com/watch?v=cuOjNYaXfcc | Reel 18133324096925456 |
-| 2026-12-21 | 12:00 | serie-centavo-1 | Nessa cidade, 1 centavo compra um carro 😳 \| Parte 1 (playlist PLNoTaLh9r6m0) | agendado 12:00 | agendado 12:00 |
+| 2026-12-21 | 12:00 | serie-centavo-1 | Nessa cidade, 1 centavo compra um carro 😳 \| Parte 1 (playlist PLNoTaLh9r6m0) | https://www.youtube.com/watch?v=QyzQJX7Lysw | Reel 17920543452490323 |
