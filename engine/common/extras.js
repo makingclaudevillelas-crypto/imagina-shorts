@@ -18,11 +18,12 @@ const txt = (p, s, x, y, px, fill = "#ffffff", lw = 0.16, stroke = INK) => {
   const g = p.g; g.save(); g.font = `900 ${px}px Arial Black, Arial, sans-serif`; g.textAlign = "center"; g.textBaseline = "middle"; g.lineJoin = "round";
   if (lw) { g.lineWidth = px * lw; g.strokeStyle = stroke; g.strokeText(s, x, y); } g.fillStyle = fill; g.fillText(s, x, y); g.restore();
 };
+const lines0 = (p, s, y, px, col) => txt(p, s, 300, y + px * 0.62, px, col || INK, col && col !== INK ? 0.14 : 0);
 /** text label on a rounded plate (price tags, signs, numbers). lines: array of [text, px, color] */
 export const fxLabel = (p, lines, bg = "#fff6d8", w = 520, h = 0) => {
   const H = h || lines.reduce((a, l) => a + l[1] * 1.25, 0) + 60, y0 = 500 - H / 2;
   if (bg) p.poly(rrect(300 - w / 2, y0, 300 + w / 2, y0 + H, 36), bg, 12);
-  let y = y0 + 30; for (const [s, px, col] of lines) { txt(p, s, 300, y + px * 0.62, px, col || INK, col && col !== INK ? 0.14 : 0); y += px * 1.25; }
+  let y = y0 + 30; for (let [s, px, col] of lines) { p.g.font = `900 ${px}px Arial Black, Arial, sans-serif`; const mw = p.g.measureText(s).width; if (mw > w - 56) { y += px * 0.6 * (1 - (w - 56) / mw); lines0(p, s, y, px * (w - 56) / mw, col); y += px * 1.25 - px * 0.6 * (1 - (w - 56) / mw); continue; } txt(p, s, 300, y + px * 0.62, px, col || INK, col && col !== INK ? 0.14 : 0); y += px * 1.25; }
 };
 /** big floating number / word with ink outline (no plate) */
 export const fxBig = (p, s, px = 300, fill = "#ffffff") => txt(p, s, 300, 500, px, fill, 0.14);
@@ -295,10 +296,10 @@ export const romanNoel = (p, who, opts = {}) => { romanFront(p, who, opts); cons
     for (const [dx, dy, r] of [[-0.4, 0.2, 0.28], [0.4, 0.2, 0.28], [0, 0.4, 0.34], [-0.72, -0.1, 0.2], [0.72, -0.1, 0.2]]) p.ell(cx + dx * H.a, y + dy * H.b, r * H.a, r * H.a, "#ffffff", 0); p.rot = null; }
   santaHat(p, h); };
 /** vó Cida: white bun, round glasses, red shawl */
-export const romanVo = (p, opts = {}) => { const who = "voCida", h = natalHead(p, who, opts), { H, HH, u, cx, hc, chin } = h;
+export const romanVo = (p, opts = {}) => { const who = opts.who || "voCida", h = natalHead(p, who, opts), { H, HH, u, cx, hc, chin } = h;
   p.rot = h.head; p.ell(cx, hc - 1.12 * H.b, 0.42 * H.a, 0.36 * H.b, "#eeeae2", 5 * u); p.rot = null;
   romanFront(p, who, opts);
-  p.rot = h.body; p.poly([[cx - 0.3 * H.a, chin + 0.02 * HH], [cx + 0.3 * H.a, chin + 0.02 * HH], [cx + 0.98 * H.a, chin + 0.3 * HH], [cx + 0.9 * H.a, chin + 0.46 * HH], [cx + 0.08 * H.a, chin + 0.3 * HH], [cx, chin + 0.62 * HH], [cx - 0.08 * H.a, chin + 0.3 * HH], [cx - 0.9 * H.a, chin + 0.46 * HH], [cx - 0.98 * H.a, chin + 0.3 * HH]], "#c8302c", 4.5 * u);
+  p.rot = h.body; p.poly([[cx - 0.3 * H.a, chin + 0.02 * HH], [cx + 0.3 * H.a, chin + 0.02 * HH], [cx + 0.98 * H.a, chin + 0.3 * HH], [cx + 0.9 * H.a, chin + 0.46 * HH], [cx + 0.08 * H.a, chin + 0.3 * HH], [cx, chin + 0.62 * HH], [cx - 0.08 * H.a, chin + 0.3 * HH], [cx - 0.9 * H.a, chin + 0.46 * HH], [cx - 0.98 * H.a, chin + 0.3 * HH]], opts.shawl || "#c8302c", 4.5 * u);
   p.rot = h.head; for (const s of [-1, 1]) p.ell(cx + s * 0.36 * H.a, hc + 0.02 * H.b, 0.3 * H.a, 0.3 * H.a, null, 3.4 * u); p.stroke([[cx - 0.06 * H.a, hc], [cx + 0.06 * H.a, hc]], 3.4 * u); p.rot = null; };
 /** top HUD of the Christmas series: badge + R$ x / R$ 500 bar + FALTAM n DIAS */
 export const fxNatalHud = (p, parte, val, meta, dias) => {
@@ -324,3 +325,37 @@ export const fxSanfona = (p, k = 0.4, a = 0) => { const g = p.g; g.save(); g.tra
 export const fxRifa = (p) => { const g = p.g; g.save(); g.translate(300, 500); g.rotate(-0.08); p.poly(rrect(-250, -130, 250, 130, 18), "#f2c23a", 12); p.stroke([[110, -120], [110, 120]], 8); txt(p, "RIFA", -70, -24, 110, "#e0302c", 0.12); txt(p, "R$ 2", -70, 76, 54, INK, 0); txt(p, "07", 180, 4, 76, INK, 0); g.restore(); };
 export const fxKnit = (p, t = 0) => { p.poly([[190, 480], [410, 480], [430, 720], [170, 720]], "#3a8a4a", 12); for (let i = 0; i < 5; i++) p.stroke([[200, 520 + i * 42], [405, 520 + i * 42]], 7, i % 2 ? "#ffffff" : "#e0302c"); const d = Math.sin(t) * 22;
   p.stroke([[150, 380 + d], [330, 500]], 16); p.stroke([[450, 380 - d], [270, 500]], 16); p.stroke([[150, 380 + d], [330, 500]], 7, "#f2c23a"); p.stroke([[450, 380 - d], [270, 500]], 7, "#f2c23a"); };
+
+// ---------------- serie-centavo (A cidade do centavo) ----------------
+Object.assign(OUTFITS, {
+  caio: { tunic: "#f7cf2e", skin: "#c99067", hair: "#2b1d18" },
+  voCaio: { tunic: "#7a5aa8", skin: "#c99067", hair: "#eeeae2", dress: "#7a5aa8" },
+  gari: { tunic: "#f07a1e", skin: "#8a5a3c", cap: "#f07a1e", moustache: "#2a2430", stout: true },
+  pasteleiro: { tunic: "#f4efe6", skin: "#f3d6bb", cap: "#ffffff", apron: "#e0302c", moustache: "#5a3b2a", stout: true },
+  menino: { tunic: "#3cb0a0", skin: "#f5c9a0", cap: "#3f6fb0" },
+  guarda: { tunic: "#2a3a5a", skin: "#c99067", cap: "#2a3a5a", shades: "#1e1a24", stout: true },
+  madame: { tunic: "#d0447a", skin: "#f5c9a0", hair: "#a0522d", dress: "#d0447a" },
+  vendCarro: { tunic: "#2a3a8a", skin: "#f5c9a0", hair: "#5a3b2a", moustache: "#5a3b2a" },
+});
+/** 2D coin drawn at (x,y) radius r: kind "real" (gold) or "cent" (copper) */
+export const drawCoin = (p, x, y, r, kind = "real") => { const G = kind === "real"; p.ell(x, y, r, r, G ? "#f8cc3a" : "#dc8a4a", Math.max(5, r * 0.09)); p.ell(x, y, r * 0.82, r * 0.82, null, Math.max(2, r * 0.04)); txt(p, G ? "1" : "1¢", x, y + (G ? -r * 0.12 : r * 0.05), r * (G ? 0.95 : 0.85), "#fff8dc", 0.12, "#5a3410"); if (G) txt(p, "REAL", x, y + r * 0.5, r * 0.36, "#fff8dc", 0.14, "#5a3410"); p.ell(x - r * 0.5, y - r * 0.55, r * 0.14, r * 0.08, "#ffffffbb", 0); };
+const drawTweezers = (p, x, y, s, u, coin = true) => { const X = (a) => x + s * a * u, Y = (b) => y - b * u; for (const [w, c] of [[8.5, INK], [5, "#d4dce4"]]) { p.stroke([[X(-2), Y(-14)], [X(-9), Y(16)], [X(-1.5), Y(48)]], w * u, c); p.stroke([[X(-2), Y(-14)], [X(8), Y(16)], [X(1.5), Y(48)]], w * u, c); } if (coin) drawCoin(p, X(0), Y(60), 15 * u, "cent"); };
+/** character holding props. opts.prop: [{k:'pinca'|'pincaV'|'coin'|'coinHead'|'broom'|'wallet', side:1|-1}]; opts.chain = gold chain */
+export const romanCent = (p, who, opts = {}) => {
+  const h = natalHead(p, who, opts), { H, HH, u, cx, chin, hc, torsoBot } = h, O = OUTFITS[who], Ta = 0.3774 * 2 * H.a * (O.stout ? 1.12 : 1);
+  const hand = (side) => { const pose = side < 0 ? opts.L : opts.R, X = (k) => cx + side * (Ta * 1.1 + k * u), s1 = chin + 0.12 * HH; switch (pose) { case "up": return [X(22), s1 - 0.75 * HH]; case "thumb": return [X(44), s1 - 0.12 * HH]; case "point": return [X(62), s1 - 0.1 * HH]; case "lift": return [X(4), s1 - 0.82 * HH]; case "reach": return [X(82), s1 - 0.5 * HH - (opts.lift || 0) * 0.62 * HH]; default: return [X(3), chin + 1.04 * HH]; } };
+  const pr = opts.prop || []; p.rot = h.body;
+  for (const { k, side = 1 } of pr) if (k === "broom") { const [x, y] = hand(side); for (const [w, c] of [[8, INK], [4.6, "#b07a44"]]) p.stroke([[x, y - 60 * u], [x, 900]], w * u, c); p.poly([[x - 14 * u, 890], [x + 14 * u, 890], [x + 22 * u, 972], [x - 22 * u, 972]], "#e8c050", 3 * u); for (let i = -2; i <= 2; i++) p.stroke([[x + i * 6 * u, 905], [x + i * 8 * u, 965]], 1.5 * u, "#a07820"); }
+  p.rot = null; romanFront(p, who, opts); p.rot = h.body;
+  if (opts.chain) { const n = 15; for (let i = 0; i <= n; i++) { const t = i / n * Math.PI; p.ell(cx - Math.cos(t) * 0.62 * Ta, chin + 0.06 * HH + Math.sin(t) * 0.42 * HH, 5 * u, 4.4 * u, "#ffd23a", 2 * u); } drawCoin(p, cx, chin + 0.62 * HH, 14 * u, "cent"); }
+  for (const { k, side = 1 } of pr) { const [x, y] = hand(side); if (k === "pinca") drawTweezers(p, x, y, side, u); if (k === "pincaV") drawTweezers(p, x, y, side, u, false); if (k === "coin") drawCoin(p, x, y - 26 * u, 34 * u); if (k === "coinHead") drawCoin(p, cx, hc - H.b - 38 * u, 46 * u); if (k === "wallet") { p.poly(rrect(x - 26 * u, y - 34 * u, x + 26 * u, y + 6 * u, 5 * u), "#8a5a34", 3.5 * u); p.stroke([[x - 20 * u, y - 24 * u], [x + 20 * u, y - 24 * u]], 1.6 * u, "#e8c890"); } }
+  p.rot = null; };
+/** small top HUD: PARTE N badge, plus the debt counter when div is set */
+export const fxCentHud = (p, parte, div) => { const w = div == null ? 0 : 1; const x0 = w ? 40 : 212; p.poly(rrect(x0, 466, x0 + 176, 534, 24), "#ffd24a", 8); txt(p, parte, x0 + 88, 502, 34, INK, 0);
+  if (w) { p.poly(rrect(228, 466, 560, 534, 24), "#fff6d8", 8); txt(p, "DÍVIDA DO CAIO: " + div, 394, 502, 27, INK, 0); } };
+export const fxRays = (p, a = 0, col = "#ffe27a") => { const g = p.g; g.save(); g.translate(300, 500); g.rotate(a); g.globalAlpha = 0.75; for (let i = 0; i < 12; i++) { const t = i * Math.PI / 6; g.beginPath(); g.moveTo(0, 0); g.lineTo(Math.cos(t - 0.13) * 295, Math.sin(t - 0.13) * 295); g.lineTo(Math.cos(t + 0.13) * 295, Math.sin(t + 0.13) * 295); g.closePath(); g.fillStyle = col; g.fill(); } g.restore(); };
+export const fxWallet = (p) => { p.poly(rrect(70, 330, 530, 680, 44), "#8a5a34", 16); p.poly(rrect(100, 360, 500, 650, 30), "#a06a40", 8); p.stroke([[80, 450], [520, 450]], 10); p.poly(rrect(400, 470, 550, 570, 24), "#6a4226", 12); p.dot(450, 520, 16, "#f2c23a"); };
+export const fxTweezers = (p) => { const u = 5.2; for (const [w, c] of [[11, INK], [7, "#d4dce4"]]) { p.stroke([[300, 900], [225, 640], [288, 360]], w * u, c); p.stroke([[300, 900], [375, 640], [312, 360]], w * u, c); } drawCoin(p, 300, 270, 120, "cent"); };
+export const fxLupa = (p) => { p.stroke([[380, 600], [500, 800]], 60, INK); p.stroke([[380, 600], [500, 800]], 38, "#8a5a34"); p.ell(280, 440, 190, 190, "#bfe6f688", 26); p.ell(280, 440, 190, 190, null, 10, "#e8c050"); };
+/** speed lines */
+export const fxSparkle = (p, k) => { for (let i = 0; i < 5; i++) { const a = i * 1.257 + 0.3, r = 90 + 170 * k, s = 46 * (1 - Math.abs(k - 0.5) * 1.6), x = 300 + Math.cos(a) * r, y = 500 + Math.sin(a) * r; if (s > 4) p.poly([[x, y - s], [x + s * 0.25, y - s * 0.25], [x + s, y], [x + s * 0.25, y + s * 0.25], [x, y + s], [x - s * 0.25, y + s * 0.25], [x - s, y], [x - s * 0.25, y - s * 0.25]], "#fff3a0", 5); } };
