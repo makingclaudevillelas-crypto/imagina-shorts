@@ -1,0 +1,285 @@
+{
+ "duration": 53.054694,
+ "frames30": 1592,
+ "source": "silence-align (cost 2.13)",
+ "segments": [
+  [
+   0.0,
+   2.74098
+  ],
+  [
+   3.29186,
+   6.46467
+  ],
+  [
+   6.90619,
+   7.73519
+  ],
+  [
+   7.88782,
+   8.27177
+  ],
+  [
+   8.89159,
+   9.82145
+  ],
+  [
+   9.9693,
+   11.8713
+  ],
+  [
+   12.3938,
+   13.6503
+  ],
+  [
+   14.0703,
+   15.3812
+  ],
+  [
+   15.5029,
+   15.8992
+  ],
+  [
+   16.3357,
+   17.4096
+  ],
+  [
+   17.7317,
+   18.6893
+  ],
+  [
+   18.8347,
+   19.6249
+  ],
+  [
+   20.116,
+   21.0968
+  ],
+  [
+   21.2195,
+   21.7976
+  ],
+  [
+   22.0846,
+   24.3868
+  ],
+  [
+   24.5991,
+   26.1356
+  ],
+  [
+   26.5144,
+   27.1395
+  ],
+  [
+   27.2838,
+   27.4345
+  ],
+  [
+   27.5888,
+   28.1134
+  ],
+  [
+   28.2872,
+   28.7883
+  ],
+  [
+   28.9159,
+   30.2088
+  ],
+  [
+   30.6975,
+   32.0446
+  ],
+  [
+   32.441,
+   33.5398
+  ],
+  [
+   33.8484,
+   35.1208
+  ],
+  [
+   35.2885,
+   36.4616
+  ],
+  [
+   36.6447,
+   37.7859
+  ],
+  [
+   38.17,
+   40.0575
+  ],
+  [
+   40.6766,
+   41.4021
+  ],
+  [
+   41.8669,
+   43.0212
+  ],
+  [
+   43.2212,
+   44.363
+  ],
+  [
+   44.7478,
+   46.6378
+  ],
+  [
+   46.9626,
+   48.5564
+  ],
+  [
+   48.8441,
+   51.0345
+  ],
+  [
+   51.5394,
+   52.8565
+  ]
+ ],
+ "phrases": [
+  {
+   "text": "O livrinho vermelho da loja dos segredos sumiu.",
+   "s": 0.0,
+   "e": 2.741
+  },
+  {
+   "text": "E dentro dele estava o maior segredo da Duda.",
+   "s": 3.292,
+   "e": 6.465
+  },
+  {
+   "text": "E o da cidade inteira.",
+   "s": 6.906,
+   "e": 8.272
+  },
+  {
+   "text": "Na mesma tarde,",
+   "s": 8.892,
+   "e": 9.821
+  },
+  {
+   "text": "as p\u00e1ginas come\u00e7aram a aparecer.",
+   "s": 9.969,
+   "e": 11.871
+  },
+  {
+   "text": "Uma no mural da escola:",
+   "s": 12.394,
+   "e": 13.65
+  },
+  {
+   "text": "o diretor tem medo de pombo.",
+   "s": 14.07,
+   "e": 15.899
+  },
+  {
+   "text": "Outra no \u00f4nibus:",
+   "s": 16.336,
+   "e": 17.41
+  },
+  {
+   "text": "o padeiro vende p\u00e3o de ontem.",
+   "s": 17.732,
+   "e": 19.625
+  },
+  {
+   "text": "A cidade virou um caos.",
+   "s": 20.116,
+   "e": 21.798
+  },
+  {
+   "text": "Noivado desfeito, vizinho de mal,",
+   "s": 22.085,
+   "e": 24.387
+  },
+  {
+   "text": "professor pedindo demiss\u00e3o.",
+   "s": 24.599,
+   "e": 26.136
+  },
+  {
+   "text": "E a Duda,",
+   "s": 26.514,
+   "e": 27.434
+  },
+  {
+   "text": "em p\u00e2nico,",
+   "s": 27.589,
+   "e": 28.113
+  },
+  {
+   "text": "esperando a p\u00e1gina dela aparecer.",
+   "s": 28.287,
+   "e": 30.209
+  },
+  {
+   "text": "Ela decidiu investigar.",
+   "s": 30.698,
+   "e": 32.045
+  },
+  {
+   "text": "Seguiu as pistas:",
+   "s": 32.441,
+   "e": 33.54
+  },
+  {
+   "text": "farelo de biscoito,",
+   "s": 33.848,
+   "e": 35.121
+  },
+  {
+   "text": "pegadas pequenas,",
+   "s": 35.288,
+   "e": 36.462
+  },
+  {
+   "text": "cheiro de lavanda.",
+   "s": 36.645,
+   "e": 37.786
+  },
+  {
+   "text": "Todas levavam pro mesmo lugar.",
+   "s": 38.17,
+   "e": 40.057
+  },
+  {
+   "text": "A casa dela.",
+   "s": 40.677,
+   "e": 41.402
+  },
+  {
+   "text": "Ela entrou devagar,",
+   "s": 41.867,
+   "e": 43.021
+  },
+  {
+   "text": "sem fazer barulho.",
+   "s": 43.221,
+   "e": 44.363
+  },
+  {
+   "text": "E l\u00e1 estava o livrinho vermelho.",
+   "s": 44.748,
+   "e": 46.638
+  },
+  {
+   "text": "Em cima da mesa da cozinha.",
+   "s": 46.963,
+   "e": 48.556
+  },
+  {
+   "text": "Do lado da x\u00edcara de ch\u00e1 da m\u00e3e dela.",
+   "s": 48.844,
+   "e": 51.035
+  },
+  {
+   "text": "Parte 3 no perfil.",
+   "s": 51.539,
+   "e": 52.856
+  }
+ ]
+}

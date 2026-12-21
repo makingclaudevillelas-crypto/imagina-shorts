@@ -1,0 +1,32 @@
+# Estilo Ricks Clips (aprovado pelo dono em 21/12/2026)
+
+Bonecos 2D (kit) + cenários 3D detalhados, câmera SEMPRE em movimento e TUDO o que a narração cita aparece na tela.
+Vídeos de referência prontos: `src/videos/10_centavo3`, `11_segredos1..13_segredos3`, `14_abraco1..16_abraco3` (copie o mais parecido).
+
+## Montar a pasta (sandbox)
+```
+cd ricks && npm ci            # Remotion + three r187 (uns 2-3 min)
+# tsconfig.json: "@story/*": ["src/videos/<id>/*"]  (troque o id)
+VIDEO=<id> npx remotion bundle src/index.ts --out-dir ~/bundle_<id>
+npx remotion still ~/bundle_<id> Video out.jpeg --frame=N --gl=swangle --browser-executable=/usr/bin/google-chrome
+```
+Render final: 2 workers com `python3 src/engine/tools/render_frames.py ~/bundle_<id> out/fr_<id> A B 60`
+(metade dos quadros cada; ~4-8 s/quadro/worker no sandbox; 60 s de vídeo ≈ 60-90 min). Depois
+`python3 src/engine/tools/assemble.py out/fr_<id> mix.wav final.mp4 <total>`.
+
+## Do áudio ao vídeo
+1. Tempos de palavras: `python3 ../engine/kit/tools/timing.py voice.mp3 script.txt --out work` (script = texto exato do e-mail).
+2. `marked.txt` = o roteiro com `[shot]` antes de cada batida (1 batida a cada 2-4 s, um shot por objeto/ação citada).
+   `python3 src/engine/tools/timeline.py marked.txt work/words.json voice.wav src/videos/<id>/timeline.ts`
+   (cuidado: `T(shot, palavra)` usa a palavra como está no words.json, ex. `meia-noite.`).
+3. `stage.ts`: quem está onde por shot (`LOC` escolhe o cenário). Abraço = dois de lado, frente a frente, `act: 'push'`.
+4. `props.tsx`: TODO objeto citado vira prop 3D (moeda, pinça, carteira, caderno, celular, cachorro, placa...).
+   Use `engine/kits/props/common.tsx` (moedas, raios de brilho, estrelas, lanterna, pinça, cachorro, gato, notebook, tela, página)
+   e `engine/kits/props/bubbles.tsx` (balões com ícones: o que o personagem diz/pensa). Glow + raios no objeto importante.
+5. `takes.ts`: 2-4 keys por shot (`move: 'dolly' | 'arc' | 'pullpush' | 'whip'`), `push` em toda key, `settle` no corte,
+   insert `prop:<nome>` CU/MCU no objeto quando ele é citado, KICKS nas palavras fortes, WHIPS nas trocas de lugar, FLASHES nas revelações.
+6. `set.tsx`: cenários (`Sala` casa, `Esgoto`, `Campo`, loja `Set`, rua `Town`) + `export const Overlay = seriesOverlay({part, next, endAt})`
+   para séries (selo PARTE N + cartão "PARTE N+1 NO PERFIL ↑"). Última parte: `seriesOverlay({part})` e shot final `bordao` com `extra: 'sepia'`.
+7. `look.ts`: `TOD` (day/golden), `INTERIOR.shots` (interiores), `MOOD(f)` (0 dia … 0.85 noite).
+8. Stills de 20-30 quadros → folha → corrigir câmera dentro de parede/poste, objeto fora do quadro, legenda cobrindo o objeto. Só então renderize.
+9. Som: `audio.py` com `engine/common/sound.py` (música + efeitos a 50 % da voz; um efeito por evento visível).

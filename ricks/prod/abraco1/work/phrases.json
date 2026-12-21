@@ -1,0 +1,262 @@
+{
+ "duration": 58.409796,
+ "frames30": 1752,
+ "source": "silence-align (cost 2.75)",
+ "segments": [
+  [
+   0.0,
+   0.913855
+  ],
+  [
+   1.16188,
+   4.38975
+  ],
+  [
+   4.97746,
+   5.50599
+  ],
+  [
+   5.89821,
+   6.69621
+  ],
+  [
+   7.3824,
+   7.88077
+  ],
+  [
+   8.03866,
+   9.65238
+  ],
+  [
+   10.2464,
+   12.5084
+  ],
+  [
+   12.6348,
+   13.4459
+  ],
+  [
+   13.899,
+   16.4761
+  ],
+  [
+   17.0069,
+   20.2122
+  ],
+  [
+   20.7118,
+   20.986
+  ],
+  [
+   21.1397,
+   21.7382
+  ],
+  [
+   22.0066,
+   23.4118
+  ],
+  [
+   24.1938,
+   27.3199
+  ],
+  [
+   27.6568,
+   29.4174
+  ],
+  [
+   29.5609,
+   30.5478
+  ],
+  [
+   31.1249,
+   34.8665
+  ],
+  [
+   35.0977,
+   35.8948
+  ],
+  [
+   36.4439,
+   37.4896
+  ],
+  [
+   37.9037,
+   38.733
+  ],
+  [
+   39.0567,
+   40.3573
+  ],
+  [
+   40.6946,
+   42.4839
+  ],
+  [
+   42.728,
+   43.7663
+  ],
+  [
+   44.4213,
+   45.6792
+  ],
+  [
+   45.9211,
+   47.9024
+  ],
+  [
+   48.4481,
+   48.9533
+  ],
+  [
+   49.1891,
+   50.4953
+  ],
+  [
+   50.9992,
+   51.6769
+  ],
+  [
+   51.8105,
+   52.4808
+  ],
+  [
+   52.9721,
+   56.0713
+  ],
+  [
+   56.8367,
+   57.6005
+  ],
+  [
+   57.7443,
+   58.409796
+  ]
+ ],
+ "phrases": [
+  {
+   "text": "Nessa cidade,",
+   "s": 0.0,
+   "e": 0.914
+  },
+  {
+   "text": "a internet s\u00f3 funciona enquanto voc\u00ea est\u00e1 abra\u00e7ando algu\u00e9m.",
+   "s": 1.162,
+   "e": 4.39
+  },
+  {
+   "text": "Soltou,",
+   "s": 4.977,
+   "e": 5.506
+  },
+  {
+   "text": "caiu o sinal.",
+   "s": 5.898,
+   "e": 6.696
+  },
+  {
+   "text": "Por isso,",
+   "s": 7.382,
+   "e": 7.881
+  },
+  {
+   "text": "aqui ningu\u00e9m mora sozinho.",
+   "s": 8.039,
+   "e": 9.652
+  },
+  {
+   "text": "Escrit\u00f3rio \u00e9 um abra\u00e7o coletivo de oito horas.",
+   "s": 10.246,
+   "e": 13.446
+  },
+  {
+   "text": "Gamer profissional joga grudado na av\u00f3.",
+   "s": 13.899,
+   "e": 16.476
+  },
+  {
+   "text": "E abra\u00e7ador de aluguel \u00e9 a profiss\u00e3o que mais cresce:",
+   "s": 17.007,
+   "e": 20.212
+  },
+  {
+   "text": "cobra por minuto,",
+   "s": 20.712,
+   "e": 21.738
+  },
+  {
+   "text": "com desconto pra v\u00eddeo longo.",
+   "s": 22.007,
+   "e": 23.412
+  },
+  {
+   "text": "O L\u00e9o \u00e9 o \u00fanico da cidade que odeia abra\u00e7o.",
+   "s": 24.194,
+   "e": 27.32
+  },
+  {
+   "text": "Fica vermelho e duro,",
+   "s": 27.657,
+   "e": 29.417
+  },
+  {
+   "text": "igual uma t\u00e1bua.",
+   "s": 29.561,
+   "e": 30.548
+  },
+  {
+   "text": "E justo hoje ele precisa mandar o trabalho de conclus\u00e3o de curso at\u00e9 meia-noite.",
+   "s": 31.125,
+   "e": 35.895
+  },
+  {
+   "text": "S\u00e3o onze e meia.",
+   "s": 36.444,
+   "e": 37.49
+  },
+  {
+   "text": "A m\u00e3e viajou.",
+   "s": 37.904,
+   "e": 38.733
+  },
+  {
+   "text": "O gato foge dele.",
+   "s": 39.057,
+   "e": 40.357
+  },
+  {
+   "text": "E os abra\u00e7adores de aluguel est\u00e3o todos ocupados.",
+   "s": 40.695,
+   "e": 43.766
+  },
+  {
+   "text": "O L\u00e9o pegou o notebook,",
+   "s": 44.421,
+   "e": 45.679
+  },
+  {
+   "text": "saiu pra rua e olhou em volta.",
+   "s": 45.921,
+   "e": 47.902
+  },
+  {
+   "text": "S\u00f3 tinha uma pessoa na pra\u00e7a.",
+   "s": 48.448,
+   "e": 50.495
+  },
+  {
+   "text": "A vizinha do quarto andar.",
+   "s": 50.999,
+   "e": 52.481
+  },
+  {
+   "text": "Aquela que ele nunca teve coragem nem de cumprimentar.",
+   "s": 52.972,
+   "e": 56.071
+  },
+  {
+   "text": "Parte 2 no perfil.",
+   "s": 56.837,
+   "e": 58.41
+  }
+ ]
+}

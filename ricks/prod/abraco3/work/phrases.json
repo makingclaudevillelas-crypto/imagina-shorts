@@ -1,0 +1,274 @@
+{
+ "duration": 62.171429,
+ "frames30": 1865,
+ "source": "silence-align (cost 8.61)",
+ "segments": [
+  [
+   0.0,
+   1.69
+  ],
+  [
+   1.99091,
+   4.36395
+  ],
+  [
+   4.92435,
+   5.98927
+  ],
+  [
+   6.1756,
+   6.59565
+  ],
+  [
+   7.30438,
+   9.22964
+  ],
+  [
+   9.49034,
+   10.3355
+  ],
+  [
+   10.7911,
+   12.4066
+  ],
+  [
+   13.0594,
+   14.4546
+  ],
+  [
+   15.041,
+   15.9591
+  ],
+  [
+   16.3876,
+   17.7783
+  ],
+  [
+   17.9771,
+   18.5731
+  ],
+  [
+   18.8228,
+   19.9823
+  ],
+  [
+   20.183,
+   21.2777
+  ],
+  [
+   21.4956,
+   22.4226
+  ],
+  [
+   22.832,
+   26.1293
+  ],
+  [
+   26.5104,
+   29.1136
+  ],
+  [
+   29.6548,
+   30.6777
+  ],
+  [
+   30.9345,
+   32.4059
+  ],
+  [
+   32.7423,
+   34.354
+  ],
+  [
+   34.8456,
+   36.1478
+  ],
+  [
+   36.8685,
+   37.6882
+  ],
+  [
+   37.8999,
+   38.6986
+  ],
+  [
+   38.8304,
+   39.4952
+  ],
+  [
+   40.014,
+   41.1392
+  ],
+  [
+   41.6088,
+   44.6972
+  ],
+  [
+   45.1094,
+   46.6502
+  ],
+  [
+   46.8886,
+   48.1061
+  ],
+  [
+   48.7274,
+   49.1831
+  ],
+  [
+   49.3684,
+   50.6918
+  ],
+  [
+   50.8821,
+   52.8072
+  ],
+  [
+   52.9276,
+   53.8051
+  ],
+  [
+   54.3434,
+   56.3379
+  ],
+  [
+   57.3041,
+   58.8061
+  ],
+  [
+   59.3188,
+   60.1052
+  ],
+  [
+   60.5031,
+   61.9929
+  ]
+ ],
+ "phrases": [
+  {
+   "text": "A bateria do notebook do L\u00e9o acabou a um por cento de mandar o trabalho.",
+   "s": 0.0,
+   "e": 4.364
+  },
+  {
+   "text": "Meia-noite em ponto.",
+   "s": 4.924,
+   "e": 6.596
+  },
+  {
+   "text": "Mas o abra\u00e7o com a Clara tinha ficado t\u00e3o sincero que aconteceu uma coisa estranha.",
+   "s": 7.304,
+   "e": 12.407
+  },
+  {
+   "text": "O sinal n\u00e3o caiu.",
+   "s": 13.059,
+   "e": 14.455
+  },
+  {
+   "text": "Ele subiu.",
+   "s": 15.041,
+   "e": 15.959
+  },
+  {
+   "text": "A internet da cidade inteira ficou t\u00e3o r\u00e1pida que todo celular baixou tudo ao mesmo tempo.",
+   "s": 16.388,
+   "e": 19.982
+  },
+  {
+   "text": "Filme,",
+   "s": 20.183,
+   "e": 21.278
+  },
+  {
+   "text": "m\u00fasica,",
+   "s": 21.496,
+   "e": 22.423
+  },
+  {
+   "text": "at\u00e9 atualiza\u00e7\u00e3o de geladeira.",
+   "s": 22.832,
+   "e": 26.129
+  },
+  {
+   "text": "As antenas acenderam igual \u00e1rvore de natal.",
+   "s": 26.51,
+   "e": 29.114
+  },
+  {
+   "text": "E o trabalho do L\u00e9o foi enviado sozinho,",
+   "s": 29.655,
+   "e": 32.406
+  },
+  {
+   "text": "puxando energia do poste.",
+   "s": 32.742,
+   "e": 34.354
+  },
+  {
+   "text": "Nota dez.",
+   "s": 34.846,
+   "e": 36.148
+  },
+  {
+   "text": "No dia seguinte,",
+   "s": 36.868,
+   "e": 37.688
+  },
+  {
+   "text": "a prefeitura bateu na porta.",
+   "s": 37.9,
+   "e": 39.495
+  },
+  {
+   "text": "Contrato oficial:",
+   "s": 40.014,
+   "e": 41.139
+  },
+  {
+   "text": "o L\u00e9o e a Clara agora s\u00e3o a internet da cidade.",
+   "s": 41.609,
+   "e": 44.697
+  },
+  {
+   "text": "Abra\u00e7o das oito \u00e0s seis,",
+   "s": 45.109,
+   "e": 46.65
+  },
+  {
+   "text": "com intervalo pro almo\u00e7o.",
+   "s": 46.889,
+   "e": 48.106
+  },
+  {
+   "text": "O L\u00e9o,",
+   "s": 48.727,
+   "e": 49.183
+  },
+  {
+   "text": "que odiava abra\u00e7o,",
+   "s": 49.368,
+   "e": 50.692
+  },
+  {
+   "text": "virou o abra\u00e7ador mais bem pago do pa\u00eds.",
+   "s": 50.882,
+   "e": 53.805
+  },
+  {
+   "text": "E nunca mais conseguiu soltar.",
+   "s": 54.343,
+   "e": 56.338
+  },
+  {
+   "text": "Tudo isso foi um pensamento,",
+   "s": 57.304,
+   "e": 58.806
+  },
+  {
+   "text": "mas\u2026 imagina se fosse verdade?",
+   "s": 59.319,
+   "e": 61.993
+  }
+ ]
+}

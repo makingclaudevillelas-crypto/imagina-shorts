@@ -1,0 +1,294 @@
+{
+ "duration": 58.253061,
+ "frames30": 1748,
+ "source": "silence-align (cost 3.35)",
+ "segments": [
+  [
+   0.0,
+   2.48415
+  ],
+  [
+   2.73596,
+   4.18304
+  ],
+  [
+   4.76093,
+   5.54837
+  ],
+  [
+   5.89426,
+   8.11624
+  ],
+  [
+   8.70118,
+   9.20206
+  ],
+  [
+   9.70549,
+   11.9622
+  ],
+  [
+   12.3508,
+   13.06
+  ],
+  [
+   13.2061,
+   14.1551
+  ],
+  [
+   14.2859,
+   16.7255
+  ],
+  [
+   17.1713,
+   19.0594
+  ],
+  [
+   19.4596,
+   20.4578
+  ],
+  [
+   20.6777,
+   23.7168
+  ],
+  [
+   24.1263,
+   24.6854
+  ],
+  [
+   24.8572,
+   26.2905
+  ],
+  [
+   26.6723,
+   27.5841
+  ],
+  [
+   27.8629,
+   29.0982
+  ],
+  [
+   29.2412,
+   29.7135
+  ],
+  [
+   29.866,
+   30.8901
+  ],
+  [
+   31.3484,
+   33.8111
+  ],
+  [
+   34.2683,
+   36.1168
+  ],
+  [
+   36.2553,
+   37.6178
+  ],
+  [
+   38.0612,
+   38.7775
+  ],
+  [
+   39.2153,
+   39.5751
+  ],
+  [
+   39.7458,
+   41.2047
+  ],
+  [
+   41.4463,
+   42.1152
+  ],
+  [
+   42.4435,
+   42.9443
+  ],
+  [
+   43.3748,
+   44.3122
+  ],
+  [
+   44.6269,
+   47.1187
+  ],
+  [
+   47.4588,
+   48.3863
+  ],
+  [
+   48.7889,
+   49.6856
+  ],
+  [
+   49.8786,
+   52.4302
+  ],
+  [
+   52.7044,
+   53.2701
+  ],
+  [
+   53.6734,
+   55.2057
+  ],
+  [
+   55.55,
+   56.1977
+  ],
+  [
+   56.5797,
+   58.0287
+  ]
+ ],
+ "phrases": [
+  {
+   "text": "O livrinho vermelho estava na cozinha da Duda,",
+   "s": 0.0,
+   "e": 2.484
+  },
+  {
+   "text": "do lado da x\u00edcara da m\u00e3e.",
+   "s": 2.736,
+   "e": 4.183
+  },
+  {
+   "text": "A m\u00e3e entrou,",
+   "s": 4.761,
+   "e": 5.548
+  },
+  {
+   "text": "viu a cara da filha e suspirou.",
+   "s": 5.894,
+   "e": 8.116
+  },
+  {
+   "text": "Sim.",
+   "s": 8.701,
+   "e": 9.202
+  },
+  {
+   "text": "A dona da loja dos segredos era ela.",
+   "s": 9.705,
+   "e": 11.962
+  },
+  {
+   "text": "Abriu a loja anos atr\u00e1s,",
+   "s": 12.351,
+   "e": 14.155
+  },
+  {
+   "text": "porque a Duda nunca contava nada pra ela.",
+   "s": 14.286,
+   "e": 16.726
+  },
+  {
+   "text": "E as p\u00e1ginas espalhadas pela cidade?",
+   "s": 17.171,
+   "e": 19.059
+  },
+  {
+   "text": "Culpa do Biscoito,",
+   "s": 19.46,
+   "e": 20.458
+  },
+  {
+   "text": "o cachorro da fam\u00edlia, que adora levar papel pra passear.",
+   "s": 20.678,
+   "e": 23.717
+  },
+  {
+   "text": "A cidade inteira veio bater na porta.",
+   "s": 24.126,
+   "e": 26.291
+  },
+  {
+   "text": "A Duda tremeu,",
+   "s": 26.672,
+   "e": 27.584
+  },
+  {
+   "text": "porque o segredo dela estava na \u00faltima p\u00e1gina.",
+   "s": 27.863,
+   "e": 30.89
+  },
+  {
+   "text": "A m\u00e3e abriu o livrinho e leu em voz alta:",
+   "s": 31.348,
+   "e": 33.811
+  },
+  {
+   "text": "fui eu que quebrei o vaso da v\u00f3,",
+   "s": 34.268,
+   "e": 36.117
+  },
+  {
+   "text": "cinco anos atr\u00e1s.",
+   "s": 36.255,
+   "e": 37.618
+  },
+  {
+   "text": "Sil\u00eancio.",
+   "s": 38.061,
+   "e": 38.778
+  },
+  {
+   "text": "A\u00ed a v\u00f3 levantou do sof\u00e1,",
+   "s": 39.215,
+   "e": 41.205
+  },
+  {
+   "text": "devagar,",
+   "s": 41.446,
+   "e": 42.115
+  },
+  {
+   "text": "e disse:",
+   "s": 42.444,
+   "e": 42.944
+  },
+  {
+   "text": "tudo bem, querida.",
+   "s": 43.375,
+   "e": 44.312
+  },
+  {
+   "text": "Eu j\u00e1 tinha quebrado esse vaso antes de voc\u00ea.",
+   "s": 44.627,
+   "e": 47.119
+  },
+  {
+   "text": "Duas vezes.",
+   "s": 47.459,
+   "e": 48.386
+  },
+  {
+   "text": "Na mesma hora,",
+   "s": 48.789,
+   "e": 49.686
+  },
+  {
+   "text": "a loja entregou pra v\u00f3 uma dentadura nova.",
+   "s": 49.879,
+   "e": 52.43
+  },
+  {
+   "text": "De gra\u00e7a.",
+   "s": 52.704,
+   "e": 53.27
+  },
+  {
+   "text": "Tudo isso foi um pensamento,",
+   "s": 53.673,
+   "e": 56.198
+  },
+  {
+   "text": "mas\u2026 imagina se fosse verdade?",
+   "s": 56.58,
+   "e": 58.029
+  }
+ ]
+}
