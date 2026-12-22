@@ -29,4 +29,4 @@ Render final: 2 workers com `python3 src/engine/tools/render_frames.py ~/bundle_
    para séries (selo PARTE N + cartão "PARTE N+1 NO PERFIL ↑"). Última parte: `seriesOverlay({part})` e shot final `bordao` com `extra: 'sepia'`.
 7. `look.ts`: `TOD` (day/golden), `INTERIOR.shots` (interiores), `MOOD(f)` (0 dia … 0.85 noite).
 8. Stills de 20-30 quadros → folha → corrigir câmera dentro de parede/poste, objeto fora do quadro, legenda cobrindo o objeto. Só então renderize.
-9. Som: `audio.py` com `engine/common/sound.py` (música + efeitos a 50 % da voz; um efeito por evento visível).
+9. Som (regra Ricks, aplicada em 22/12): `audio.py` com `engine/common/sound.py` para música + efeitos (um efeito por evento visível, ≥0,35 s entre eles, tons nas pausas, whoosh 0,12 s antes do movimento) e mixagem com `ricks/src/engine/tools/ricksmix.py` (`ricks_mix(S)`): música contínua até o fim −12,5 dB sob a voz, efeitos −11 dB, master −14 LUFS. Veja ricks/prod/*/audio.py.
