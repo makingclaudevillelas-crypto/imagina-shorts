@@ -79,6 +79,12 @@ class Sound:
         if 0 <= i < self.N and j > i: buf[i:j] += sig[: j - i] * g
     def cue(self, sig, t0, g=1.0): self.place(self.fx, sig, t0, g)
     def music(self, end, bpm=112, key=60, start=0.0, style='quirky', dream_at=None):
+        """v2 (22/12/2026, pedido do dono): trilha cômica de pizzicato + assobio, sem sinos/marimba -> music2.comedy.
+        style='sneaky' = tudo em modo 'na ponta dos pés'; style='classic' = trilha antiga."""
+        if style != 'classic':
+            import music2
+            return music2.comedy(self, end=end, bpm=max(118, min(128, bpm + 14)), key=key, seed=int(key * 7 + bpm), start=start, dream_at=dream_at,
+                                 sneaky=[(start, end)] if style == 'sneaky' else None)
         """playful pizzicato/marimba bed in a major key from start to end; a soft pad from dream_at to the end."""
         beat = 60 / bpm; prog = [(0, [0, 4, 7]), (5, [5, 9, 12]), (7, [7, 11, 14]), (0, [0, 4, 7]), (9, [9, 12, 16]), (5, [5, 9, 12]), (2, [2, 5, 9]), (7, [7, 11, 14])]
         bar = 0; t0 = start
