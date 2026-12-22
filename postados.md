@@ -24,3 +24,4 @@
 | 2026-12-26 | 12:00 | quadro-placa-falso | (reservado – agendado) | | |
 | 2026-12-27 | 12:00 | goleiro-chuteiras-trocadas | (reservado – agendado) | | |
 | 2026-12-22 | 18:30 | serie-segredos-1 | (em produção) | | |
+| 2026-12-22 | 21:00 | serie-natal-2 | (em produção) | | |
