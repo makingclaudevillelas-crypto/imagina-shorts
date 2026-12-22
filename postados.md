@@ -19,3 +19,7 @@
 | 2026-12-21 | 12:00 | serie-centavo-1 | Nessa cidade, 1 centavo compra um carro 😳 \| Parte 1 (playlist PLNoTaLh9r6m0) | https://www.youtube.com/watch?v=QyzQJX7Lysw | Reel 17920543452490323 |
 | 2026-12-21 | 18:30 | serie-centavo-2 | Com R$1 ele comprou um castelo, um avião e um zoológico 😳 \| Parte 2 | https://www.youtube.com/watch?v=g0FL7HDiDuU | Reel 17891858637652552 |
 | 2026-12-22 | 12:00 | serie-centavo-3 | (em produção) | | |
+| 2026-12-24 | 15:00 | cidade-presentes-errados | (reservado – post extra agendado) | | |
+| 2026-12-26 | 12:00 | padeiro-pao-queimado | (reservado – agendado) | | |
+| 2026-12-27 | 12:00 | quadro-placa-falso | (reservado – agendado) | | |
+| 2026-12-28 | 12:00 | goleiro-chuteiras-trocadas | (reservado – agendado) | | |
