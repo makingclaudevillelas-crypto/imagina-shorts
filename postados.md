@@ -23,5 +23,5 @@
 | 2026-12-23 | 21:00 | padeiro-pao-queimado | (reservado – agendado) | | |
 | 2026-12-26 | 12:00 | quadro-placa-falso | (reservado – agendado) | | |
 | 2026-12-27 | 12:00 | goleiro-chuteiras-trocadas | (reservado – agendado) | | |
-| 2026-12-22 | 18:30 | serie-segredos-1 | (em produção) | | |
+| 2026-12-22 | 18:30 | serie-segredos-1 | Nessa loja tudo é de graça… mas você paga com segredos 🤫 \| Parte 1 (playlist PLAACWaJzOTKc) | https://www.youtube.com/watch?v=LMoXK1NIwGA | Reel 18122329094591133 |
 | 2026-12-22 | 21:00 | serie-natal-2 | (em produção) | | |
