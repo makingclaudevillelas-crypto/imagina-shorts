@@ -4,6 +4,8 @@ import React, {useEffect, useMemo, useState} from 'react';
 import {AbsoluteFill, useCurrentFrame, useVideoConfig, Audio, staticFile, delayRender, continueRender, getInputProps} from 'remotion';
 import {ThreeCanvas} from '@remotion/three';
 import {useThree} from '@react-three/fiber';
+import {clearGround} from '../core/ground';
+import {RoomEnvironment} from 'three/examples/jsm/environments/RoomEnvironment.js';
 import {EffectComposer} from '@react-three/postprocessing';
 import {BlendFunction, BloomEffect, NoiseEffect, ToneMappingEffect, ToneMappingMode} from 'postprocessing';
 import * as THREE from 'three';
@@ -125,7 +127,8 @@ const GRADE = GRADE_DAY;
 // infinity by shot size (CU 28 px .. WS 7 px @1080), so subjects are sharp and background signs go soft.
 const _sv = new THREE.Vector3();
 const Post: React.FC<{k: number; focus: number; cInf: number; tod: ReturnType<typeof todAt>; anchor: THREE.Vector3}> = ({k, focus, cInf, tod, anchor}) => {
-  const {camera, scene} = useThree();
+  const {camera, scene, gl} = useThree();
+  useMemo(() => { if (X('real') && !scene.environment) { const pm = new THREE.PMREMGenerator(gl); scene.environment = pm.fromScene(new RoomEnvironment(), 0.04).texture; (scene as any).environmentIntensity = XV('envi', 1); } }, [scene, gl]);
   const fx = useMemo(() => {
     const b = new BloomEffect({blendFunction: BlendFunction.ADD, intensity: LOOK_BLOOM.intensity, luminanceThreshold: LOOK_BLOOM.threshold, luminanceSmoothing: LOOK_BLOOM.smoothing, mipmapBlur: true, levels: 6, radius: LOOK_BLOOM.radius});   // LOOK
     const g = new GradeEffect(LOOK_GRADE.day, 1); g.black = LOOK_BLACK;
@@ -149,7 +152,7 @@ const Post: React.FC<{k: number; focus: number; cInf: number; tod: ReturnType<ty
   if (X('nograde')) fx.grade.amount = 0; if (X('nolens')) fx.lens.cInf = 0; if (X('nonoise')) fx.noise.blendMode.opacity.value = 0; if (X('nobloom')) fx.bloom.intensity = 0;
   useEffect(() => () => { fx.ink.dispose(); fx.lens.dispose(); fx.ao.dispose(); }, [fx]);
   return useMemo(() => (
-    <EffectComposer multisampling={4}>
+    <EffectComposer multisampling={4} stencilBuffer>
       <primitive object={fx.ao} dispose={null} /><primitive object={fx.bloom} dispose={null} />{!X('noink') && <primitive object={fx.ink} dispose={null} />}
       <primitive object={fx.lens.pre} dispose={null} /><primitive object={fx.lens.main} dispose={null} />
       {!X('notone') && <primitive object={fx.tone} dispose={null} />}{fx.cv && !X('nocolour') && <primitive object={fx.cv} dispose={null} />}<primitive object={fx.grade} dispose={null} /><primitive object={fx.noise} dispose={null} />
@@ -201,6 +204,7 @@ const Inner: React.FC<{f: number; rt: number; width: number; height: number}> = 
         {!X('nofog') && <fog attach="fog" args={[fogC, FG.near, FG.far]} />}
         <Rig c={cc} />
         <Lights f={f} extra={st.extra} at={cc.anchor} />
+        {(clearGround(), null)}
         <SetBefore d={d} f={f} st={st} cam={cam} vel={vel} tod={tod} />
         {st.people.map((p, i) => (!p.bg || Math.abs(p.p[0] - cam.x) < 32) && <Character key={i} c={p} f={f} cam={cam} vel={vel[i]} />)}
         <SetAfter d={d} f={f} st={st} cam={cam} vel={vel} tod={tod} />

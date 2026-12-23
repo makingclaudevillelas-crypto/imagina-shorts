@@ -4,7 +4,9 @@
 // Limbs use an ink layer + fill layer per segment (all inks below all fills) so joints read as one continuous stroke.
 import React from 'react';
 import * as THREE from 'three';
-import {faceMaterial, type FaceDims} from './faceLight';   // FACE-AGENT
+import {faceMaterial, bodyMaterial, FACE_U, type FaceDims} from './faceLight';
+import {groundAt} from '../core/ground';
+import {X, XV} from '../look/look';   // FACE-AGENT
 import {CART_K, SHAPES, SK, LOOKS, FACE, Who, View, Expr, Vis, HandK, EXPR, PartTex, InkFill, limbTex, handTex, footTex, bodyTex, headTex, hatTex, eyesTex, browsTex, mouthTex, accTex, basketTex, sweatTex, setInkFlip} from './charparts';   // LINE-AGENT: setInkFlip
 
 type V3 = [number, number, number];
@@ -353,13 +355,22 @@ function mat(p: PartTex, far = false) {
   if (!m) {
     const fd = faceDims(p);   // FACE-AGENT
     m = fd ? faceMaterial(p.tex, fd, !isFace(k)) as unknown as THREE.MeshBasicMaterial
+      : /^(body|limb|hand|foot|basket)/.test(k) && !X('nobodylight') ? bodyMaterial(p.tex, !isFace(k)) as unknown as THREE.MeshBasicMaterial
       : new THREE.MeshBasicMaterial({map: p.tex, alphaTest: 0.5, alphaToCoverage: true, side: THREE.DoubleSide, toneMapped: !isFace(k)});   // FACES: toneMapped off -> no tone-map grey on white faces
     tintOf(m, k); mats.set(k, m);
   }
   return m;
 }
-const Part: React.FC<{p: PartTex; x?: number; y?: number; z?: number; sx?: number; sy?: number; far?: boolean}> = ({p, x = 0, y = 0, z = 0, sx = 1, sy = 1, far}) =>
-  <mesh geometry={unit} material={mat(p, far)} position={[(p.w / 2 - p.ax) * sx + x, (p.ay - p.h / 2) * sy + y, z]} scale={[p.w * sx, p.h * sy, 1]} layers={NOINK} />;
+/** MECH/LIGHT v2: planar cast shadow. While SHADOW.on, every Part renders with a flat dark material (same alpha as the
+ *  card) inside a group that projects it onto the ground along the sun: the 2D character throws its real silhouette. */
+const SHADOW = {on: false};
+const ShadowCtx = React.createContext(false);
+const shMats = new Map<string, THREE.MeshBasicMaterial>();
+const shadowMat = (p: PartTex) => { let m = shMats.get(p.key); if (!m) { m = new THREE.MeshBasicMaterial({map: p.tex, color: '#000000', alphaTest: 0.5, transparent: true, opacity: 0.42, depthWrite: false, side: THREE.DoubleSide, toneMapped: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2,
+    stencilWrite: true, stencilRef: 1, stencilFunc: THREE.NotEqualStencilFunc, stencilZPass: THREE.ReplaceStencilOp, stencilFail: THREE.KeepStencilOp, stencilZFail: THREE.KeepStencilOp}); shMats.set(p.key, m); } return m; };
+export const SHADOW_LOOK = {opacity: XV('shop', 0.5), color: new THREE.Color(X('shred') ? '#ff0000' : '#2a2440')};
+const Part: React.FC<{p: PartTex; x?: number; y?: number; z?: number; sx?: number; sy?: number; far?: boolean}> = ({p, x = 0, y = 0, z = 0, sx = 1, sy = 1, far}) => { const sh = React.useContext(ShadowCtx); return (
+  <mesh geometry={unit} material={sh ? shadowMat(p) : mat(p, far)} position={[(p.w / 2 - p.ax) * sx + x, (p.ay - p.h / 2) * sy + y, z]} scale={[p.w * sx, p.h * sy, 1]} layers={NOINK} />); };
 const IF: React.FC<{t: InkFill; sy?: number; far?: boolean; z?: number}> = ({t, sy = 1, far, z = 0}) => <><Part p={t.ink} sy={sy} far={far} z={z} /><Part p={t.fill} sy={sy} far={far} z={z + 0.0015} /></>;
 
 const ZT: Record<View, {lL: number; lR: number; body: number; aL: number; aR: number; head: number}> = {
@@ -417,9 +428,8 @@ export const Character: React.FC<{c: PersonP; f: number; cam: THREE.Vector3; vel
   const turn = side ? 1.15 : p.turn, rx = SK.RX * hk, ry = SK.RY * hk;
   const hat = hatTex(c.who, view);
   const drip = (f * 0.004) % 0.09;
-  const el = (   // LINE-AGENT: built while setInkFlip(dir) is active, then reset
-    <group position={c.p} rotation={[0, yaw, 0]}>
-      <mesh geometry={blobGeo} material={blobMat} rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.006, 0]} scale={[0.27 * S, 0.15 * S, 1]} />
+  const gy = groundAt(c.p[0], c.p[2]), P: [number, number, number] = [c.p[0], c.p[1] + gy, c.p[2]];
+  const inner = (sh: boolean) => { SHADOW.on = sh; const r = (
       <group scale={[dir * S / Math.sqrt(p.sq), S * p.sq, S]}>
         <group position={[0, hipY, 0]}>
           {leg(p.lL, sg, hipx[0], Z.lL, side)}
@@ -444,9 +454,20 @@ export const Character: React.FC<{c: PersonP; f: number; cam: THREE.Vector3; vel
             </group>
           </group>
         </group>
-      </group>
+      </group>); SHADOW.on = false; return r; };
+  // sun shadow: planar projection onto the ground (y = gy + 0.004) along the sun; outdoor day only, softer indoors, off at night
+  const sun = FACE_U.fSun.value, ly = Math.max(0.32, sun.y), shK = X('noshadow') ? 0 : XV('chsh', 1) * (FACE_U.fLamp.value.w > 0.5 ? 0.45 : 1) * (1 - 0.85 * ((FACE_U as any).mood ?? 0));
+  const gp = gy + 0.004, shM = new THREE.Matrix4().set(1, -sun.x / ly, 0, sun.x / ly * gp, 0, 0, 0, gp, 0, -sun.z / ly, 1, sun.z / ly * gp, 0, 0, 0, 1);
+  const el = (   // LINE-AGENT: built while setInkFlip(dir) is active, then reset
+    <>
+    <group position={P} rotation={[0, yaw, 0]}>
+      {!(globalThis as any).__NOBLOB && <mesh geometry={blobGeo} material={blobMat} rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.006, 0]} scale={[0.27 * S, 0.15 * S, 1]} />}
+      {inner(false)}
     </group>
+    {shK > 0 && <group matrixAutoUpdate={false} matrix={shM}><group position={P} rotation={[0, Math.atan2(sun.x, sun.z), 0]}><ShadowCtx.Provider value={true}>{inner(true)}</ShadowCtx.Provider></group></group>}
+    </>
   );
   setInkFlip(1);   // LINE-AGENT
+  shMats.forEach((m) => { m.opacity = SHADOW_LOOK.opacity * shK; m.color.copy(SHADOW_LOOK.color); });
   return el;
 };

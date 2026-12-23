@@ -372,7 +372,8 @@ export function noInkFallback(root: THREE.Object3D) {
     const sprite = (o as THREE.Sprite).isSprite || (o as THREE.Points).isPoints || (o as THREE.Line).isLine;
     const noDepth = mats.some((x) => x && x.depthWrite === false);
     const cut = mats.some((x) => x && x.alphaTest > 0 && !!(x as THREE.MeshBasicMaterial).map);
-    if (sprite || noDepth || cut) o.layers.set(NOINK);
+    const real = mats.some((x) => x && (x as any).userData?.real);
+    if (sprite || noDepth || cut || real) o.layers.set(NOINK);
     if (cut) cards.push(o);
   });
   for (const c of cards) {

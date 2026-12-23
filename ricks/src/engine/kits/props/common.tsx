@@ -97,3 +97,18 @@ export function screenTex(title: string, prog: number | null, big = '', bg = '#2
   g.fillStyle = '#ffffff'; g.font = 'bold 26px Arial'; g.textAlign = 'center'; g.fillText(title, 160, 44);
   if (prog !== null) { g.fillStyle = 'rgba(255,255,255,.3)'; g.fillRect(30, 110, 260, 26); g.fillStyle = '#7ae07a'; g.fillRect(30, 110, 260 * clamp01(prog), 26); g.fillStyle = '#fff'; g.font = 'bold 24px Arial'; g.fillText(Math.round(prog * 100) + '%', 160, 170); }
   if (big) { g.font = 'bold 54px Arial'; g.fillText(big, 160, 120); } return T(c); }
+
+/** MECH: a dropped / thrown ball with real bounces (gravity 9.8, restitution e), then it rests. t = seconds since release.
+ *  returns height above the floor of the ball centre (r = radius) and the bounce index. */
+export function ballDrop(t: number, h0: number, vy0 = 0, r = 0.11, e = 0.55, g = 9.8): {y: number; n: number; rest: boolean} {
+  let y = h0 - r, v = vy0, tt = Math.max(0, t), n = 0;
+  for (let i = 0; i < 12; i++) {
+    const disc = v * v + 2 * g * y, tHit = (v + Math.sqrt(Math.max(0, disc))) / g;
+    if (tt < tHit) return {y: r + y + v * tt - 0.5 * g * tt * tt, n, rest: false};
+    tt -= tHit; v = Math.sqrt(Math.max(0, disc)) * e; y = 0; n++;
+    if (v < 0.25) return {y: r, n, rest: true};
+  }
+  return {y: r, n, rest: true};
+}
+/** MECH: distance -> rolling angle (rad) for a wheel / ball of radius r */
+export const rollAngle = (dist: number, r: number) => dist / r;

@@ -53,6 +53,7 @@ export const sunOffset = (sunOff: M3, sw = 0) => new THREE.Vector3((sunOff[0] + 
  *  renders) instead of reading PREM.premSunDir, which Lights only sets while the R3F tree renders. */
 export function setFaceLight(tod: Tod, k = 0, sun?: THREE.Vector3) {
   if (sun) FACE_U.fSun.value.copy(sun).normalize();
+  (FACE_U as any).mood = k;
   const a = FACE_LIGHT[tod], b = FACE_LIGHT.night, L = (x: M3, y: M3) => new THREE.Vector3(...x).lerp(new THREE.Vector3(...y), k);
   FACE_U.fLitMul.value.copy(L(a.lit, b.lit)); FACE_U.fRimMul.value.copy(L(a.rim, b.rim));
   FACE_U.fCastMul.value.copy(L(a.cast, b.cast)); FACE_U.fCastRimMul.value.copy(L(a.castRim, b.castRim));
@@ -160,5 +161,43 @@ export function faceMaterial(map: THREE.Texture, d: FaceDims, toneMapped: boolea
       .replace('#include <opaque_fragment>', FRAG_MAIN + '\n#include <opaque_fragment>');
   };
   m.customProgramCacheKey = () => 'faceLight1';
+  return m;
+}
+
+// LIGHT v2 (22/12, owner: "sol de lado -> sombra, luz batendo"): bodies, limbs, hands and feet get the same sun as the face:
+// a soft cylinder ramp across each card (lit side / shade side from the real sun direction in card space) + the scene's cast
+// shadow map (standing under an awning darkens the whole body). Strength exp: bdir (0..1), bshade.
+export const BODY_U = {bDirK: {value: 0.62}, bT: {value: new THREE.Vector2(-0.55, 0.55)}};
+const BFRAG_PARS = /* glsl */`
+uniform vec3 fLitMul, fRimMul, fCastMul, fCastRimMul;
+uniform float fCastK, bDirK;
+uniform vec2 bT;
+varying vec3 vFL;
+`;
+const BFRAG_MAIN = /* glsl */`
+  {
+    float bu = clamp(vMapUv.x * 2.0 - 1.0, -0.98, 0.98);
+    vec3 bn = normalize(vec3(bu, 0.2, sqrt(1.0 - bu * bu)));
+    vec3 bL = normalize(vec3(vFL.xy, max(vFL.z, 0.25)));
+    float bLit = 1.0 - bDirK * (1.0 - smoothstep(bT.x, bT.y, dot(bn, bL)));
+    float bVis = 1.0;
+    #if defined( USE_SHADOWMAP ) && NUM_DIR_LIGHT_SHADOWS > 0
+      DirectionalLightShadow bds = directionalLightShadows[ 0 ];
+      bVis = getShadow( directionalShadowMap[ 0 ], bds.shadowMapSize, bds.shadowIntensity, bds.shadowBias, bds.shadowRadius, vDirectionalShadowCoord[ 0 ] );
+    #endif
+    bVis = mix(1.0, bVis, fCastK);
+    vec3 bSun = mix(fRimMul, fLitMul, bLit), bShade = mix(fCastRimMul, fCastMul, bLit);
+    outgoingLight = diffuseColor.rgb * mix(bShade, bSun, bVis);
+  }
+`;
+export function bodyMaterial(map: THREE.Texture, toneMapped: boolean): THREE.MeshLambertMaterial {
+  const m = new THREE.MeshLambertMaterial({map, alphaTest: 0.5, alphaToCoverage: true, side: THREE.DoubleSide, toneMapped});
+  BODY_U.bDirK.value = XV('bdir', 0.62);
+  m.onBeforeCompile = (sh) => {
+    Object.assign(sh.uniforms, {premSunDir: FACE_U.fSun, fLamp: FACE_U.fLamp, fLitMul: FACE_U.fLitMul, fRimMul: FACE_U.fRimMul, fCastMul: FACE_U.fCastMul, fCastRimMul: FACE_U.fCastRimMul, fCastK: FACE_U.fCastK, bDirK: BODY_U.bDirK, bT: BODY_U.bT});
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\n' + VERT_PARS).replace('#include <project_vertex>', '#include <project_vertex>\n' + VERT_MAIN);
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\n' + BFRAG_PARS).replace('#include <opaque_fragment>', BFRAG_MAIN + '\n#include <opaque_fragment>');
+  };
+  m.customProgramCacheKey = () => 'bodyLight1';
   return m;
 }

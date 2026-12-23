@@ -5,6 +5,7 @@ import * as THREE from 'three';
 import {mergeGeometries} from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import {LOOK_SKY, LOOK_RAMP as ramp, lookColor, lookToon, lookHex, LOOK_PREM, X, V5, lookPal, type Tod} from '../../look/look';   // LOOK
 import {drawBrick, drawAsphalt, drawSidewalk} from '../../look/draw';
+import {setGround, townGround} from '../../core/ground';
 import {UNITS, Unit, unitH, GF, FLH, DEPTH, NEAR_Z, FAR_Z, CURB_N, CURB_F, TOWERS, LAMPS_N, LAMPS_F, CLOCK, HYDRANTS, MAILBOX, BINS} from './townData';
 
 const INK = '#241726', FONT = '"Archivo Black", Impact, sans-serif';
@@ -165,7 +166,9 @@ const Lamp = (b: Build, x: number, z: number) => { b.base = new THREE.Matrix4();
   b.geo('col', TAPER, '#2e2a33', [x, 1.7, z], [0.065, 3.4, 0.065]); b.geo('col', FLARE, '#2e2a33', [x, 0.25, z], [0.16, 0.5, 0.16]);
   b.geo('col', CONE, '#2f6f73', [x, 3.5, z], [0.5, 0.25, 0.5]); b.geo('lamp', SPH, '#ffffff', [x, 3.38, z], [0.1, 0.1, 0.1]); };
 
+const TOWN_GROUND = townGround(CURB_N, CURB_F);
 export const Town: React.FC<{tod?: Tod}> = ({tod = 'day'}) => {
+  setGround(TOWN_GROUND);   // MECH: feet follow sidewalk / curb / street
   const meshes = useMemo(() => {
     const b = new Build(), awnPairs: [string, string][] = [];
     UNITS.forEach((u) => { let ai = 0; if (u.awn) { ai = awnPairs.findIndex((p) => p[0] === u.awn![0] && p[1] === u.awn![1]); if (ai < 0) { awnPairs.push(u.awn); ai = awnPairs.length - 1; } }

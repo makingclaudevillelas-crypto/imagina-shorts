@@ -156,8 +156,45 @@ export function lookColor(c: THREE.ColorRepresentation): THREE.Color {
 export const lookHex = (c: string) => '#' + lookColor(c).getHexString();
 
 /** toon factory for the look: soft ramp + harmonised colour + premium world-space terms (premium.ts). gloss: 0 matte, 1 car paint, 1.5 chrome */
+/** REAL (experiment, dec/2026): realistic backgrounds. Standard PBR material + a normal map derived from the colour
+ *  texture (bricks, planks, tiles get relief), sky/room reflections (scene.environment set in Video), no ink lines. */
+const _nrm = new Map<string, THREE.Texture>();
+export function deriveNormal(map: THREE.Texture, strength = 2.2): THREE.Texture | null {
+  const img = map.image as HTMLCanvasElement | undefined; if (!img || !(img as any).getContext) return null;
+  const key = map.uuid; if (_nrm.has(key)) return _nrm.get(key)!;
+  const w = img.width, h = img.height, src = (img as HTMLCanvasElement).getContext('2d')!.getImageData(0, 0, w, h).data;
+  const L = new Float32Array(w * h); for (let i = 0; i < w * h; i++) L[i] = (0.3 * src[i * 4] + 0.59 * src[i * 4 + 1] + 0.11 * src[i * 4 + 2]) / 255;
+  const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d')!, out = g.createImageData(w, h);
+  const at = (x: number, y: number) => L[((y + h) % h) * w + ((x + w) % w)];
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    const dx = (at(x + 1, y) - at(x - 1, y)) * strength, dy = (at(x, y + 1) - at(x, y - 1)) * strength, n = 1 / Math.sqrt(dx * dx + dy * dy + 1), i = (y * w + x) * 4;
+    out.data[i] = (-dx * n * 0.5 + 0.5) * 255; out.data[i + 1] = (dy * n * 0.5 + 0.5) * 255; out.data[i + 2] = (n * 0.5 + 0.5) * 255; out.data[i + 3] = 255; }
+  g.putImageData(out, 0, 0); const t = new THREE.CanvasTexture(c); t.wrapS = map.wrapS; t.wrapT = map.wrapT; t.repeat.copy(map.repeat); t.offset.copy(map.offset);
+  _nrm.set(key, t); return t;
+}
+export const REAL = X('real');
+const _wx = new Map<string, THREE.Texture>();
+/** weathering: soft large-scale blotches, fine grain and a grime band at the bottom of every tile of the texture */
+export function weather(map: THREE.Texture, amt = 1): THREE.Texture {
+  const img = map.image as HTMLCanvasElement | undefined; if (!img || !(img as any).getContext || amt <= 0) return map;
+  if (_wx.has(map.uuid)) return _wx.get(map.uuid)!;
+  const w = img.width, h = img.height, c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d')!;
+  g.drawImage(img, 0, 0); let s = (w * 7 + h * 13) % 2147483647 || 1; const r = () => ((s = (s * 16807) % 2147483647) / 2147483647);
+  g.globalCompositeOperation = 'multiply';
+  for (let i = 0; i < 40 * amt; i++) { const x = r() * w, y = r() * h, rad = (0.08 + r() * 0.25) * Math.max(w, h), gr = g.createRadialGradient(x, y, 0, x, y, rad);
+    const v = 200 + Math.floor(r() * 40); gr.addColorStop(0, `rgba(${v - 20},${v - 28},${v - 36},${0.35 * amt})`); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gr; g.fillRect(0, 0, w, h); }
+  const gb = g.createLinearGradient(0, h * 0.78, 0, h); gb.addColorStop(0, 'rgba(255,255,255,0)'); gb.addColorStop(1, `rgba(150,135,120,${0.45 * amt})`); g.fillStyle = gb; g.fillRect(0, 0, w, h);
+  g.globalCompositeOperation = 'source-over';
+  for (let i = 0; i < w * h * 0.02 * amt; i++) { const d = r(); g.fillStyle = d < 0.5 ? `rgba(30,20,15,${0.05 + r() * 0.08})` : `rgba(255,250,240,${0.04 + r() * 0.06})`; g.fillRect(r() * w, r() * h, 1 + r() * 1.5, 1 + r() * 1.5); }
+  const t = new THREE.CanvasTexture(c); t.colorSpace = map.colorSpace; t.wrapS = map.wrapS; t.wrapT = map.wrapT; t.repeat.copy(map.repeat); t.offset.copy(map.offset); t.anisotropy = 8;
+  _wx.set(map.uuid, t); return t;
+}
 export const lookToon = (o: THREE.MeshToonMaterialParameters, gloss = 0): THREE.MeshToonMaterial => {
   const col = o.color !== undefined ? {color: lookColor(o.color as THREE.ColorRepresentation)} : {};
+  if (REAL && !(o as any).transparent) { const {gradientMap: _g, ...r} = o as any;
+    const m = new THREE.MeshStandardMaterial({...r, ...col, roughness: gloss >= 0.7 ? 0.22 : gloss > 0 ? 0.42 : 0.82, metalness: gloss >= 0.7 ? 0.55 : 0.0, envMapIntensity: XV('env', 0.9)});
+    if (m.map) { const base = m.map; m.map = weather(base, XV('wx', 1)); const nm = deriveNormal(base, XV('nrm', 2.2)); if (nm) { m.normalMap = nm; m.normalScale.set(1, 1); } }
+    m.userData.real = true; return m as any; }
   if (X('pbr')) { const {gradientMap: _g, ...r} = o as any; return patchToon(new THREE.MeshStandardMaterial({...r, ...col, roughness: gloss > 0 ? 0.35 : 0.8, metalness: 0}), 0) as any; }   // experiment only
   return patchToon(new THREE.MeshToonMaterial({...o, gradientMap: LOOK_RAMP, ...col}), V4 ? 0 : gloss);
 };
