@@ -25,6 +25,8 @@ export type PersonP = {
   sit?: boolean;
   /** background extra (culled far from camera) / sitting inside a car (checker: exempt from person-car overlap) */
   bg?: boolean; inCar?: boolean;
+  /** EN glass people: 0..1 = see-through crystal body (glass-city story) */
+  glass?: number;
   /** cart held with both hands: world cart centre p, yaw ry (handle at local x=-0.3), scale sc, id = index in carts[], k = grip weight 0..1 */
   hold?: {p: V3; ry: number; sc?: number; id?: number; k?: number};
   /** FACES: gaze target - a world point (scene partner's position / prop) or 'cam' (addressing the viewer). Drives pupils, a 3/4 face
@@ -380,12 +382,15 @@ function mat(p: PartTex, far = false) {
  *  card) inside a group that projects it onto the ground along the sun: the 2D character throws its real silhouette. */
 const SHADOW = {on: false};
 const ShadowCtx = React.createContext(false);
+const GlassCtx = React.createContext(0);
+const glMats = new Map<string, THREE.MeshBasicMaterial>();
+const glassMat = (p: PartTex) => { let m = glMats.get(p.key); if (!m) { m = new THREE.MeshBasicMaterial({map: p.tex, color: '#cfeeff', transparent: true, opacity: 0.5, alphaTest: 0.05, depthWrite: false, side: THREE.DoubleSide, toneMapped: false}); glMats.set(p.key, m); } return m; };
 const shMats = new Map<string, THREE.MeshBasicMaterial>();
 const shadowMat = (p: PartTex) => { let m = shMats.get(p.key); if (!m) { m = new THREE.MeshBasicMaterial({map: p.tex, color: '#000000', alphaTest: 0.5, transparent: true, opacity: 0.42, depthWrite: false, side: THREE.DoubleSide, toneMapped: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2,
     stencilWrite: true, stencilRef: 1, stencilFunc: THREE.NotEqualStencilFunc, stencilZPass: THREE.ReplaceStencilOp, stencilFail: THREE.KeepStencilOp, stencilZFail: THREE.KeepStencilOp}); shMats.set(p.key, m); } return m; };
 export const SHADOW_LOOK = {opacity: XV('shop', 0.6), color: new THREE.Color(X('shred') ? '#ff0000' : '#3a3a66')};
-const Part: React.FC<{p: PartTex; x?: number; y?: number; z?: number; sx?: number; sy?: number; far?: boolean}> = ({p, x = 0, y = 0, z = 0, sx = 1, sy = 1, far}) => { const sh = React.useContext(ShadowCtx); return (
-  <mesh geometry={unit} material={sh ? shadowMat(p) : mat(p, far)} position={[(p.w / 2 - p.ax) * sx + x, (p.ay - p.h / 2) * sy + y, z]} scale={[p.w * sx, p.h * sy, 1]} layers={NOINK} />); };
+const Part: React.FC<{p: PartTex; x?: number; y?: number; z?: number; sx?: number; sy?: number; far?: boolean}> = ({p, x = 0, y = 0, z = 0, sx = 1, sy = 1, far}) => { const sh = React.useContext(ShadowCtx), gl = React.useContext(GlassCtx); return (
+  <mesh geometry={unit} material={sh ? shadowMat(p) : gl > 0 && !/^(eyes|brows|mouth|blush|tears|vein|sweat)/.test(p.key) ? glassMat(p) : mat(p, far)} position={[(p.w / 2 - p.ax) * sx + x, (p.ay - p.h / 2) * sy + y, z]} scale={[p.w * sx, p.h * sy, 1]} layers={NOINK} />); };
 const IF: React.FC<{t: InkFill; sy?: number; far?: boolean; z?: number}> = ({t, sy = 1, far, z = 0}) => <><Part p={t.ink} sy={sy} far={far} z={z} /><Part p={t.fill} sy={sy} far={far} z={z + 0.0015} /></>;
 
 const ZT: Record<View, {lL: number; lR: number; body: number; aL: number; aR: number; head: number}> = {
@@ -480,7 +485,7 @@ export const Character: React.FC<{c: PersonP; f: number; cam: THREE.Vector3; vel
     <>
     <group position={P} rotation={[0, yaw, 0]}>
       {!(globalThis as any).__NOBLOB && <mesh geometry={blobGeo} material={blobMat} rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.006, 0]} scale={[0.27 * S, 0.15 * S, 1]} />}
-      {inner(false)}
+      {c.glass ? <GlassCtx.Provider value={c.glass}>{inner(false)}</GlassCtx.Provider> : inner(false)}
     </group>
     {shK > 0 && <group matrixAutoUpdate={false} matrix={shM}><group position={P} rotation={[0, Math.atan2(sun.x, sun.z), 0]}><ShadowCtx.Provider value={true}>{inner(true)}</ShadowCtx.Provider></group></group>}
     </>

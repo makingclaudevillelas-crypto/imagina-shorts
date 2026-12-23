@@ -161,6 +161,7 @@ const Post: React.FC<{k: number; focus: number; cInf: number; tod: ReturnType<ty
 
 // ---------- captions (matched to Ricks Clips: 1-3 words, lowercase, white heavy + black outline, ~74px@1080 ascender 54px, centre 70 % height, hard swap) ----------
 const Caption: React.FC<{f: number; width: number; height: number}> = ({f, width, height}) => {
+  if (X('nocaps')) return null;
   const t = f / 30; let ci = -1;
   for (let i = 0; i < CAPS.length; i++) if (WORDS[CAPS[i][0]][1] <= t) ci = i;
   if (ci < 0) return null;

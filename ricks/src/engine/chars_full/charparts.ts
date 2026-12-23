@@ -26,6 +26,7 @@ const LIMB = '#3a2a2c';                 // stick limbs (reference: dark sticks +
 const LIMB_INK = 0.0105;                // limb/hand/foot outline (was 9 mm)
 
 export type Who = 'goldman' | 'woman' | 'man' | 'grandma' | 'youngman' | 'youngwoman' | 'shopper' | 'shopper2' | 'kid' | 'magee' | 'preacher' | 'rancher' | 'cop'
+  | 'pedro' | 'pedro18' | 'pedro60' | 'baby' | 'pizzaguy' | 'teacher' | 'boy2' | 'girl'
   | 'lalbihari' | 'chacha' | 'babu' | 'patni' | 'gramin1' | 'gramin2' | 'gramin3' | 'gramin4' | 'gramin5' | 'gramin6';
 export type View = 'front' | 'side' | 'back';
 type HairStyle = 'part' | 'bob' | 'bun' | 'slick' | 'kid' | 'wave';
@@ -51,6 +52,15 @@ export const LOOKS: Record<Who, Look> = {
   preacher: {skin: '#f2d4b8', hair: '#2a2024', hairStyle: 'part', hat: 'fedora', hatCol: '#26242c', hatBand: '#4a4650', outfit: 'suit', main: '#2b2a33', second: '#f8f4ea', accent: '#f8f4ea', pants: '#24232a', shoe: '#1a1618'},
   rancher: {skin: '#e2b48e', hair: '#6a4a2a', hairStyle: 'part', hat: 'fedora', hatCol: '#c89a5a', hatBand: '#6a3a1e', outfit: 'vest', main: '#8a5a32', second: '#e8d8b8', accent: '#b2391f', pants: '#4a5a7a', mustache: true, wide: 1.1, shoe: '#5a3a22'},
   cop: {skin: '#f0d0b2', hair: '#2a1f1a', hairStyle: 'part', hat: 'cap', hatCol: '#26324e', outfit: 'suit', main: '#2e3c62', second: '#e8eaf0', accent: '#d8b040', pants: '#26324e', mustache: true, shoe: '#16161c'},
+  // ---- English channel (Dec 2026) ----
+  pedro: {skin: '#f8e6d6', hair: '#5a3a22', hairStyle: 'kid', outfit: 'kid', main: '#3a8ad0', second: '#f2b234', accent: '#d0302a', scale: 0.62, headK: 1.14, shoe: '#d0302a'},
+  pedro18: {skin: '#f8e6d6', hair: '#5a3a22', hairStyle: 'slick', outfit: 'vest', main: '#3a8ad0', second: '#f4ead6', accent: '#f2b234', pants: '#2c3449', shoe: '#d0302a'},
+  pedro60: {skin: '#f2dccb', hair: '#e8e6ea', hairStyle: 'part', outfit: 'vest', main: '#3a8ad0', second: '#f4ead6', accent: '#f2b234', pants: '#2c3449', glasses: true, mustache: true, scale: 0.93, shoe: '#d0302a'},
+  baby: {skin: '#fbe8dc', hair: '#5a3a22', hairStyle: 'kid', outfit: 'kid', main: '#bfe0f6', second: '#ffffff', accent: '#3a8ad0', scale: 0.4, headK: 1.4, shoe: '#ffffff'},
+  pizzaguy: {skin: '#f2d6bd', hair: '#e8e6ea', hairStyle: 'part', hat: 'cap', hatCol: '#d0302a', outfit: 'vest', main: '#d0302a', second: '#ffffff', accent: '#f2b234', pants: '#2c3449', mustache: true, glasses: true, scale: 0.94, shoe: '#2a1d1a'},
+  teacher: {skin: '#f8e6d6', hair: '#2a1f1a', hairStyle: 'bun', outfit: 'dress', main: '#2f6f73', second: '#f4ead6', accent: '#f2b234', glasses: true, shoe: '#2a1d1a'},
+  boy2: {skin: '#c99067', hair: '#1e1612', hairStyle: 'kid', hat: 'cap', hatCol: '#d0302a', outfit: 'kid', main: '#3fa05a', second: '#2c3449', accent: '#f2b234', scale: 0.64, headK: 1.12, shoe: '#2a1d1a'},
+  girl: {skin: '#f8e6d6', hair: '#e0a040', hairStyle: 'bob', outfit: 'dress', main: '#e86a9a', second: '#ffffff', accent: '#f2b234', dots: '#ffffff', scale: 0.62, headK: 1.12, shoe: '#d0302a'},
   // ---- India 1976-2003 (Azamgarh, U.P.) - kurta / saree outfits (engine v3) ----
   lalbihari: {skin: '#b9825a', hair: '#1e1612', hairStyle: 'part', outfit: 'kurta', main: '#f6f1e4', second: '#f6f1e4', accent: '#c9b48a', pants: '#e9e2d0', mustache: true, shoe: '#5a3a22'},
   chacha: {skin: '#a8734e', hair: '#8a8a8a', hairStyle: 'part', outfit: 'kurta', main: '#e0a93c', second: '#e0a93c', accent: '#7a3b22', pants: '#efe8da', jacket: '#5a3a2a', mustache: true, wide: 1.14, shoe: '#3a2620'},
@@ -83,6 +93,14 @@ export const SHAPES: Record<Who, Shape> = {   // FACES: all heads are balls now 
   preacher:   {w: 0.98, h: 1.0, jaw: -0.05, sq: 2.3, sk: 0.02, lean: -0.011, tilt: 0.0},     // narrowest ball, stiff
   rancher:    {w: 1.05, h: 0.97, jaw: 0.14, sq: 2.45, sk: 0.03, lean: 0.018, tilt: 0.16},    // wide square jaw
   cop:        {w: 1.03, h: 0.98, jaw: 0.1, sq: 2.35, sk: 0.0, lean: 0.0, tilt: 0.0},         // square jaw, upright
+  pedro:      {w: 1.02, h: 0.97, jaw: 0.04, sq: 2.0, sk: 0.03, lean: 0.0, tilt: -0.2},
+  pedro18:    {w: 1.0, h: 1.0, jaw: -0.03, sq: 2.2, sk: 0.03, lean: -0.02, tilt: 0.0},
+  pedro60:    {w: 1.02, h: 0.97, jaw: 0.1, sq: 2.2, sk: 0.02, lean: 0.03, tilt: 0.0},
+  baby:       {w: 1.04, h: 0.96, jaw: 0.1, sq: 2.0, sk: 0.0, lean: 0.0, tilt: 0.0},
+  pizzaguy:   {w: 1.03, h: 0.97, jaw: 0.1, sq: 2.3, sk: 0.02, lean: 0.035, tilt: 0.1},
+  teacher:    {w: 1.0, h: 0.98, jaw: -0.04, sq: 2.05, sk: -0.02, lean: 0.0, tilt: 0.0},
+  boy2:       {w: 1.02, h: 0.97, jaw: 0.04, sq: 2.0, sk: -0.03, lean: 0.0, tilt: 0.2},
+  girl:       {w: 1.0, h: 0.98, jaw: -0.05, sq: 2.0, sk: 0.02, lean: 0.0, tilt: 0.0},
   lalbihari:  {w: 1.0, h: 0.99, jaw: 0.0, sq: 2.2, sk: 0.03, lean: -0.012, tilt: 0.0},        // plain ball, everyman
   chacha:     {w: 1.05, h: 0.96, jaw: 0.14, sq: 2.4, sk: -0.03, lean: 0.02, tilt: 0.0},       // wide jaw, scheming
   babu:       {w: 1.02, h: 0.98, jaw: 0.06, sq: 2.3, sk: 0.02, lean: 0.016, tilt: 0.0},       // squarish clerk
