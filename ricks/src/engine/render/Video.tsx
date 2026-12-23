@@ -164,12 +164,16 @@ const Caption: React.FC<{f: number; width: number; height: number}> = ({f, width
   const t = f / 30; let ci = -1;
   for (let i = 0; i < CAPS.length; i++) if (WORDS[CAPS[i][0]][1] <= t) ci = i;
   if (ci < 0) return null;
-  const [a, b] = CAPS[ci], end = WORDS[b][2] + 0.6, next = CAPS[ci + 1] ? WORDS[CAPS[ci + 1][0]][1] : 1e9;
+  let [a, b] = CAPS[ci], end = WORDS[b][2] + 0.6, next = CAPS[ci + 1] ? WORDS[CAPS[ci + 1][0]][1] : 1e9;
+  if (!X('caps3')) {   // 23/12: ONE word at a time (Ricks Clips), from the word timings
+    let wi = -1; for (let i = a; i <= b; i++) if (WORDS[i][1] <= t) wi = i;
+    if (wi < 0) wi = a; a = b = wi; end = WORDS[wi][2] + 0.35; next = WORDS[wi + 1] ? Math.min(next, WORDS[wi + 1][1]) : next;
+  }
   if (t > Math.min(end, next)) return null;
   const txt = WORDS.slice(a, b + 1).map((w) => w[0]).join(' ').replace(/["\u201d\u201c]/g, '').toLowerCase();
   const k = width / 1080;
   return (
-    <div style={{position: 'absolute', left: 0, right: 0, top: height * 0.703, transform: 'translateY(-50%)', textAlign: 'center',
+    <div style={{position: 'absolute', left: 0, right: 0, top: height * (X('caps3') ? 0.703 : 0.66), transform: 'translateY(-50%)', textAlign: 'center',
       fontFamily: '"Archivo Black", Impact, sans-serif', fontSize: 74 * k, lineHeight: 1.1, color: '#fff', letterSpacing: 0.5 * k,
       WebkitTextStroke: `${11 * k}px #000`, paintOrder: 'stroke fill', textShadow: `0 ${4 * k}px 0 rgba(0,0,0,.5)`, padding: `0 ${50 * k}px`}}>{txt}</div>
   );
