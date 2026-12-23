@@ -25,4 +25,3 @@
 | 2026-12-27 | 12:00 | goleiro-chuteiras-trocadas | (reservado – agendado) | | |
 | 2026-12-22 | 18:30 | serie-segredos-1 | Nessa loja tudo é de graça… mas você paga com segredos 🤫 \| Parte 1 (playlist PLAACWaJzOTKc) | https://www.youtube.com/watch?v=LMoXK1NIwGA | Reel 18122329094591133 |
 | 2026-12-22 | 21:00 | serie-natal-2 | Ele vendeu a própria sombra por R$ 200 🎄 \| Parte 2 | https://www.youtube.com/watch?v=dJ1xE1FJ_H0 (reenviado 23/12) | Reel 18023364395740126 |
-| 2026-12-23 | 18:30 | fazenda-dos-aplausos | (em produção) | | |
