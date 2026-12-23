@@ -55,7 +55,7 @@ const DAY_PREM = {
 /** COLOUR v2 day rig (review_look/LOOK_GUIDE.md "Colour v2"): sun a touch less yellow (lit neutrals were b* +19 vs RC +7.5), fill bluer-violet
  *  so shadows land cool (RC day shadows b* -4..-13, a* +17), ground fill / bounce less orange (they tinted every shadow and the whole frame sepia) */
 const DAY_C2 = {
-  sun: '#fff3e2', sunI: 6.4 * XV('sun2', 0.88),   /* v20: day sun -12 % */ sunOff: [8, 8.2, 7.8] as [number, number, number],
+  sun: '#fff3e2', sunI: 6.4 * XV('sun2', 0.88),   /* v20: day sun -12 % */ sunOff: [9, 6.5, 6] as [number, number, number],
   skyFill: '#b4b8dc', groundFill: '#c8ae9a', hemiI: 1.57,
   amb: '#c0c2dc', ambI: 0.235,
   rim: '#e4e6f4', rimI: 0.9,

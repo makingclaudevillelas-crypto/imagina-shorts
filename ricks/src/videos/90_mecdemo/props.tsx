@@ -11,7 +11,7 @@ export const StoryProps: React.FC<{f: number; cam: THREE.Vector3}> = ({f, cam}) 
   const st = stage(f), kid = st.people.find((p) => p.who === 'kid')!, q = charPts(kid, f, cam), t = f / 30;
   const per = 1.1, ph = t % per, hand = q.handR.clone();
   // drop from the hand, two-three real bounces, then the next dribble (the ball is pushed down: vy0 = -2.2)
-  const b = ballDrop(ph, Math.max(0.5, hand.y), -2.2, 0.12, 0.62);
+  const b = ballDrop(ph, Math.max(0.5, hand.y), -2.4, 0.12, 0.75);
   ball.position.set(hand.x + 0.05, b.y, hand.z + 0.15); ball.rotation.z = -t * 3;
   return <primitive object={ball} dispose={null} />;
 };

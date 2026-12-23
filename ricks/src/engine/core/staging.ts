@@ -45,4 +45,30 @@ export function velocities(f: number, st: Stage) {
   return st.people.map((p, i) => { const q = o.people[i]; if (!q || q.who !== p.who) return null;
     const v = new THREE.Vector3((q.p[0] - p.p[0]) * sgn, 0, (q.p[2] - p.p[2]) * sgn); return v.length() > 1 ? new THREE.Vector3() : v; });
 }
+/** MECH: metres each person has walked so far in this shot (summed over the previous frames, matched by index + who).
+ *  The walk cycle is driven by this distance, so feet never slide when a walk speeds up / slows down. Pure function of f. */
+export function walked(f: number, st: Stage, maxBack = 450): number[] {
+  const name = shotAt(f).name, out = st.people.map(() => 0); let prev = st;
+  for (let g = f - 1; g >= Math.max(0, f - maxBack); g--) {
+    if (shotAt(g).name !== name) break;
+    const o = stage(g); let any = false;
+    st.people.forEach((p, i) => { const a = prev.people[i], b = o.people[i]; if (!a || !b || b.who !== p.who || a.who !== p.who) return;
+      const d = Math.hypot(a.p[0] - b.p[0], a.p[2] - b.p[2]); if (d < 1) { out[i] += d; any = true; } });
+    if (!any) break; prev = o;
+  }
+  return out;
+}
+/** MECH: car body pitch from a damped spring (1 Hz, damping 0.35) driven by the car's real acceleration along its heading:
+ *  braking dips the nose ~1-1.5 deg, accelerating squats the rear, then it settles with one soft rebound. Pure function of f. */
+export function carPitch(f: number, st: Stage, back = 60): number[] {
+  const w = 2 * Math.PI * 1.0, z = 0.35, K = w * w * (1.4 * Math.PI / 180) / 9.8, dt = 1 / 30, n = Math.min(back, f);
+  return st.cars.map((c, i) => {
+    const xs: number[] = [];
+    for (let g = f - n - 2; g <= f; g++) { const o = stage(Math.max(0, g)), q = o.cars[i]; if (!q) return 0; const ry = q.ry ?? 0; xs.push(q.p[0] * Math.cos(ry) - q.p[2] * Math.sin(ry)); }
+    let th = 0, om = 0;
+    for (let k = 2; k < xs.length; k++) { const a = (xs[k] - 2 * xs[k - 1] + xs[k - 2]) / (dt * dt), ac = Math.max(-12, Math.min(12, a));
+      om += (-w * w * th - 2 * z * w * om + K * ac) * dt; th += om * dt; }
+    return th;
+  });
+}
 export {stage};

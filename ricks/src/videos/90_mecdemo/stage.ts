@@ -12,7 +12,7 @@ export const KID: V3 = [1.3, 0, 19.4];
 export function stage(f: number): Stage {
   const t = f / 30, lf = shotAt(f).lf, P: PersonP[] = [];
   // man: walks along the sidewalk, then turns and steps down into the street
-  const a = Math.min(1, t / 3.2), b = sm((t - 3.2) / 2.6);
+  const a = sm(t / 3.4), b = sm((t - 3.2) / 2.6);
   const mx = -3.4 + 2.6 * a + 1.0 * b, mz = 19.8 - 3.0 * b, walking = t < 6.0;
   P.push({who: 'man', p: [mx, 0, mz], ...seq(lf, [[0, walking ? 'walk' : 'idle', 'neutral']]), pace: 1});
   P.push({who: 'kid', p: KID, ...seq(lf, [[0, 'idle', 'happy']]), gaze: [KID[0] + 0.25, 0.3, KID[2] + 0.2]});

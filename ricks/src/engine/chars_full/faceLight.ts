@@ -58,7 +58,7 @@ export function setFaceLight(tod: Tod, k = 0, sun?: THREE.Vector3) {
   FACE_U.fLitMul.value.copy(L(a.lit, b.lit)); FACE_U.fRimMul.value.copy(L(a.rim, b.rim));
   FACE_U.fCastMul.value.copy(L(a.cast, b.cast)); FACE_U.fCastRimMul.value.copy(L(a.castRim, b.castRim));
   const s = a.shape; FACE_U.fShape.value.set(XV('fT0', s[0]), XV('fT1', s[1]), XV('fz', s[2]), XV('fbrim', s[3]));
-  FACE_U.fCastK.value = XV('fcast', tod === 'workshop' ? 0.5 : 1); FACE_U.fChinK.value = XV('fchin', 0.75); FACE_U.fFormK.value = XV('fform', 0.7); FACE_U.fDirK.value = XV('fdir', 0.75); FACE_U.fDbg.value = XV('fdbg', 0);
+  FACE_U.fCastK.value = XV('fcast', tod === 'workshop' ? 0.5 : 1); FACE_U.fChinK.value = XV('fchin', 0.75); FACE_U.fFormK.value = XV('fform', 0.7); FACE_U.fDirK.value = XV('fdir', 0.5); FACE_U.fDbg.value = XV('fdbg', 0);
   if (tod === 'workshop') FACE_U.fLamp.value.set(...WORKSHOP_LAMP, 1); else FACE_U.fLamp.value.set(0, 0, 0, 0);
 }
 
@@ -192,7 +192,7 @@ const BFRAG_MAIN = /* glsl */`
 `;
 export function bodyMaterial(map: THREE.Texture, toneMapped: boolean): THREE.MeshLambertMaterial {
   const m = new THREE.MeshLambertMaterial({map, alphaTest: 0.5, alphaToCoverage: true, side: THREE.DoubleSide, toneMapped});
-  BODY_U.bDirK.value = XV('bdir', 0.62);
+  BODY_U.bDirK.value = XV('bdir', 0.5);
   m.onBeforeCompile = (sh) => {
     Object.assign(sh.uniforms, {premSunDir: FACE_U.fSun, fLamp: FACE_U.fLamp, fLitMul: FACE_U.fLitMul, fRimMul: FACE_U.fRimMul, fCastMul: FACE_U.fCastMul, fCastRimMul: FACE_U.fCastRimMul, fCastK: FACE_U.fCastK, bDirK: BODY_U.bDirK, bT: BODY_U.bT});
     sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\n' + VERT_PARS).replace('#include <project_vertex>', '#include <project_vertex>\n' + VERT_MAIN);

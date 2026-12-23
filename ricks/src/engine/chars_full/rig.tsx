@@ -72,7 +72,7 @@ function blend(a: Pose, b: Pose, k: number): Pose {
   return o;
 }
 
-type Ctx = {f: number; t: number; lf: number; s: number; view: View; pace: number; dir: number; pointUp: boolean; scale: number};
+type Ctx = {f: number; t: number; lf: number; s: number; view: View; pace: number; dir: number; pointUp: boolean; scale: number; dist?: number};
 const blinkAt = (f: number, s: number) => {
   const per = 78 + Math.floor(hash(s * 3.1) * 64), ph = (f + Math.floor(hash(s + 9) * per)) % per, cyc = Math.floor((f + Math.floor(hash(s + 9) * per)) / per);
   return ph < 3 || (hash(cyc * 1.7 + s) > 0.65 && ph >= 6 && ph < 8);
@@ -103,7 +103,8 @@ function idle(c: Ctx): Pose {
   return p;
 }
 function walk(c: Ctx, amp = 1, pace = c.pace): Pose {
-  const p = idle(c), ph = TAU * pace * c.t + c.s * 2;
+  // MECH: when the character really travels, the cycle follows the ground covered (stride 1.4 m x scale): no foot sliding
+  const p = idle(c), ph = c.dist !== undefined && c.dist > 0.05 ? TAU * c.dist / (1.4 * c.scale) + c.s * 2 : TAU * pace * c.t + c.s * 2;
   p.look = 0;
   if (c.view === 'side') {
     p.lR = legSide(ph, 0.44 * amp); p.lL = legSide(ph + Math.PI, 0.44 * amp);
@@ -116,7 +117,7 @@ function walk(c: Ctx, amp = 1, pace = c.pace): Pose {
     p.aR = [0.12 + 0.07 * Math.sin(ph - 0.3), 0.22 + 0.18 * Math.sin(ph + 0.2), 0]; p.aL = [0.12 - 0.07 * Math.sin(ph - 0.3), 0.22 - 0.18 * Math.sin(ph + 0.2), 0];
     p.hd = 0.045 * Math.sin(ph - 0.6);
   }
-  p.y = 0.014 * amp * pos(Math.cos(2 * ph));           // spring at the passing position
+  p.y = 0.03 * amp * pos(Math.cos(2 * ph));           // MECH: ~3-4 cm hip bob, lowest at heel strike, highest at passing
   p.hat = 0.012 * Math.sin(2 * ph - 1.5);             // hat lags the head bob (follow-through)
   p.hy = -0.006 * Math.cos(2 * ph - 0.8);
   p.tsy = 1 + 0.018 * Math.cos(2 * ph + 0.4);
@@ -296,9 +297,9 @@ function viseme(f: number, s: number): Vis {
   if (Math.floor((f + s * 11) / 3) % 6 === 5) return 'M';
   return h < 0.12 ? 'M' : h < 0.55 ? 'A' : h < 0.8 ? 'E' : 'O';
 }
-export function computePose(c: PersonP, f: number, view: View, dir: number, cam?: THREE.Vector3): Pose {
+export function computePose(c: PersonP, f: number, view: View, dir: number, cam?: THREE.Vector3, dist?: number): Pose {
   const L = LOOKS[c.who], s = c.seed ?? (c.who.length * 1.37 + c.p[0] * 3.1 + c.p[2] * 1.7);
-  const ctx: Ctx = {f, t: f / 30, lf: c.lf ?? f, s, view, pace: c.pace ?? 1.45, dir, pointUp: !!c.pointUp, scale: L.scale ?? 1};
+  const ctx: Ctx = {f, t: f / 30, lf: c.lf ?? f, s, view, pace: c.pace ?? 1.45, dir, pointUp: !!c.pointUp, scale: L.scale ?? 1, dist};
   let p = ACTS[c.act ?? 'idle'](ctx); p.expr = c.expr ?? 'neutral';
   if (c.from && (c.k ?? 1) < 1) {
     const q = ACTS[c.from.act]({...ctx, lf: 999}); q.expr = c.from.expr ?? p.expr;
@@ -368,7 +369,7 @@ const ShadowCtx = React.createContext(false);
 const shMats = new Map<string, THREE.MeshBasicMaterial>();
 const shadowMat = (p: PartTex) => { let m = shMats.get(p.key); if (!m) { m = new THREE.MeshBasicMaterial({map: p.tex, color: '#000000', alphaTest: 0.5, transparent: true, opacity: 0.42, depthWrite: false, side: THREE.DoubleSide, toneMapped: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2,
     stencilWrite: true, stencilRef: 1, stencilFunc: THREE.NotEqualStencilFunc, stencilZPass: THREE.ReplaceStencilOp, stencilFail: THREE.KeepStencilOp, stencilZFail: THREE.KeepStencilOp}); shMats.set(p.key, m); } return m; };
-export const SHADOW_LOOK = {opacity: XV('shop', 0.5), color: new THREE.Color(X('shred') ? '#ff0000' : '#2a2440')};
+export const SHADOW_LOOK = {opacity: XV('shop', 0.6), color: new THREE.Color(X('shred') ? '#ff0000' : '#3a3a66')};
 const Part: React.FC<{p: PartTex; x?: number; y?: number; z?: number; sx?: number; sy?: number; far?: boolean}> = ({p, x = 0, y = 0, z = 0, sx = 1, sy = 1, far}) => { const sh = React.useContext(ShadowCtx); return (
   <mesh geometry={unit} material={sh ? shadowMat(p) : mat(p, far)} position={[(p.w / 2 - p.ax) * sx + x, (p.ay - p.h / 2) * sy + y, z]} scale={[p.w * sx, p.h * sy, 1]} layers={NOINK} />); };
 const IF: React.FC<{t: InkFill; sy?: number; far?: boolean; z?: number}> = ({t, sy = 1, far, z = 0}) => <><Part p={t.ink} sy={sy} far={far} z={z} /><Part p={t.fill} sy={sy} far={far} z={z + 0.0015} /></>;
@@ -379,7 +380,7 @@ const ZT: Record<View, {lL: number; lR: number; body: number; aL: number; aR: nu
   back: {lL: 0, lR: 0.0004, body: 0.012, aL: 0.003, aR: 0.006, head: 0.036},
 };
 
-export const Character: React.FC<{c: PersonP; f: number; cam: THREE.Vector3; vel?: THREE.Vector3 | null}> = ({c, f, cam, vel}) => {
+export const Character: React.FC<{c: PersonP; f: number; cam: THREE.Vector3; vel?: THREE.Vector3 | null; dist?: number}> = ({c, f, cam, vel, dist}) => {
   const L = LOOKS[c.who], S = L.scale ?? 1, hk = L.headK ?? 1, big = !!L.bigArms;
   const yaw = Math.atan2(cam.x - c.p[0], cam.z - c.p[2]);
   // ---- view from motion relative to the camera: across = side view (facing the way it moves), toward = front, away = back
@@ -391,7 +392,7 @@ export const Character: React.FC<{c: PersonP; f: number; cam: THREE.Vector3; vel
     if (c.dir === undefined) dir = vx >= 0 ? 1 : -1;
   }
   if (view !== 'side' && c.dir === undefined) dir = 1;
-  const p = computePose(c, f, view, dir, cam);
+  const p = computePose(c, f, view, dir, cam, dist);
   const side = view === 'side', back = view === 'back', sg = side ? 1 : -1, Z = ZT[view];
   setInkFlip(dir);   // LINE-AGENT: mirrored rigs (dir < 0) get textures whose heavy ink side stays at the screen lower-right
   // ---- textures (cached)

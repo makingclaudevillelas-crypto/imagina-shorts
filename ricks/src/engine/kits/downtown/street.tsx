@@ -96,7 +96,7 @@ const fenderGeo = new THREE.SphereGeometry(1, 18, 10, 0, Math.PI * 2, 0, Math.PI
 export const Car: React.FC<{c: CarP}> = ({c}) => {
   // MECH: wheels roll by the distance travelled along the heading (no sliding), body rides on soft springs (tiny pitch/bob)
   const ry = c.ry ?? 0, dist = c.p[0] * Math.cos(ry) - c.p[2] * Math.sin(ry);
-  const col = bodyMat(c.col ?? '#7a2f2a'), sp = c.spin ?? -dist / 0.36, bob = c.spin === undefined ? 0.012 * Math.sin(dist * 2.3) : 0, pitch = c.spin === undefined ? 0.006 * Math.sin(dist * 1.7 + 1) : 0;
+  const col = bodyMat(c.col ?? '#7a2f2a'), sp = c.spin ?? -dist / 0.36, sprung = (c as any).pitch as number | undefined, bob = c.spin === undefined ? 0.006 * Math.sin(dist * 2.3) + (sprung ? -Math.abs(sprung) * 0.6 : 0) : 0, pitch = sprung !== undefined ? sprung : c.spin === undefined ? 0.004 * Math.sin(dist * 1.7 + 1) : 0;
   return (
     <group position={c.p} rotation={[0, ry, 0]}><group position={[0, bob, 0]} rotation={[0, 0, pitch]}>
       <mesh geometry={circ} material={MAT.blob} rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.01, 0]} scale={[2.3, 0.95, 1]} />
