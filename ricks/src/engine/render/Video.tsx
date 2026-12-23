@@ -172,6 +172,18 @@ const Caption: React.FC<{f: number; width: number; height: number}> = ({f, width
   if (t > Math.min(end, next)) return null;
   const txt = WORDS.slice(a, b + 1).map((w) => w[0]).join(' ').replace(/["\u201d\u201c]/g, '').toLowerCase();
   const k = width / 1080;
+  if (X('dopa')) {   // DOPA captions: big uppercase word that pops in, strong words yellow, numbers/negatives red, slight tilt
+    const raw = WORDS[a][0], clean = raw.replace(/["\u201d\u201c.,!?]/g, ''), L = clean.replace(/[^\p{L}0-9]/gu, '').length;
+    const red = /^(nada|nunca|n\u00e3o|nenhum|ningu\u00e9m|zero)$/i.test(clean) || /[0-9]/.test(clean);
+    const strong = red || L >= 6 || /[.!?]$/.test(raw);
+    const col = red ? '#ff3b3b' : strong ? '#ffe032' : '#ffffff';
+    const d = (t - WORDS[a][1]) * 30, sc = d < 0 ? 0.6 : 1 + 0.35 * Math.exp(-d / 1.6) * Math.cos(d * 0.9) - 0.35 * Math.exp(-d / 0.6);
+    const rot = (a % 3 - 1) * 3;
+    return (
+      <div style={{position: 'absolute', left: 0, right: 0, top: height * 0.64, transform: `translateY(-50%) scale(${Math.max(0.5, sc)}) rotate(${rot}deg)`, textAlign: 'center',
+        fontFamily: '"Archivo Black", Impact, sans-serif', fontSize: (strong ? 118 : 100) * k, lineHeight: 1.05, color: col, letterSpacing: 1 * k,
+        WebkitTextStroke: `${16 * k}px #000`, paintOrder: 'stroke fill', textShadow: `0 ${9 * k}px 0 #000, 0 0 ${26 * k}px rgba(0,0,0,.45)`, padding: `0 ${40 * k}px`}}>{clean.toUpperCase()}</div>);
+  }
   return (
     <div style={{position: 'absolute', left: 0, right: 0, top: height * (X('caps3') ? 0.703 : 0.66), transform: 'translateY(-50%)', textAlign: 'center',
       fontFamily: '"Archivo Black", Impact, sans-serif', fontSize: 74 * k, lineHeight: 1.1, color: '#fff', letterSpacing: 0.5 * k,
@@ -203,7 +215,7 @@ const Inner: React.FC<{f: number; rt: number; width: number; height: number}> = 
       {voice && AUDIO.voice && <Audio src={staticFile(AUDIO.voice)} />}
       {AUDIO.bed && <Audio src={staticFile(AUDIO.bed)} />}
       <SfxTrack />
-      <div style={{position: 'absolute', inset: 0, filter: [cc.blur > 0.5 ? `blur(${cc.blur}px)` : '', st.extra.includes('sepia') ? 'sepia(0.45) saturate(0.85) contrast(1.04)' : ''].join(' ').trim() || undefined, transform: cc.blur > 0.5 ? `scale(${1 + cc.blur * 0.004})` : undefined}}>
+      <div style={{position: 'absolute', inset: 0, filter: [cc.blur > 0.5 ? `blur(${cc.blur}px)` : '', st.extra.includes('sepia') ? 'sepia(0.45) saturate(0.85) contrast(1.04)' : '', X('dopa') && !st.extra.includes('sepia') ? 'saturate(1.38) contrast(1.1) brightness(1.04)' : ''].join(' ').trim() || undefined, transform: cc.blur > 0.5 ? `scale(${1 + cc.blur * 0.004})` : undefined}}>
       <ThreeCanvas width={width} height={height} shadows="percentage" gl={{antialias: false}} camera={{fov: 38, near: 0.05, far: 450}}>
         <color attach="background" args={[bg]} />
         {!X('nofog') && <fog attach="fog" args={[fogC, FG.near, FG.far]} />}

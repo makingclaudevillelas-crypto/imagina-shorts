@@ -16,6 +16,10 @@ import {computePose, PersonP} from '../chars/rig';
 import {SK, LOOKS, CART_K} from '../chars/charparts';
 import {TAKES, PROPS, KICKS, WHIPS, FLASHES} from '@story/takes';
 import type {Size, Setup, Move, Take} from './takes_api';
+import {X as _X} from '../look/look';
+import {WORDS as _W} from '@story/timeline';
+// DOPA (23/12): stronger words get a zoom punch
+const _DW = _W.filter((w, i) => /[.!?,]$/.test(w[0]) || w[0].replace(/[^\p{L}]/gu, '').length >= 6).map((w) => w[1]);
 export type {Size, Setup, Move, Take};
 export {TAKES, PROPS, KICKS, WHIPS, FLASHES, oldF, realOf, span, shotEndReal, T};
 const V = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z);
@@ -283,11 +287,19 @@ export function camAt(rt: number): Cam {
   const Tt = Math.tan(F.fov * D2R / 2);
   for (const q of KICKS) { const d = (rt - q.t) * 30; if (d < 0 || d > 9) continue; const dec = Math.exp(-d / 2.6);
     pitch += Math.sin(d * 2.3) * q.a * (8 / 960) * Tt * dec; yaw += Math.sin(d * 1.9 + 1) * q.a * (4 / 960) * Tt * dec; fz *= 1 - q.z * dec; }
+  let rollX = 0;
+  if (_X('dopa')) {   // dopamine pacing: snap-zoom + roll wobble on every cut, constant push, punch on strong words
+    const dc = (rt - tk.t0) * 30, len = Math.max(0.5, tk.t1 - tk.t0), pr = cl((rt - tk.t0) / len, 0, 1);
+    if (dc >= 0 && dc < 14) { const e = Math.exp(-dc / 2.4); fz *= 1 + 0.16 * e * Math.cos(dc * 0.45); rollX += (tk.name.length % 2 ? 1 : -1) * 2.2 * D2R * e * Math.cos(dc * 0.6); }
+    fz *= 1 - 0.09 * pr * pr * (3 - 2 * pr);
+    for (const t of _DW) { const d = (rt - t) * 30; if (d < 0 || d > 10) continue; const e = Math.exp(-d / 2.2); fz *= 1 - 0.045 * e; pitch += Math.sin(d * 2.1) * 0.006 * Tt * e; yaw += Math.sin(d * 1.7 + 1) * 0.004 * Tt * e; }
+    yaw += 0.0025 * Math.sin(rt * 2 * Math.PI / 2.9); pitch += 0.002 * Math.sin(rt * 2 * Math.PI / 3.7 + 2);
+  }
   const w = whipAmt(rt); yaw += w.ang;
   const mb = moving && s.move === 'whip' ? (s.blur ?? 9) * Math.sin(Math.PI * u) ** 2 : 0;   // in-take whip pan: motion blur
   const focus = Math.max(0.3, F.anchor.clone().sub(p).dot(fwd));
   const prev = tk.ks[Math.max(0, j - 1)].s, cInf = moving ? (prev.dof ?? DOF[prev.size]) + ((s.dof ?? DOF[s.size]) - (prev.dof ?? DOF[prev.size])) * easeF('ref', u) : (s.dof ?? DOF[s.size]);
-  return {p, l, fov: F.fov * fz, roll, yaw, pitch, blur: Math.max(w.blur, mb), key: tk.name + j + (moving ? '~' : ''), focus, cInf, setup: s, shot: tk.name, anchor: F.anchor};
+  return {p, l, fov: F.fov * fz, roll: roll + rollX, yaw, pitch, blur: Math.max(w.blur, mb), key: tk.name + j + (moving ? '~' : ''), focus, cInf, setup: s, shot: tk.name, anchor: F.anchor};
 }
 /** apply to a three camera (used by the Rig and by the framing checker, so both see the same image) */
 export function applyCam(camera: THREE.PerspectiveCamera, c: Cam) {

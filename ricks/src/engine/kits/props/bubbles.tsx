@@ -1,3 +1,4 @@
+import {X as _BX} from '../../look/look';
 // Speech / thought bubbles with drawn icons (canvas sprites, NOINK) - show WHAT a character says or thinks.
 import * as THREE from 'three';
 import {NOINK} from '../../look/ink';
@@ -52,5 +53,5 @@ export function bubbleTex(icon: Icon, thought = false, txt = '') {
   const t = T(c); cache.set(key, t); return t;
 }
 /** a bubble sprite; place with .position, scale ~0.5 */
-export function bubble() { const s = new THREE.Sprite(new THREE.SpriteMaterial({transparent: true, depthWrite: false, depthTest: false})); s.renderOrder = 10; s.layers.set(NOINK); return s; }
+export function bubble() { const s = new THREE.Sprite(new THREE.SpriteMaterial({transparent: true, depthWrite: false, depthTest: false})); s.renderOrder = 10; s.layers.set(NOINK); if (_BX('dopa')) s.layers.set(31); return s; }   // DOPA: no speech bubbles (faces carry it)
 export function setBubble(s: THREE.Sprite, icon: Icon, thought = false, txt = '') { const t = bubbleTex(icon, thought, txt); if (s.material.map !== t) { s.material.map = t; s.material.needsUpdate = true; } }

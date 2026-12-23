@@ -656,7 +656,7 @@ export function hatTex(who: Who, view: View): PartTex | null {
 
 // ---------- face layers (shared by everybody; anchor = their own centre) ----------
 export type Expr = 'neutral' | 'happy' | 'fake' | 'sad' | 'smirk' | 'worried' | 'surprised' | 'closed' | 'wink' | 'angry' | 'smug' | 'tired' | 'proud'
-  | 'rage' | 'grin' | 'shock';   // FACES: peak-only expressions (teeth grid / big open mouth) - the defaults are small asymmetric mouths
+  | 'rage' | 'grin' | 'shock' | 'laugh' | 'cry';   // FACES: peak-only expressions (teeth grid / big open mouth) - the defaults are small asymmetric mouths
 type EyeK = 'dot' | 'happy' | 'wide' | 'half' | 'closed' | 'wink' | 'tired' | 'blink' | 'lid';
 type BrowK = 'flat' | 'up' | 'high' | 'worried' | 'angry' | 'smirk';
 export type MouthK = 'line' | 'smile' | 'grin' | 'teeth' | 'frown' | 'smirk' | 'o' | 'wavy' | 'pant' | 'grit';
@@ -667,6 +667,7 @@ export const EXPR: Record<Expr, {e: EyeK; b: BrowK; m: MouthK}> = {
   surprised: {e: 'wide', b: 'high', m: 'o'}, closed: {e: 'closed', b: 'flat', m: 'smile'}, wink: {e: 'wink', b: 'smirk', m: 'smirk'},
   angry: {e: 'lid', b: 'angry', m: 'frown'}, smug: {e: 'half', b: 'smirk', m: 'smile'}, tired: {e: 'tired', b: 'worried', m: 'pant'}, proud: {e: 'lid', b: 'up', m: 'smirk'},
   rage: {e: 'dot', b: 'angry', m: 'grit'}, grin: {e: 'wide', b: 'up', m: 'grin'}, shock: {e: 'wide', b: 'high', m: 'teeth'},
+  laugh: {e: 'happy', b: 'up', m: 'grin'}, cry: {e: 'closed', b: 'worried', m: 'wavy'},
 };
 export type Vis = 'M' | 'A' | 'E' | 'O';
 const EX = 0.075;   // eye half spacing
@@ -790,4 +791,20 @@ export function sweatTex(): PartTex {
     g.beginPath(); g.moveTo(0, -0.008); g.quadraticCurveTo(0.03, 0.035, 0.018, 0.055); g.quadraticCurveTo(0, 0.07, -0.018, 0.055); g.quadraticCurveTo(-0.03, 0.035, 0, -0.008); g.closePath(); fillInk(g, '#9fd8f0', 0.007);
     g.beginPath(); ell(g, -0.007, 0.042, 0.005, 0.009); g.fillStyle = '#fff'; g.fill();
   });
+}
+
+/** DOPA (23/12): face accents instead of speech bubbles - blush, laugh tears, anger vein */
+export function blushTex(): PartTex {
+  return mk('blush', 0.34, 0.08, 0.17, 0.04, 900, (g) => { for (const x of [-0.115, 0.115]) { g.beginPath(); ell(g, x, 0, 0.034, 0.017); g.fillStyle = 'rgba(255,110,130,.55)'; g.fill();
+    for (const d of [-0.014, 0, 0.014]) { g.beginPath(); g.moveTo(x + d - 0.004, 0.008); g.lineTo(x + d + 0.004, -0.008); g.lineWidth = 0.003; g.strokeStyle = 'rgba(200,60,80,.6)'; g.stroke(); } } });
+}
+export function tearsTex(ph: number): PartTex {
+  const q = Math.floor(ph * 6) % 6;
+  return mk('tears' + q, 0.4, 0.2, 0.2, 0.05, 900, (g) => { for (const s of [-1, 1]) { const x = s * (0.12 + q * 0.008), y = 0.01 + q * 0.018;
+    g.beginPath(); g.moveTo(x, y - 0.014); g.quadraticCurveTo(x + 0.016, y + 0.01, x, y + 0.02); g.quadraticCurveTo(x - 0.016, y + 0.01, x, y - 0.014); g.closePath(); fillInk(g, '#8fd4ff', 0.005);
+    g.beginPath(); g.moveTo(s * 0.1, -0.005); g.quadraticCurveTo(s * 0.13, 0.0, s * 0.145, -0.012); g.lineWidth = 0.008; g.strokeStyle = '#8fd4ff'; g.stroke(); } });
+}
+export function veinTex(): PartTex {
+  return mk('vein', 0.08, 0.08, 0.04, 0.04, 900, (g) => { g.strokeStyle = '#e0302c'; g.lineWidth = 0.008;
+    for (const r of [0, Math.PI / 2, Math.PI, Math.PI * 1.5]) { const c = Math.cos(r), sn = Math.sin(r); g.beginPath(); g.moveTo(c * 0.008 - sn * 0.012, sn * 0.008 + c * 0.012); g.quadraticCurveTo(c * 0.024, sn * 0.024, c * 0.008 + sn * 0.012, sn * 0.008 - c * 0.012); g.stroke(); } });
 }

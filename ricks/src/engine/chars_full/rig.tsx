@@ -7,7 +7,10 @@ import * as THREE from 'three';
 import {faceMaterial, bodyMaterial, FACE_U, type FaceDims} from './faceLight';
 import {groundAt} from '../core/ground';
 import {X, XV} from '../look/look';   // FACE-AGENT
-import {CART_K, SHAPES, SK, LOOKS, FACE, Who, View, Expr, Vis, HandK, EXPR, PartTex, InkFill, limbTex, handTex, footTex, bodyTex, headTex, hatTex, eyesTex, browsTex, mouthTex, accTex, basketTex, sweatTex, setInkFlip} from './charparts';   // LINE-AGENT: setInkFlip
+import {CART_K, SHAPES, SK, LOOKS, FACE, Who, View, Expr, Vis, HandK, EXPR, PartTex, InkFill, limbTex, handTex, footTex, bodyTex, headTex, hatTex, eyesTex, browsTex, mouthTex, accTex, basketTex, sweatTex, setInkFlip, blushTex, tearsTex, veinTex} from './charparts';
+import {X as _DX} from '../look/look';
+const DOPA = _DX('dopa');
+const UP: Partial<Record<Expr, Expr>> = {happy: 'grin', surprised: 'shock', angry: 'rage', proud: 'smug'};   // LINE-AGENT: setInkFlip
 
 type V3 = [number, number, number];
 export type ActName = 'idle' | 'walk' | 'talk' | 'push' | 'point' | 'cross' | 'flex' | 'shrug' | 'slump' | 'bounce' | 'cheer' | 'tired' | 'tiredWalk'
@@ -305,6 +308,17 @@ export function computePose(c: PersonP, f: number, view: View, dir: number, cam?
     const q = ACTS[c.from.act]({...ctx, lf: 999}); q.expr = c.from.expr ?? p.expr;
     p = blend(q, p, sm(c.k ?? 1));
   }
+  if (DOPA) {
+    p.expr = UP[p.expr] ?? p.expr;
+    const pk = c.from && c.from.expr !== c.expr ? Math.sin(Math.PI * cl(c.k ?? 1)) : 0;   // expression change = head pop
+    p.hy += 0.035 * pk; p.brow += 0.012 * pk;
+    if (p.expr === 'laugh') { const w = f * 0.95 + s; p.vis = Math.sin(w) > 0 ? 'A' : 'E'; p.hd += 0.09 * Math.sin(w * 0.5); p.hy += 0.018 * Math.abs(Math.sin(w)); p.y += 0.012 * Math.abs(Math.sin(w)); p.lean += 0.05 * Math.sin(w * 0.5); p.brow += 0.01; }
+    else if (p.expr === 'cry') { p.hd += 0.05 * Math.sin(f * 0.6 + s); p.vis = Math.sin(f * 0.8 + s) > 0.3 ? 'O' : 'M'; }
+    else if (p.expr === 'shock') { p.brow += 0.02 + 0.006 * Math.sin(f * 1.3); p.hy += 0.02; }
+    else if (p.expr === 'rage') { p.hd += 0.025 * Math.sin(f * 2.7 + s); p.brow -= 0.008; }
+    else if (p.expr === 'grin' || p.expr === 'smug' || p.expr === 'wink') { p.hd += 0.04 * Math.sin(f * 0.25 + s); p.brow += 0.006 * (1 + Math.sin(f * 0.4 + s)); }
+    else if (p.expr === 'sad' || p.expr === 'worried') { p.hd += 0.03 * Math.sin(f * 0.3 + s); p.hy -= 0.01; p.sweat = p.expr === 'worried' ? 1 : p.sweat; }
+  }
   if (c.talk) { p.vis = viseme(f, s); p.hd += 0.03 * Math.sin(f * 0.37 + s); p.hy += 0.005 * Math.abs(Math.sin(f * 0.5 + s)); p.brow += 0.012 * Math.pow(pos(Math.sin(f * 0.21 + s)), 3); }
   if (c.hold && cam) applyGrip(p, c, view, dir, cam, L.scale ?? 1);
   if (c.basket && !c.hold) applyCarry(p, c, view, L.scale ?? 1);
@@ -444,9 +458,12 @@ export const Character: React.FC<{c: PersonP; f: number; cam: THREE.Vector3; vel
                 <Part p={headTex(c.who, view)} />
                 {/* FACES: 3/4 turn - features slide up to ~0.16 m*turn toward the look side and compress; eyes sit low and close under the brows */}
                 {!back && <group position={[(side ? 0.12 : 0.16) * turn * hk, p.lookY * hk, 0.002]} scale={[hk * (1 - 0.22 * Math.min(1, Math.abs(turn))), hk, 1]}>
-                  <Part p={eyesTex(eyeK, p.look * 2.2)} x={p.look * 0.024} y={-0.004} z={0.001} />
-                  <Part p={browsTex(ex.b)} x={p.look * 0.014} y={0.066 + p.brow} z={0.0015} />
-                  <Part p={mouthTex(ex.m, p.vis)} x={p.look * 0.016 + (side ? 0.012 : 0)} y={-0.112} z={0.001} />
+                  <Part p={eyesTex(eyeK, p.look * 2.2)} x={p.look * 0.024} y={-0.004} z={0.001} sx={DOPA ? (ex.e === 'wide' ? 1.4 : 1.2) : 1} sy={DOPA ? (ex.e === 'wide' ? 1.4 : 1.2) : 1} />
+                  <Part p={browsTex(ex.b)} x={p.look * 0.014} y={0.066 + p.brow * (DOPA ? 1.8 : 1) + (DOPA && ex.e === 'wide' ? 0.012 : 0)} z={0.0015} sy={DOPA ? 1.15 : 1} />
+                  <Part p={mouthTex(ex.m, p.vis)} x={p.look * 0.016 + (side ? 0.012 : 0)} y={-0.112 - (DOPA && (ex.m === 'grin' || ex.m === 'teeth') ? 0.012 : 0)} z={0.001} sx={DOPA ? 1.35 : 1} sy={DOPA ? (ex.m === 'grin' || ex.m === 'teeth' || ex.m === 'o' ? 1.5 : 1.3) : 1} />
+                  {DOPA && ['grin', 'laugh', 'smug', 'wink', 'closed'].includes(p.expr) && <Part p={blushTex()} y={-0.07} z={0.0012} />}
+                  {DOPA && (p.expr === 'laugh' || p.expr === 'cry') && <Part p={tearsTex((f % 24) / 24)} y={-0.02} z={0.0018} />}
+                  {DOPA && p.expr === 'rage' && <Part p={veinTex()} x={0.11} y={0.13} z={0.0018} sx={1 + 0.15 * Math.sin(f * 1.1)} sy={1 + 0.15 * Math.sin(f * 1.1)} />}
                   <Part p={accTex(c.who)} z={0.002} />
                 </group>}
                 {hat && <Part p={hat} y={p.hat} x={side ? 0.01 : 0} z={0.006} />}
