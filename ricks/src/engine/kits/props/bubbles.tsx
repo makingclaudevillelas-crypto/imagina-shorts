@@ -53,5 +53,5 @@ export function bubbleTex(icon: Icon, thought = false, txt = '') {
   const t = T(c); cache.set(key, t); return t;
 }
 /** a bubble sprite; place with .position, scale ~0.5 */
-export function bubble() { const s = new THREE.Sprite(new THREE.SpriteMaterial({transparent: true, depthWrite: false, depthTest: false})); s.renderOrder = 10; s.layers.set(NOINK); if (_BX('dopa')) s.layers.set(31); return s; }   // DOPA: no speech bubbles (faces carry it)
+export function bubble() { const s = new THREE.Sprite(new THREE.SpriteMaterial({transparent: true, depthWrite: false, depthTest: false})); s.renderOrder = 10; s.layers.set(NOINK); if (_BX('dopa')) { s.layers.set(31); s.material.visible = false; s.visible = false; } return s; }   // DOPA: no speech bubbles (faces carry it)
 export function setBubble(s: THREE.Sprite, icon: Icon, thought = false, txt = '') { const t = bubbleTex(icon, thought, txt); if (s.material.map !== t) { s.material.map = t; s.material.needsUpdate = true; } }
