@@ -20,7 +20,7 @@
 | 2026-12-21 | 18:30 | serie-centavo-2 | Com R$1 ele comprou um castelo, um avião e um zoológico 😳 \| Parte 2 | https://www.youtube.com/watch?v=g0FL7HDiDuU | Reel 17891858637652552 |
 | 2026-12-22 | 12:00 | serie-centavo-3 | A moeda que valia um castelo caiu no bueiro 😳 \| Parte 3 | https://www.youtube.com/watch?v=9BB1vqf0LYM | Reel 18153366340570995 |
 | 2026-12-24 | 15:00 | cidade-presentes-errados | (reservado – post extra agendado) | | |
-| 2026-12-23 | 21:00 | padeiro-pao-queimado | Ele queima um pão todo dia… de propósito 🔥 | YouTube falhou (429 Too Many Requests, 2 tentativas) | Reel 17902215405444625 |
+| 2026-12-23 | 21:00 | padeiro-pao-queimado | Ele queima um pão todo dia… de propósito 🔥 | https://www.youtube.com/watch?v=tnQA2pjuCgo (reenviado 24/12) | Reel 17902215405444625 |
 | 2026-12-26 | 12:00 | quadro-placa-falso | (reservado – agendado) | | |
 | 2026-12-27 | 12:00 | goleiro-chuteiras-trocadas | (reservado – agendado) | | |
 | 2026-12-22 | 18:30 | serie-segredos-1 | Nessa loja tudo é de graça… mas você paga com segredos 🤫 \| Parte 1 (playlist PLAACWaJzOTKc) | https://www.youtube.com/watch?v=LMoXK1NIwGA | Reel 18122329094591133 |
