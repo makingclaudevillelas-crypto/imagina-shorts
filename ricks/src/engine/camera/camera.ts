@@ -19,7 +19,8 @@ import type {Size, Setup, Move, Take} from './takes_api';
 import {X as _X} from '../look/look';
 import {WORDS as _W} from '@story/timeline';
 // DOPA (23/12): stronger words get a zoom punch
-const _DW = _W.filter((w, i) => /[.!?,]$/.test(w[0]) || w[0].replace(/[^\p{L}]/gu, '').length >= 6).map((w) => w[1]);
+// v2 (24/12, retention research): punch only on sentence ends / long words, max 1 per 6 s after the 3 s hook (no metronome)
+const _DW = (() => { const c = _W.filter((w) => /[.!?]$/.test(w[0]) || w[0].replace(/[^\p{L}]/gu, '').length >= 7).map((w) => w[1]); const o: number[] = []; for (const t of c) if (t < 3 || !o.length || t - o[o.length - 1] >= 6) o.push(t); return o; })();
 export type {Size, Setup, Move, Take};
 export {TAKES, PROPS, KICKS, WHIPS, FLASHES, oldF, realOf, span, shotEndReal, T};
 const V = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z);
@@ -290,10 +291,11 @@ export function camAt(rt: number): Cam {
   let rollX = 0;
   if (_X('dopa')) {   // dopamine pacing: snap-zoom + roll wobble on every cut, constant push, punch on strong words
     const dc = (rt - tk.t0) * 30, len = Math.max(0.5, tk.t1 - tk.t0), pr = cl((rt - tk.t0) / len, 0, 1);
-    if (dc >= 0 && dc < 14) { const e = Math.exp(-dc / 2.4); fz *= 1 + 0.16 * e * Math.cos(dc * 0.45); rollX += (tk.name.length % 2 ? 1 : -1) * 2.2 * D2R * e * Math.cos(dc * 0.6); }
+    if (dc >= 0 && dc < 14) { const e = Math.exp(-dc / 2.4); fz *= 1 + 0.12 * e * Math.cos(dc * 0.45); if (tk.name.length % 4 === 0) rollX += 1.8 * D2R * e * Math.cos(dc * 0.6); }   // roll wobble only on ~1 of 4 cuts
     fz *= 1 - 0.09 * pr * pr * (3 - 2 * pr);
-    for (const t of _DW) { const d = (rt - t) * 30; if (d < 0 || d > 10) continue; const e = Math.exp(-d / 2.2); fz *= 1 - 0.045 * e; pitch += Math.sin(d * 2.1) * 0.006 * Tt * e; yaw += Math.sin(d * 1.7 + 1) * 0.004 * Tt * e; }
-    yaw += 0.0025 * Math.sin(rt * 2 * Math.PI / 2.9); pitch += 0.002 * Math.sin(rt * 2 * Math.PI / 3.7 + 2);
+    for (const t of _DW) { const d = (rt - t) * 30; if (d < 0 || d > 90) continue; const e = d < 2 ? d / 2 : Math.exp(-(d - 2) / 45); fz *= 1 - 0.09 * e;   // snap in 2 f, hold ~1.5 s (≈+10%)
+      if (d > 10) continue; pitch += Math.sin(d * 2.1) * 0.006 * Tt * e; yaw += Math.sin(d * 1.7 + 1) * 0.004 * Tt * e; }
+    yaw += 0.0012 * Math.sin(rt * 2 * Math.PI / 2.9); pitch += 0.001 * Math.sin(rt * 2 * Math.PI / 3.7 + 2);   // lighter handheld
   }
   const w = whipAmt(rt); yaw += w.ang;
   const mb = moving && s.move === 'whip' ? (s.blur ?? 9) * Math.sin(Math.PI * u) ** 2 : 0;   // in-take whip pan: motion blur

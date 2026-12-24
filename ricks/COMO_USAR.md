@@ -1,3 +1,7 @@
+
+
+## LEIA PRIMEIRO: MANUAL_RETENCAO.md (24/12/2026)
+Todo roteiro e todo vídeo seguem ricks/MANUAL_RETENCAO.md (gancho, esqueleto de 45 s com revelação a 70–85%, pista escondida, silêncio + freeze-slam na virada, loop final, cores, som com música −17 dB e corte na virada, receitas de música). Em caso de conflito com regras antigas deste arquivo, o MANUAL vence.
 # Estilo Ricks Clips (aprovado pelo dono em 21/12/2026)
 
 Bonecos 2D (kit) + cenários 3D detalhados, câmera SEMPRE em movimento e TUDO o que a narração cita aparece na tela.
