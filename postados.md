@@ -28,3 +28,5 @@
 | 2026-12-25 | 15:00 | lei47-senha-idade | (reservado – agendado) | | |
 | 2026-12-26 | 20:30 | lei49-mentira-pix | (reservado – agendado) | | |
 | 2026-12-27 | 15:30 | lei48-boleto-estatua | (reservado – agendado) | | |
+| 2026-12-28 | 12:00 | lei50-foto-minuto | (reservado – agendado) | | |
+| 2026-12-29 | 12:00 | lei51-onibus-canta | (reservado – agendado) | | |
