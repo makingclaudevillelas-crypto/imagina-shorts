@@ -31,3 +31,4 @@
 | 2026-12-28 | 12:00 | lei50-foto-minuto | (reservado – agendado) | | |
 | 2026-12-29 | 12:00 | lei51-onibus-canta | (reservado – agendado) | | |
 | 2026-12-24 | 19:48 | lei67-ovo-pet | Lei 67: todo mundo choca um ovo 🥚🐉 | https://youtube.com/shorts/jrf9YTwuciY | Reel 18436033345145236 |
+| 2026-12-24 | 20:11 | lei67-ovo-pet (repost alta qualidade) | Lei 67: todo mundo choca um ovo 🥚🐉 | https://youtube.com/shorts/ByHPP_zhrGQ | Reel 18664877155023024 |
