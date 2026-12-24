@@ -28,4 +28,3 @@
 | 2026-12-25 | 15:00 | lei47-senha-idade | (reservado – agendado) | | |
 | 2026-12-26 | 20:30 | lei49-mentira-pix | (reservado – agendado) | | |
 | 2026-12-27 | 15:30 | lei48-boleto-estatua | (reservado – agendado) | | |
-| 2026-12-24 | 18:30 | fazenda-dos-aplausos | (em produção) | | |
