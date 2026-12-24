@@ -19,7 +19,7 @@
 | 2026-12-21 | 12:00 | serie-centavo-1 | Nessa cidade, 1 centavo compra um carro 😳 \| Parte 1 (playlist PLNoTaLh9r6m0) | https://www.youtube.com/watch?v=QyzQJX7Lysw | Reel 17920543452490323 |
 | 2026-12-21 | 18:30 | serie-centavo-2 | Com R$1 ele comprou um castelo, um avião e um zoológico 😳 \| Parte 2 | https://www.youtube.com/watch?v=g0FL7HDiDuU | Reel 17891858637652552 |
 | 2026-12-22 | 12:00 | serie-centavo-3 | A moeda que valia um castelo caiu no bueiro 😳 \| Parte 3 | https://www.youtube.com/watch?v=9BB1vqf0LYM | Reel 18153366340570995 |
-| 2026-12-24 | 15:00 | cidade-presentes-errados | (reservado – post extra agendado) | | |
+| 2026-12-24 | 15:00 | cidade-presentes-errados | Nessa cidade, todo presente vem com o nome errado 🎁 | https://www.youtube.com/watch?v=cixFKe8APkE | Reel 18106996850386426 |
 | 2026-12-23 | 21:00 | padeiro-pao-queimado | Ele queima um pão todo dia… de propósito 🔥 | https://www.youtube.com/watch?v=tnQA2pjuCgo (reenviado 24/12) | Reel 17902215405444625 |
 | 2026-12-26 | 12:00 | quadro-placa-falso | (reservado – agendado) | | |
 | 2026-12-27 | 12:00 | goleiro-chuteiras-trocadas | (reservado – agendado) | | |
