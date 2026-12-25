@@ -22,7 +22,9 @@ import {INTERIOR} from '@story/look';
 import * as STORY_LOOK from '@story/look';
 /** engine v3: stories outside the grocery store set STORE_FX = false in their look.ts (no store lamp glows / light shafts / store lamp) */
 const STORE_FX = (STORY_LOOK as any).STORE_FX !== false;
-const HALO = (STORY_LOOK as any).HALO !== false;   // story look.ts: export const HALO = false (grass sets: the additive rim plane shows through blades)
+const HALO = (STORY_LOOK as any).HALO !== false;
+/** LUZ v3 (25/12): story look.ts pode exportar SUN(t) => {off: [x,y,z] (direção do sol/lua, sem flags), col?, i? (multiplica o sol), moon? 0..1} */
+const SUNH = (STORY_LOOK as any).SUN as undefined | ((t: number) => {off: V3; col?: string; i?: number; moon?: number});   // story look.ts: export const HALO = false (grass sets: the additive rim plane shows through blades)
 if (!HALO) (globalThis as any).__NOBLOB = true;
 import {AUDIO, SetBefore, SetAfter, useSetData} from '@story/set';
 import * as SETMOD from '@story/set';   // optional story Overlay({f, width, height}): badges / end cards drawn over the picture
@@ -65,9 +67,10 @@ const Lights: React.FC<{f: number; extra: string[]; at: THREE.Vector3}> = ({f, e
   // PREMIUM shadows: the light sits P.shadow.dist m away along the sun direction and its shadow camera covers +-extent m, so
   // off-screen buildings / awnings / cars throw their shadows into the frame (v4: dist 0 = 13 m, +-11 m)
   const SH = P.shadow.extent, SM = P.shadow.mapSize;
-  const sunD = sunOffset(L.sunOff, sw); PREM.premSunDir.value.copy(sunD).normalize();
+  const SN = SUNH ? SUNH(f / 30) : null; if (SN) L.sunI *= SN.i ?? 1;
+  const sunD = SN ? new THREE.Vector3(...SN.off) : sunOffset(L.sunOff, sw); PREM.premSunDir.value.copy(sunD).normalize();
   const sd = PREM.premSunDir.value, sunP: V3 = P.shadow.dist > 0 ? [ox + sd.x * P.shadow.dist, sd.y * P.shadow.dist, oz + sd.z * P.shadow.dist] : [ox + sunD.x, sunD.y, oz + sunD.z];
-  const sun = mix(L.sun, '#6d86e8', k), amb = mix(L.amb, '#4a62c8', k);
+  const sun = SN?.col ? col(SN.col) : mix(L.sun, '#6d86e8', k), amb = mix(L.amb, '#4a62c8', k);
   const spot = extra.includes('spot') || extra.includes('spot2');
   spotT.position.set(...(extra.includes('spot2') ? [1.2, 0, 1.2] as V3 : [0, 0, 1.2] as V3));
   return (<>
@@ -76,7 +79,7 @@ const Lights: React.FC<{f: number; extra: string[]; at: THREE.Vector3}> = ({f, e
     {/* sky = warm, floor bounce = teal tile / blue at night */}
     <hemisphereLight args={[mix(L.skyFill, '#4a62c0', k), mix(L.groundFill, '#141c40', k), L.hemiI + 0.1 * k]} />
     {/* key: high warm sun (open roof, so the facade only shades the front strip) */}
-    <directionalLight position={sunP} target={keyT} intensity={L.sunI - 1.8 * k} color={sun} castShadow shadow-mapSize={[SM, SM]}
+    <directionalLight position={sunP} target={keyT} intensity={SN ? L.sunI : L.sunI - 1.8 * k} color={sun} castShadow shadow-mapSize={[SM, SM]}
       shadow-camera-left={-SH} shadow-camera-right={SH} shadow-camera-top={SH} shadow-camera-bottom={-SH} shadow-camera-near={1} shadow-camera-far={P.shadow.far} shadow-bias={-0.0004} shadow-normalBias={0.03} shadow-radius={L.shadowRadius} />
     {/* rim / back light: cool in the day, ice-blue at night */}
     <directionalLight position={[ox - 4, 4, oz - 9]} intensity={L.rimI + 0.35 * k} color={mix(L.rim, '#7fa0ff', k)} />
@@ -208,7 +211,7 @@ const Inner: React.FC<{f: number; rt: number; width: number; height: number}> = 
   { const pt = carPitch(f, st); st.cars.forEach((c, i) => { (c as any).pitch = pt[i]; }); }
   const tod = todAt(f), FG = LOOK_FOG[tod];   // LOOK
   setCharTint(new THREE.Color(LOOK_CHAR_TINT[tod]).lerp(new THREE.Color('#a3aedb'), k));
-  { const sh = shotAt(f), sw = st.extra.includes('sunsweep') ? (sh.t - 0.5) * 2 : 0; setFaceLight(tod, k, sunOffset(LOOK_LIGHT[tod].sunOff, sw)); }   // engine v2
+  { const sh = shotAt(f), sw = st.extra.includes('sunsweep') ? (sh.t - 0.5) * 2 : 0; setFaceLight(tod, k, SUNH ? new THREE.Vector3(...SUNH(f / 30).off) : sunOffset(LOOK_LIGHT[tod].sunOff, sw)); }   // engine v2
   const bg = new THREE.Color(LOOK_BG[tod]).lerp(new THREE.Color('#1a2350'), k), fogC = new THREE.Color(FG.color).lerp(new THREE.Color('#1a2350'), k);
   const voice = (getInputProps() as any).voice !== false;
   return (
@@ -216,7 +219,7 @@ const Inner: React.FC<{f: number; rt: number; width: number; height: number}> = 
       {voice && AUDIO.voice && <Audio src={staticFile(AUDIO.voice)} />}
       {AUDIO.bed && <Audio src={staticFile(AUDIO.bed)} />}
       <SfxTrack />
-      <div style={{position: 'absolute', inset: 0, filter: [cc.blur > 0.5 ? `blur(${cc.blur}px)` : '', st.extra.includes('sepia') ? 'sepia(0.45) saturate(0.85) contrast(1.04)' : '', X('dopa') && !st.extra.includes('sepia') ? 'saturate(1.16) contrast(1.07) brightness(1.03)' : ''].join(' ').trim() || undefined, transform: cc.blur > 0.5 ? `scale(${1 + cc.blur * 0.004})` : undefined}}>
+      <div style={{position: 'absolute', inset: 0, filter: [cc.blur > 0.5 ? `blur(${cc.blur}px)` : '', st.extra.includes('sepia') ? 'sepia(0.45) saturate(0.85) contrast(1.04)' : '', X('dopa') && !st.extra.includes('sepia') ? 'saturate(1.16) contrast(1.07) brightness(1.03)' : '', (STORY_LOOK as any).FILTER ? (STORY_LOOK as any).FILTER(rt) : ''].join(' ').trim() || undefined, transform: cc.blur > 0.5 ? `scale(${1 + cc.blur * 0.004})` : undefined}}>
       <ThreeCanvas width={width} height={height} shadows="percentage" gl={{antialias: false}} camera={{fov: 38, near: 0.05, far: 450}}>
         <color attach="background" args={[bg]} />
         {!X('nofog') && <fog attach="fog" args={[fogC, FG.near, FG.far]} />}

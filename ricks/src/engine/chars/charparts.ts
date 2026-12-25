@@ -27,6 +27,7 @@ const LIMB_INK = 0.0105;                // limb/hand/foot outline (was 9 mm)
 
 export type Who = 'goldman' | 'woman' | 'man' | 'grandma' | 'youngman' | 'youngwoman' | 'shopper' | 'shopper2' | 'kid' | 'magee' | 'preacher' | 'rancher' | 'cop'
   | 'pedro' | 'pedro18' | 'pedro60' | 'baby' | 'pizzaguy' | 'teacher' | 'boy2' | 'girl'
+  | 'prefeito' | 'prefeitoVelho' | 'prefeitoBebe' | 'beto' | 'cida' | 'cidaJovem' | 'juju' | 'mago'
   | 'lalbihari' | 'chacha' | 'babu' | 'patni' | 'gramin1' | 'gramin2' | 'gramin3' | 'gramin4' | 'gramin5' | 'gramin6';
 export type View = 'front' | 'side' | 'back';
 type HairStyle = 'part' | 'bob' | 'bun' | 'slick' | 'kid' | 'wave';
@@ -34,7 +35,7 @@ type HatKind = 'fedora' | 'cloche' | 'cap' | 'boater';
 type Outfit = 'suit' | 'vest' | 'overalls' | 'dress' | 'kid' | 'kurta' | 'saree';
 export type Look = {
   skin: string; hair: string; hairStyle: HairStyle; hat?: HatKind; hatCol?: string; hatBand?: string;
-  outfit: Outfit; main: string; second: string; accent: string; pants?: string; apron?: boolean; dots?: string; lace?: boolean;
+  outfit: Outfit; main: string; second: string; accent: string; pants?: string; apron?: boolean; sash?: boolean; dots?: string; lace?: boolean;
   glasses?: boolean; mustache?: boolean; jacket?: string; bigArms?: boolean; scale?: number; headK?: number; wide?: number; shoe?: string;
 };
 // 1930s Oklahoma cast, palette kept to the set's oranges / teals / creams
@@ -62,6 +63,14 @@ export const LOOKS: Record<Who, Look> = {
   boy2: {skin: '#c99067', hair: '#1e1612', hairStyle: 'kid', hat: 'cap', hatCol: '#d0302a', outfit: 'kid', main: '#3fa05a', second: '#2c3449', accent: '#f2b234', scale: 0.64, headK: 1.12, shoe: '#2a1d1a'},
   girl: {skin: '#f8e6d6', hair: '#e0a040', hairStyle: 'bob', outfit: 'dress', main: '#e86a9a', second: '#ffffff', accent: '#f2b234', dots: '#ffffff', scale: 0.62, headK: 1.12, shoe: '#d0302a'},
   // ---- India 1976-2003 (Azamgarh, U.P.) - kurta / saree outfits (engine v3) ----
+  prefeito: {skin: '#f2d6bd', hair: '#2a1f1a', hairStyle: 'part', outfit: 'suit', main: '#1F2A44', second: '#f4ead6', accent: '#C8102E', pants: '#1a2236', mustache: true, wide: 1.24, scale: 0.92, sash: true, shoe: '#16161c'},
+  prefeitoVelho: {skin: '#ecd2bd', hair: '#e8e6ea', hairStyle: 'part', outfit: 'suit', main: '#1F2A44', second: '#f4ead6', accent: '#C8102E', pants: '#1a2236', mustache: true, glasses: true, wide: 1.2, scale: 0.88, sash: true, shoe: '#16161c'},
+  prefeitoBebe: {skin: '#fbe8dc', hair: '#2a1f1a', hairStyle: 'kid', outfit: 'kid', main: '#1F2A44', second: '#ffffff', accent: '#C8102E', mustache: true, scale: 0.42, headK: 1.4, shoe: '#ffffff'},
+  beto: {skin: '#e8bf98', hair: '#2a1f1a', hairStyle: 'slick', hat: 'cap', hatCol: '#FF7A00', outfit: 'vest', main: '#FFD23F', second: '#fff4d6', accent: '#FF7A00', pants: '#3B6EA5', scale: 1.06, shoe: '#2a2a30'},
+  cida: {skin: '#f8e9dc', hair: '#cfccd4', hairStyle: 'bun', outfit: 'dress', main: '#8E5BA8', second: '#E8D9B5', accent: '#A3242B', dots: '#f6ecff', glasses: true, scale: 0.88, shoe: '#5a2a3a'},
+  cidaJovem: {skin: '#f8e9dc', hair: '#241c1c', hairStyle: 'bun', outfit: 'dress', main: '#8E5BA8', second: '#E8D9B5', accent: '#A3242B', dots: '#f6ecff', glasses: true, scale: 0.9, shoe: '#5a2a3a'},
+  mago: {skin: '#f0d9c4', hair: '#f2f2f6', hairStyle: 'part', outfit: 'suit', main: '#5b2a8a', second: '#d9c8f0', accent: '#FFD23F', pants: '#3a1a5a', mustache: true, scale: 1.0, wide: 1.05, shoe: '#2a1a3a'},
+  juju: {skin: '#c99067', hair: '#2a1a12', hairStyle: 'bun', outfit: 'kid', main: '#19B5C9', second: '#2BB673', accent: '#FFD23F', glasses: true, scale: 0.6, headK: 1.14, shoe: '#d0302a'},
   lalbihari: {skin: '#b9825a', hair: '#1e1612', hairStyle: 'part', outfit: 'kurta', main: '#f6f1e4', second: '#f6f1e4', accent: '#c9b48a', pants: '#e9e2d0', mustache: true, shoe: '#5a3a22'},
   chacha: {skin: '#a8734e', hair: '#8a8a8a', hairStyle: 'part', outfit: 'kurta', main: '#e0a93c', second: '#e0a93c', accent: '#7a3b22', pants: '#efe8da', jacket: '#5a3a2a', mustache: true, wide: 1.14, shoe: '#3a2620'},
   babu: {skin: '#c08a62', hair: '#2a1f1a', hairStyle: 'slick', outfit: 'suit', main: '#b8a06a', second: '#f4ead6', accent: '#7a3b22', pants: '#7d6e4a', glasses: true, mustache: true, shoe: '#2a1d1a'},
@@ -101,6 +110,14 @@ export const SHAPES: Record<Who, Shape> = {   // FACES: all heads are balls now 
   teacher:    {w: 1.0, h: 0.98, jaw: -0.04, sq: 2.05, sk: -0.02, lean: 0.0, tilt: 0.0},
   boy2:       {w: 1.02, h: 0.97, jaw: 0.04, sq: 2.0, sk: -0.03, lean: 0.0, tilt: 0.2},
   girl:       {w: 1.0, h: 0.98, jaw: -0.05, sq: 2.0, sk: 0.02, lean: 0.0, tilt: 0.0},
+  prefeito:   {w: 1.06, h: 0.96, jaw: 0.16, sq: 2.4, sk: 0.02, lean: 0.03, tilt: 0.0},
+  prefeitoVelho: {w: 1.05, h: 0.96, jaw: 0.14, sq: 2.3, sk: 0.02, lean: 0.04, tilt: 0.0},
+  prefeitoBebe: {w: 1.04, h: 0.96, jaw: 0.1, sq: 2.0, sk: 0.0, lean: 0.0, tilt: 0.0},
+  beto:       {w: 0.98, h: 1.02, jaw: -0.05, sq: 2.1, sk: 0.03, lean: -0.01, tilt: -0.25},
+  cida:       {w: 1.03, h: 0.96, jaw: 0.12, sq: 2.05, sk: -0.02, lean: 0.02, tilt: 0.0},
+  cidaJovem:  {w: 1.03, h: 0.96, jaw: 0.12, sq: 2.05, sk: -0.02, lean: 0.02, tilt: 0.0},
+  mago:       {w: 0.96, h: 1.04, jaw: 0.1, sq: 2.2, sk: 0.02, lean: 0.03, tilt: 0.0},
+  juju:       {w: 1.0, h: 0.98, jaw: -0.05, sq: 2.0, sk: 0.02, lean: 0.0, tilt: 0.0},
   lalbihari:  {w: 1.0, h: 0.99, jaw: 0.0, sq: 2.2, sk: 0.03, lean: -0.012, tilt: 0.0},        // plain ball, everyman
   chacha:     {w: 1.05, h: 0.96, jaw: 0.14, sq: 2.4, sk: -0.03, lean: 0.02, tilt: 0.0},       // wide jaw, scheming
   babu:       {w: 1.02, h: 0.98, jaw: 0.06, sq: 2.3, sk: 0.02, lean: 0.016, tilt: 0.0},       // squarish clerk

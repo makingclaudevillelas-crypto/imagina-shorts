@@ -10,11 +10,12 @@ import {X, XV} from '../look/look';   // FACE-AGENT
 import {CART_K, SHAPES, SK, LOOKS, FACE, Who, View, Expr, Vis, HandK, EXPR, PartTex, InkFill, limbTex, handTex, footTex, bodyTex, headTex, hatTex, eyesTex, browsTex, mouthTex, accTex, basketTex, sweatTex, setInkFlip, blushTex, tearsTex, veinTex} from './charparts';
 import {X as _DX} from '../look/look';
 const DOPA = _DX('dopa');
+const ANIM2 = _DX('anim2');   // ANIM2 (teste 25/12): antecipação, exagero com balanço, respiração e peso
 const UP: Partial<Record<Expr, Expr>> = {happy: 'grin', surprised: 'shock', angry: 'rage', proud: 'smug'};   // LINE-AGENT: setInkFlip
 
 type V3 = [number, number, number];
 export type ActName = 'idle' | 'walk' | 'talk' | 'push' | 'point' | 'cross' | 'flex' | 'shrug' | 'slump' | 'bounce' | 'cheer' | 'tired' | 'tiredWalk'
-  | 'wink' | 'lookSide' | 'think' | 'present' | 'proud' | 'eureka' | 'pull' | 'wave' | 'clap';
+  | 'wink' | 'lookSide' | 'think' | 'present' | 'proud' | 'eureka' | 'pull' | 'wave';
 export type PersonP = {
   who: Who; p: V3; act?: ActName; expr?: Expr;
   from?: {act: ActName; expr?: Expr}; k?: number;     // cross-fade from a previous action (k: 0 = from, 1 = act)
@@ -27,6 +28,8 @@ export type PersonP = {
   bg?: boolean; inCar?: boolean;
   /** EN glass people: 0..1 = see-through crystal body (glass-city story) */
   glass?: number;
+  /** Sefossópolis: 1 = estátua de pedra (cinza, sem cor) */
+  stone?: number;
   /** cart held with both hands: world cart centre p, yaw ry (handle at local x=-0.3), scale sc, id = index in carts[], k = grip weight 0..1 */
   hold?: {p: V3; ry: number; sc?: number; id?: number; k?: number};
   /** FACES: gaze target - a world point (scene partner's position / prop) or 'cam' (addressing the viewer). Drives pupils, a 3/4 face
@@ -34,7 +37,7 @@ export type PersonP = {
   gaze?: V3 | 'cam';
 };
 /** pick the action for a local frame from a list of [startFrame, act, expr]; cross-fades over `fade` frames */
-export function seq(lf: number, list: [number, ActName, Expr?][], fade = 6): Pick<PersonP, 'act' | 'expr' | 'from' | 'k' | 'lf'> {
+export function seq(lf: number, list: [number, ActName, Expr?][], fade = ANIM2 ? 9 : 6): Pick<PersonP, 'act' | 'expr' | 'from' | 'k' | 'lf'> {
   let i = 0; while (i + 1 < list.length && list[i + 1][0] <= lf) i++;
   const [a, act, expr] = list[i], prev = i > 0 ? list[i - 1] : null;
   return {act, expr, lf: lf - a, from: prev ? {act: prev[1], expr: prev[2]} : undefined, k: prev ? cl((lf - a) / fade) : 1};
@@ -189,12 +192,6 @@ const ACTS: Record<ActName, (c: Ctx) => Pose> = {
     p.lL = [0.06, 0, 0, 0.18 * air]; p.lR = [0.06, 0, 0, 0.18 * air]; p.hat = 0.025 * land; p.brow = 0.012;
     return p;
   },
-  clap: (c) => {   // applause: both hands meet in front of the chest ~4x per second
-    const p = idle(c), ph = (c.f + c.s * 3) * 0.85, k = Math.pow(pos(Math.cos(ph)), 0.6), e = backOut(c.lf / 6);
-    const x = 0.015 + 0.17 * (1 - k), y = 0.33 + 0.02 * k;
-    p.aR = blendArm(p.aR, armIK(x, y, 1), e); p.aL = blendArm(p.aL, armIK(x, y, 1), e); p.hL = p.hR = 'open';
-    p.y = 0.012 * k; p.hd = 0.03 * Math.sin(ph * 0.5); p.brow = 0.012; return p;
-  },
   cheer: (c) => {
     const p = idle(c), w = Math.sin(c.f * 0.4 + c.s), e = backOut(c.lf / 8);
     p.aL = blendArm(p.aL, [2.5 + 0.12 * w, 0.3, 0], e); p.aR = blendArm(p.aR, [2.5 - 0.12 * w, 0.3, 0], e); p.hL = p.hR = 'open';
@@ -314,7 +311,23 @@ export function computePose(c: PersonP, f: number, view: View, dir: number, cam?
   let p = ACTS[c.act ?? 'idle'](ctx); p.expr = c.expr ?? 'neutral';
   if (c.from && (c.k ?? 1) < 1) {
     const q = ACTS[c.from.act]({...ctx, lf: 999}); q.expr = c.from.expr ?? p.expr;
-    p = blend(q, p, sm(c.k ?? 1));
+    p = blend(q, p, ANIM2 ? backOut(c.k ?? 1) : sm(c.k ?? 1));
+  }
+  if (ANIM2) {
+    // breathing + weight shift (nobody frozen), different phase per character
+    const br = Math.sin(ctx.t * 2.2 + s), ws = Math.sin(ctx.t * 0.85 + s * 1.7);
+    p.sq *= 1 + 0.014 * br; p.hy += 0.004 * br; p.x += 0.007 * ws; p.tilt += 0.014 * ws; p.hd += 0.018 * Math.sin(ctx.t * 0.6 + s * 2.3);
+    // anticipation (crouch) -> overshoot (stretch) -> settle on every change of action or face
+    if (c.from && (c.from.act !== c.act || c.from.expr !== c.expr)) {
+      const u = (c.lf ?? 99) / 16;
+      if (u < 1) {
+        const ant = Math.sin(Math.PI * cl(u / 0.28)) * (u < 0.28 ? 1 : 0), ov = u >= 0.28 ? Math.sin(Math.PI * cl((u - 0.28) / 0.45)) * Math.exp(-2.2 * (u - 0.28)) : 0;
+        const big = c.from.act !== c.act ? 1 : 0.6;
+        p.sq *= 1 - 0.075 * ant * big + 0.06 * ov * big; p.y += (-0.025 * ant + 0.03 * ov) * big; p.hy += (-0.02 * ant + 0.03 * ov) * big;
+        p.hd += (0.06 * ant - 0.05 * ov) * big; p.brow += 0.016 * ov; p.lean += 0.04 * ant * big;
+        if (u > 0.05 && u < 0.2) p.blink = true;
+      }
+    }
   }
   if (DOPA) {
     p.expr = UP[p.expr] ?? p.expr;
@@ -389,14 +402,19 @@ function mat(p: PartTex, far = false) {
 const SHADOW = {on: false};
 const ShadowCtx = React.createContext(false);
 const GlassCtx = React.createContext(0);
+const StoneCtx = React.createContext(0);
+const stMats = new Map<string, THREE.MeshBasicMaterial>();
+const stoneMat = (p: PartTex) => { let m = stMats.get(p.key); if (!m) { m = new THREE.MeshBasicMaterial({map: p.tex, alphaTest: 0.5, transparent: true, side: THREE.DoubleSide, toneMapped: false});
+  m.onBeforeCompile = (sh) => { sh.fragmentShader = sh.fragmentShader.replace('#include <map_fragment>', '#include <map_fragment>\n float gy = dot(diffuseColor.rgb, vec3(0.3, 0.59, 0.11)); diffuseColor.rgb = mix(vec3(0.16, 0.15, 0.17), vec3(0.80, 0.78, 0.74), smoothstep(0.02, 0.9, gy));'); };
+  m.customProgramCacheKey = () => 'stone'; stMats.set(p.key, m); } return m; };
 const glMats = new Map<string, THREE.MeshBasicMaterial>();
 const glassMat = (p: PartTex) => { let m = glMats.get(p.key); if (!m) { m = new THREE.MeshBasicMaterial({map: p.tex, color: '#cfeeff', transparent: true, opacity: 0.5, alphaTest: 0.05, depthWrite: false, side: THREE.DoubleSide, toneMapped: false}); glMats.set(p.key, m); } return m; };
 const shMats = new Map<string, THREE.MeshBasicMaterial>();
 const shadowMat = (p: PartTex) => { let m = shMats.get(p.key); if (!m) { m = new THREE.MeshBasicMaterial({map: p.tex, color: '#000000', alphaTest: 0.5, transparent: true, opacity: 0.42, depthWrite: false, side: THREE.DoubleSide, toneMapped: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2,
     stencilWrite: true, stencilRef: 1, stencilFunc: THREE.NotEqualStencilFunc, stencilZPass: THREE.ReplaceStencilOp, stencilFail: THREE.KeepStencilOp, stencilZFail: THREE.KeepStencilOp}); shMats.set(p.key, m); } return m; };
 export const SHADOW_LOOK = {opacity: XV('shop', 0.6), color: new THREE.Color(X('shred') ? '#ff0000' : '#3a3a66')};
-const Part: React.FC<{p: PartTex; x?: number; y?: number; z?: number; sx?: number; sy?: number; far?: boolean}> = ({p, x = 0, y = 0, z = 0, sx = 1, sy = 1, far}) => { const sh = React.useContext(ShadowCtx), gl = React.useContext(GlassCtx); return (
-  <mesh geometry={unit} material={sh ? shadowMat(p) : gl > 0 && !/^(eyes|brows|mouth|blush|tears|vein|sweat)/.test(p.key) ? glassMat(p) : mat(p, far)} position={[(p.w / 2 - p.ax) * sx + x, (p.ay - p.h / 2) * sy + y, z]} scale={[p.w * sx, p.h * sy, 1]} layers={NOINK} />); };
+const Part: React.FC<{p: PartTex; x?: number; y?: number; z?: number; sx?: number; sy?: number; far?: boolean}> = ({p, x = 0, y = 0, z = 0, sx = 1, sy = 1, far}) => { const sh = React.useContext(ShadowCtx), gl = React.useContext(GlassCtx), stn = React.useContext(StoneCtx); return (
+  <mesh geometry={unit} material={sh ? shadowMat(p) : stn > 0 ? stoneMat(p) : gl > 0 && !/^(eyes|brows|mouth|blush|tears|vein|sweat)/.test(p.key) ? glassMat(p) : mat(p, far)} position={[(p.w / 2 - p.ax) * sx + x, (p.ay - p.h / 2) * sy + y, z]} scale={[p.w * sx, p.h * sy, 1]} layers={NOINK} />); };
 const IF: React.FC<{t: InkFill; sy?: number; far?: boolean; z?: number}> = ({t, sy = 1, far, z = 0}) => <><Part p={t.ink} sy={sy} far={far} z={z} /><Part p={t.fill} sy={sy} far={far} z={z + 0.0015} /></>;
 
 const ZT: Record<View, {lL: number; lR: number; body: number; aL: number; aR: number; head: number}> = {
@@ -491,7 +509,7 @@ export const Character: React.FC<{c: PersonP; f: number; cam: THREE.Vector3; vel
     <>
     <group position={P} rotation={[0, yaw, 0]}>
       {!(globalThis as any).__NOBLOB && <mesh geometry={blobGeo} material={blobMat} rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.006, 0]} scale={[0.27 * S, 0.15 * S, 1]} />}
-      {c.glass ? <GlassCtx.Provider value={c.glass}>{inner(false)}</GlassCtx.Provider> : inner(false)}
+      {c.stone ? <StoneCtx.Provider value={c.stone}>{inner(false)}</StoneCtx.Provider> : c.glass ? <GlassCtx.Provider value={c.glass}>{inner(false)}</GlassCtx.Provider> : inner(false)}
     </group>
     {shK > 0 && <group matrixAutoUpdate={false} matrix={shM}><group position={P} rotation={[0, Math.atan2(sun.x, sun.z), 0]}><ShadowCtx.Provider value={true}>{inner(true)}</ShadowCtx.Provider></group></group>}
     </>

@@ -1,3 +1,4 @@
+import {X as XSEF} from '../../look/look';
 // The 1930s downtown block: parametric storefronts on both sides, towers, painted sky, street surfaces + furniture.
 // All static geometry is merged into a handful of meshes (one per material) and built once; layout lives in townData.ts.
 import React, {useMemo} from 'react';
@@ -7,6 +8,22 @@ import {LOOK_SKY, LOOK_RAMP as ramp, lookColor, lookToon, lookHex, LOOK_PREM, X,
 import {drawBrick, drawAsphalt, drawSidewalk} from '../../look/draw';
 import {setGround, townGround} from '../../core/ground';
 import {UNITS, Unit, unitH, GF, FLH, DEPTH, NEAR_Z, FAR_Z, CURB_N, CURB_F, TOWERS, LAMPS_N, LAMPS_F, CLOCK, HYDRANTS, MAILBOX, BINS} from './townData';
+
+// SEFOSSÓPOLIS (exp 'sef'): letreiros em português e fachadas lisas na paleta da cidade (verde-água, laranja, amarelo, creme).
+if (XSEF('sef')) {
+  const SEF: Record<string, string> = {'HATS & DRY GOODS': 'BANCO SEFOSSENSE', 'THE OKLAHOMA NEWS': 'JORNAL DA CIDADE', 'DRUG STORE': 'FARMÁCIA', 'FIRST NATIONAL BANK': 'PREFEITURA',
+    'SHOES': 'SAPATARIA', 'CAFE': 'LANCHONETE', 'HOTEL LEE': 'HOTEL SEFOSS', 'BAKERY': 'PADARIA PÃO NOSSO', 'HARDWARE': 'FERRAGENS', 'BARBER SHOP': 'BARBEARIA',
+    'FIVE & DIME': 'TUDO R$ 1,99', 'RIALTO': 'CINE SEFOSS', 'TAILOR': 'COSTUREIRA', 'HOTEL KINGKADE': 'PENSÃO', 'FURNITURE': 'MÓVEIS', 'JEWELER': 'RELOJOARIA',
+    "MEN'S WEAR": 'MODAS', 'RADIO SHOP': 'ELETRÔNICOS', 'DEPARTMENT STORE': 'LOJAS SEFOSS', 'DINER': 'BAR DO ZÉ', 'LAUNDRY': 'LAVANDERIA', 'BOOKS': 'PAPELARIA',
+    'MUSIC': 'DISCOS', 'TOYS': 'BRINQUEDOS', 'OFFICE SUPPLY': 'CARTÓRIO', 'FLORIST': 'FLORICULTURA', 'INSURANCE': 'LOTÉRICA', 'GARAGE': 'BORRACHARIA',
+    'NEWS': 'BANCA', 'DRUGS': 'FARMÁCIA', 'HOTEL': 'HOTEL', 'TOOLS': 'FERRAGENS', '5¢ 10¢': 'R$ 1,99', 'WATCHES': 'RELÓGIOS', "KERR'S": 'LOJAS', 'RECORDS': 'DISCOS', 'GAS': 'PNEUS'};
+  const WALL = ['#6fcfc4', '#ffa676', '#ffd96a', '#f4ebd9', '#8fd6a8', '#ffb8a0'], SBG = ['#1D2240', '#1FB5A8', '#FF7A3D', '#E63946'];
+  UNITS.forEach((u, i) => { u.sign = SEF[u.sign] ?? u.sign; if (u.blade) u.blade = SEF[u.blade] ?? u.blade;
+    if (!u.wall.startsWith('brick')) u.wall = WALL[i % WALL.length]; else if (i % 3 === 0) u.wall = WALL[(i + 2) % WALL.length];
+    u.signBg = SBG[i % SBG.length]; u.signFg = u.signBg === '#FF7A3D' || u.signBg === '#1FB5A8' ? '#1D2240' : '#FFD23F';
+    if (u.awn) u.awn = [[ '#1FB5A8', '#FF7A3D', '#E63946', '#FFD23F'][i % 4], '#f4ebd9']; });
+}
+
 
 const INK = '#241726', FONT = '"Archivo Black", Impact, sans-serif';
 const cv = (w: number, h: number) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
