@@ -1,0 +1,1 @@
+{"extends": "../../../tsconfig.json", "compilerOptions": {"paths": {"@story/*": ["src/videos/20_fazenda/*"]}, "noEmit": true}, "include": ["../../engine/**/*", "./**/*", "../../Root.tsx", "../../index.ts"]}

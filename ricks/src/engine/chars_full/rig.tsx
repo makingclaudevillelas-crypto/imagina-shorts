@@ -14,7 +14,7 @@ const UP: Partial<Record<Expr, Expr>> = {happy: 'grin', surprised: 'shock', angr
 
 type V3 = [number, number, number];
 export type ActName = 'idle' | 'walk' | 'talk' | 'push' | 'point' | 'cross' | 'flex' | 'shrug' | 'slump' | 'bounce' | 'cheer' | 'tired' | 'tiredWalk'
-  | 'wink' | 'lookSide' | 'think' | 'present' | 'proud' | 'eureka' | 'pull' | 'wave';
+  | 'wink' | 'lookSide' | 'think' | 'present' | 'proud' | 'eureka' | 'pull' | 'wave' | 'clap';
 export type PersonP = {
   who: Who; p: V3; act?: ActName; expr?: Expr;
   from?: {act: ActName; expr?: Expr}; k?: number;     // cross-fade from a previous action (k: 0 = from, 1 = act)
@@ -188,6 +188,12 @@ const ACTS: Record<ActName, (c: Ctx) => Pose> = {
     p.aL = [arm, 0.25 + 0.2 * land, 0]; p.aR = [arm, 0.25 + 0.2 * land, 0]; p.hL = p.hR = 'open';
     p.lL = [0.06, 0, 0, 0.18 * air]; p.lR = [0.06, 0, 0, 0.18 * air]; p.hat = 0.025 * land; p.brow = 0.012;
     return p;
+  },
+  clap: (c) => {   // applause: both hands meet in front of the chest ~4x per second
+    const p = idle(c), ph = (c.f + c.s * 3) * 0.85, k = Math.pow(pos(Math.cos(ph)), 0.6), e = backOut(c.lf / 6);
+    const x = 0.015 + 0.17 * (1 - k), y = 0.33 + 0.02 * k;
+    p.aR = blendArm(p.aR, armIK(x, y, 1), e); p.aL = blendArm(p.aL, armIK(x, y, 1), e); p.hL = p.hR = 'open';
+    p.y = 0.012 * k; p.hd = 0.03 * Math.sin(ph * 0.5); p.brow = 0.012; return p;
   },
   cheer: (c) => {
     const p = idle(c), w = Math.sin(c.f * 0.4 + c.s), e = backOut(c.lf / 8);
