@@ -48,7 +48,9 @@ EXP / RF_PROPS = {"exp":"dopa+fsz=-0.4+shop=0.6+sef+anim2+rua2"}
 - **Nada tapa a cena:** some qualquer árvore ou poste a menos de 2,6 m da lente ou no caminho entre a câmera e o `focus` do plano (por exemplo, o ônibus).
 - Os materiais usam `lookToon` com textura pintada em canvas. Folhas, grama e fios ficam na camada `NOINK`, sem contorno.
 
-## 3. Luz que segue a hora da história (`SUN` no `look.ts`, lida por `engine/render/Video.tsx`)
+## 3. EM TESTE, ainda não aprovado pelo dono: luz que segue a hora da história (`SUN` no `look.ts`, lida por `engine/render/Video.tsx`)
+Não use nos vídeos do dia até o dono aprovar a demo.
+
 `export const SUN = (t) => ({off: [x, y, z], col, i, moon})` é a direção do sol ou da lua, sem flags. Ela mexe no sol, na sombra e na luz do rosto ao mesmo tempo.
 
 | Hora da história | off (x, y, z) | Cor | Efeito |
