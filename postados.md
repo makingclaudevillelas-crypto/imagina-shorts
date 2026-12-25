@@ -33,4 +33,4 @@
 | 2026-12-24 | 19:48 | lei67-ovo-pet | Lei 67: todo mundo choca um ovo 🥚🐉 | https://youtube.com/shorts/jrf9YTwuciY | Reel 18436033345145236 |
 | 2026-12-24 | 20:11 | lei67-ovo-pet (repost alta qualidade) | Lei 67: todo mundo choca um ovo 🥚🐉 | https://youtube.com/shorts/ByHPP_zhrGQ | Reel 18664877155023024 |
 | 2026-12-25 | 05:00 | lei300-especial | Essa cidade tem 300 moradores… e cada um é um inscrito 🎉 | https://youtube.com/shorts/lk-1sPHaxFU | só YouTube |
-| 2026-12-25 | 18:30 | fazenda-dos-aplausos | (em produção) | | |
+| 2026-12-25 | 18:30 | fazenda-dos-aplausos | Por que nessa fazenda todo mundo aplaude a galinha 😳 | agendado 18:30 | |
