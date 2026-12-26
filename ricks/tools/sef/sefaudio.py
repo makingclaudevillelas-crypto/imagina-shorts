@@ -9,15 +9,15 @@ from ricksmix import ricks_mix
 import music2
 from sfx2 import swish, steps, gasp, sparkle, crowd_laugh, thud, boing, punch, coins_pour, glass, squeak, alarm_beep, camera_beep, coin_drop
 import sefsound as K
-n = int(sys.argv[1]); ID = ['40_lei47', '41_lei48', '42_lei49', '43_lei50', '44_lei51', '45_lei300', '46_lei67', '47_lei52'][n - 1]
+n = int(sys.argv[1]); ID = ['40_lei47', '41_lei48', '42_lei49', '43_lei50', '44_lei51', '45_lei300', '46_lei67', '47_lei52', '48_lei53'][n - 1]
 os.chdir(f'/home/claude/prod/sef/v{n}')
 tl = open(f'/home/claude/rc/src/videos/{ID}/timeline.ts').read()
 SH = json.loads(re.search(r'SHOT_REAL[^=]*= (\{.*?\});', tl).group(1)); TOT = int(re.search(r'OLD_TOTAL = (\d+)', tl).group(1))
-W = json.loads(re.search(r'WORDS_REAL[^=]*= (\[.*?\]);', tl).group(1))
+W = json.loads(re.search(r'WORDS_REAL[^=]*= (\[.*?\]);', tl).group(1)); SH0 = dict(SH)
 order = sorted(SH, key=SH.get)
 def norm(s): s = unicodedata.normalize('NFD', s.lower()); return re.sub(r'[^a-z0-9]', '', ''.join(c for c in s if unicodedata.category(c) != 'Mn'))
 def w(shot, word, k=1):
-    a = SH[shot]; i = order.index(shot); b = SH[order[i + 1]] if i + 1 < len(order) else 1e9; c = 0
+    a = SH0[shot]; i = order.index(shot); b = SH0[order[i + 1]] if i + 1 < len(order) else 1e9; c = 0
     for x in W:
         if a - 0.01 <= x[1] < b - 0.01 and norm(x[0]) == norm(word):
             c += 1
@@ -33,10 +33,12 @@ if GRID:
 if n == 2:   # trilha original estilo backrooms (pedido do dono)
     S.mus[:] = K.backrooms(DUR, key=40)[:S.N]
 else:
-    music2.patch(seed=40 + n, sneaky=None); S.music(end=END, bpm=[120, 0, 124, 118, 126, 132, 122, 116][n - 1], key=[60, 0, 62, 57, 64, 60, 62, 59][n - 1], dream_at=END)
-lei_word = {1: ('lei', 'quarenta'), 2: ('lei', 'quarenta'), 3: ('lei', 'quarenta'), 4: ('lei', 'cinquenta.'), 5: ('lei', 'cinquenta'), 6: ('lei', 'trezentos,'), 7: ('lei', 'sete:'), 8: ('lei', 'dois,')}[n]
+    music2.patch(seed=40 + n, sneaky=None); S.music(end=END, bpm=[120, 0, 124, 118, 126, 132, 122, 116, 124][n - 1], key=[60, 0, 62, 57, 64, 60, 62, 59, 62][n - 1], dream_at=END)
+lei_word = {1: ('lei', 'quarenta'), 2: ('lei', 'quarenta'), 3: ('lei', 'quarenta'), 4: ('lei', 'cinquenta.'), 5: ('lei', 'cinquenta'), 6: ('lei', 'trezentos,'), 7: ('lei', 'sete:'), 8: ('lei', 'dois,'), 9: ('lei', 'três')}[n]
 TL = w(*lei_word) + (0.5 if n == 7 else 0.15 if n == 8 else 0)
 if n == 8: SH['ateque'] = w('faisca', 'Até') ; SH['virada'] = w('faisca', 'Faísca,') - 0.05
+if n == 9: SH['ateque'] = w('cida', 'até'); SH['virada'] = w('cida', 'miúda:') + 0.45
+TL = TL + (0.12 if n == 9 else 0)
 # comum: impacto quadro 0, whoosh nos cortes, carimbo, até que, slam, sépia
 S.cue(K.boom(0.8), 0.0, 0.5); S.cue(punch(), 0.0, 0.5)
 for k in order[1:]:
@@ -118,6 +120,18 @@ if n == 8:
     c(pop(), w('faisca', 'Faísca,') - 0.2, 0.5); c(snore(), w('faisca', 'dormiu'), 0.45); c(ding(), w('faisca', 'trinta'), 0.35); c(snore(), w('faisca', 'barriga'), 0.45)
     c(page(), SH['gente'] + 0.1, 0.4); c(K.notif(), w('rico', 'caiu') - 0.2, 0.5); c(coins_pour(1.6), w('rico', 'caiu'), 0.5); c(chaching(), w('rico', 'Beto.'), 0.7); c(crowd(1.6), w('rico', 'Beto.'), 0.3)
     c(coins_pour(1.2), SH['final'] + 0.2, 0.35); c(crowd_laugh(), w('final', 'rico…'), 0.35); c(boing(), w('final', 'olho.'), 0.5)
+if n == 9:
+    for k in range(0, int(SH['academia'] / 0.45)): c(pop(), k * 0.45 + (k % 3) * 0.07, 0.25)
+    for k in range(int((SH0['contrato'] - SH0['virada']) / 0.45)): c(pop(), SH0['virada'] + k * 0.45 + (k % 3) * 0.07, 0.25)
+    c(crowd(1.6), 0.1, 0.25); VIRS = SH0['virada']; c(page(), w('hook', 'contrato.'), 0.5); c(gasp(), w('hook', 'multa.'), 0.45)
+    c(crowd(1.4), w('lei', 'meia-noite,'), 0.3); c(thud(), w('academia', 'academia'), 0.4); c(crowd_laugh(), w('academia', 'lotou.'), 0.3)
+    c(steps(5), SH['escada'] + 0.2, 0.35); c(squeak(0.5), w('escada', 'escada.'), 0.35)
+    c(glass(), w('neide', 'comer') - 0.1, 0.25); c(K.notif(False), w('neide', 'pagou') - 0.15, 0.5); c(coin_drop(), w('neide', 'trezentos'), 0.45)
+    c(crowd_laugh(), SH['betori'] + 0.2, 0.3); c(boing(), w('betori', 'nada.'), 0.35)
+    c(sparkle(), w('virada', 'empolgado,'), 0.4); c(crowd(1.5), w('virada', 'gritou:'), 0.35)
+    c(swish(), SH['contrato'] + 0.05, 0.5); c(page(), SH['contrato'] + 0.65, 0.5); c(K.notif(False), w('contrato', 'multa') - 0.2, 0.5); c(gasp(), w('contrato', 'milhão.'), 0.5)
+    for i in range(12): c(tick(), SH['panico'] + i * (SH['cida'] - SH['panico']) / 12, 0.35)
+    c(sparkle(), w('cida', 'mesmo.'), 0.6); c(chaching(), w('cida', 'mesmo.'), 0.7); c(coins_pour(1.4), w('cida', 'mesmo.') + 0.1, 0.5); c(K.notif(), w('cida', 'mesmo.') - 0.1, 0.45)
 if GRID:
     S.mus[:] = 0; ricks_mix(S, voice_path='voice.mp3', out='mix_numbers.wav', music_db=-17.0)
 else:

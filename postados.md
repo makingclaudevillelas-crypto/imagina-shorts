@@ -35,3 +35,4 @@
 | 2026-12-25 | 05:00 | lei300-especial | Essa cidade tem 300 moradores… e cada um é um inscrito 🎉 | https://youtube.com/shorts/lk-1sPHaxFU | só YouTube |
 | 2026-12-25 | 18:30 | fazenda-dos-aplausos | Por que nessa fazenda todo mundo aplaude a galinha 😳 | YouTube falhou (429 às 18:30 e 18:51) | Reel 18137308252835988 |
 | 2026-12-26 | 18:30 | lei52-dorme-salario | (reservado – em produção) | | |
+| 2027-01-01 | 18:30 | lei53-promessa-contrato | (reservado – agendado) | | |
