@@ -48,9 +48,7 @@ EXP / RF_PROPS = {"exp":"dopa+fsz=-0.4+shop=0.6+sef+anim2+rua2"}
 - **Nada tapa a cena:** some qualquer árvore ou poste a menos de 2,6 m da lente ou no caminho entre a câmera e o `focus` do plano (por exemplo, o ônibus).
 - Os materiais usam `lookToon` com textura pintada em canvas. Folhas, grama e fios ficam na camada `NOINK`, sem contorno.
 
-## 3. EM TESTE, ainda não aprovado pelo dono: luz que segue a hora da história (`SUN` no `look.ts`, lida por `engine/render/Video.tsx`)
-Não use nos vídeos do dia até o dono aprovar a demo.
-
+## 3. Luz que segue a hora da história (aprovada em 25/12, `SUN` no `look.ts`, lida por `engine/render/Video.tsx`)
 `export const SUN = (t) => ({off: [x, y, z], col, i, moon})` é a direção do sol ou da lua, sem flags. Ela mexe no sol, na sombra e na luz do rosto ao mesmo tempo.
 
 | Hora da história | off (x, y, z) | Cor | Efeito |
@@ -62,6 +60,7 @@ Não use nos vídeos do dia até o dono aprovar a demo.
 | Pôr do sol | [13, 2.6, -3] | #ff9a50 | baixo, contraluz |
 | Noite | [-7, 9, -6] | #8fa8ff, i 0.38 | lua azul por trás, que contorna o boneco |
 
+- Cuidado: à noite o poste perto do ônibus estoura as janelas; afaste o refletor ou baixe a intensidade nessa cena.
 - Na noite, `NIGHT(t)` (0..1) acende os postes:
   - os 3 mais perto da câmera viram refletores de verdade (spot quente #ffc27a, com sombra no mais perto);
   - todas as lâmpadas ganham brilho;
