@@ -36,4 +36,5 @@
 | 2026-12-25 | 18:30 | fazenda-dos-aplausos | Por que nessa fazenda todo mundo aplaude a galinha 😳 | https://www.youtube.com/watch?v=FvymM65OXBA | Reel 18137308252835988 |
 | 2026-12-26 | 18:30 | lei52-dorme-salario | (reservado – em produção) | | |
 | 2026-12-26 | 18:30 | lei63-nivel-milhao | Nessa cidade, todo mundo tem um nível em cima da cabeça 🎮 | https://www.youtube.com/watch?v=RCHDYKtMEEU (via Windsor 19:45) | Reel 17956942767350505 |
+| 2026-12-27 | 18:30 | lei64-anel-maldicao | Nessa cidade, todo mundo ganha um anel mágico aos 18 💍 | https://www.youtube.com/watch?v=eqXEYqW_YNA (via Windsor) | Reel 18109393388405363 |
 | 2027-01-01 | 18:30 | lei53-promessa-contrato | (reservado – agendado) | | |
