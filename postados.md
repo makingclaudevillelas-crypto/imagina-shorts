@@ -38,3 +38,4 @@
 | 2026-12-26 | 18:30 | lei63-nivel-milhao | Nessa cidade, todo mundo tem um nível em cima da cabeça 🎮 | https://www.youtube.com/watch?v=RCHDYKtMEEU (via Windsor 19:45) | Reel 17956942767350505 |
 | 2026-12-27 | 18:30 | lei64-anel-maldicao | Nessa cidade, todo mundo ganha um anel mágico aos 18 💍 | https://www.youtube.com/watch?v=eqXEYqW_YNA (via Windsor) | Reel 18109393388405363 |
 | 2027-01-01 | 18:30 | lei53-promessa-contrato | (reservado – agendado) | | |
+| 2026-12-28 | 03:00/10:07 | janela-loop | Nessa cidade tem uma janela… 🪟 | https://www.youtube.com/watch?v=vnlAJAe-gL8 | Reel 18085871699448253 |
