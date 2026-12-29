@@ -40,3 +40,4 @@
 | 2027-01-01 | 18:30 | lei53-promessa-contrato | (reservado – agendado) | | |
 | 2026-12-28 | 03:00/10:07 | janela-loop | Nessa cidade tem uma janela… 🪟 | https://www.youtube.com/watch?v=vnlAJAe-gL8 | Reel 18085871699448253 |
 | 2026-12-28 | 18:30 | lei65-espada-palito | Nessa cidade, todo mundo nasce com uma espada ⚔️ | https://www.youtube.com/watch?v=gFPNDAU632M | Reel 18113689598247382 |
+| 2026-12-29 | 12:00 | rei-de-ferro | (reservado) | | |
