@@ -41,3 +41,4 @@
 | 2026-12-28 | 03:00/10:07 | janela-loop | Nessa cidade tem uma janela… 🪟 | https://www.youtube.com/watch?v=vnlAJAe-gL8 | Reel 18085871699448253 |
 | 2026-12-28 | 18:30 | lei65-espada-palito | Nessa cidade, todo mundo nasce com uma espada ⚔️ | https://www.youtube.com/watch?v=gFPNDAU632M | Reel 18113689598247382 |
 | 2026-12-29 | 12:00 | rei-de-ferro | Nessa cidade, todo mundo tem medo do Rei de Ferro… menos o Beto 🛡️ | https://www.youtube.com/watch?v=z6-0lCu8_0w | Reel 18161147488542638 |
+| 2026-12-29 | 21:36 | lei66-classe-estagiario | Nessa cidade, todo mundo recebe uma classe aos 18 🧙‍♂️ | https://youtube.com/shorts/cXKg5dhFepc | Reel 18036442367923700 |
