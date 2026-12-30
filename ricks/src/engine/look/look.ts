@@ -172,7 +172,7 @@ export function deriveNormal(map: THREE.Texture, strength = 2.2): THREE.Texture 
   g.putImageData(out, 0, 0); const t = new THREE.CanvasTexture(c); t.wrapS = map.wrapS; t.wrapT = map.wrapT; t.repeat.copy(map.repeat); t.offset.copy(map.offset);
   _nrm.set(key, t); return t;
 }
-export const REAL = X('real');
+export const REAL = X('real') || X('vgeo');   // vgeo: fundo 3D real (engine/kits/sef/real)
 const _wx = new Map<string, THREE.Texture>();
 /** weathering: soft large-scale blotches, fine grain and a grime band at the bottom of every tile of the texture */
 export function weather(map: THREE.Texture, amt = 1): THREE.Texture {

@@ -29,13 +29,15 @@ if (!HALO) (globalThis as any).__NOBLOB = true;
 import {AUDIO, SetBefore, SetAfter, useSetData} from '@story/set';
 import * as SETMOD from '@story/set';   // optional story Overlay({f, width, height}): badges / end cards drawn over the picture
 import {moodAt} from '../kits/grocery/store';
+import {LuzReal, type Ceu} from '../kits/sef/real/luz';
+import {selectAll, VSTAT} from '../kits/sef/real/vgeo';
 import {SfxTrack} from '../audio/SfxTrack';   // SFX v1: story cues from @story/sfx at 0.20-0.30 under the voice
 export {TOTAL};
 const plane = new THREE.PlaneGeometry(1, 1);
 
 // <CAM>  camera v3 lives in ./camera.ts (subject-driven framing solver, real-time clock, shot list in SHOTLIST.md)
 const Rig: React.FC<{c: Cam}> = ({c}) => {
-  const {camera} = useThree(); applyCam(camera as THREE.PerspectiveCamera, c);
+  const {camera} = useThree(); applyCam(camera as THREE.PerspectiveCamera, c); { const n = (c as any).near ?? 0.05, F = n > 0.06 ? 900 : 450; if (camera.near !== n) { camera.near = n; camera.far = F; camera.updateProjectionMatrix(); camera.updateMatrixWorld(true); } }
   return null;
 };
 // </CAM>
@@ -54,12 +56,19 @@ const shaftTex = (() => { if (typeof document === 'undefined') return null as an
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; })();
 const LAMPS: V3[] = [[0, 2.95, -10], [0, 2.95, -6], [0, 2.95, -2], [0, 2.95, 1.5]];
 
+const VG = X('vgeo');
+/** VGEO: a cada câmera nova, escolhe os clusters certos de cada malha virtualizada antes de desenhar */
+const VSelect: React.FC<{f: number}> = ({f}) => { const {scene, camera, gl} = useThree(); useMemo(() => { if (X('vprof')) { const R: any = gl, r0 = R.render.bind(R), px = new Uint8Array(4), G = R.getContext(); let T: string[] = [], n = 0, end = performance.now(); R.render = (sc: any, cm: any) => { const a = performance.now(); r0(sc, cm); const b = performance.now(); G.readPixels(0, 0, 1, 1, G.RGBA, G.UNSIGNED_BYTE, px); const c = performance.now(); if (c - a > 60 || a - end > 60) T.push(`${sc === scene ? 'CENA' : (sc.children[0] as any)?.material?.name || 'fs'} gap${(a - end) | 0} js${(b - a) | 0} gpu${(c - b) | 0}`); end = c; if (sc === scene && ++n % 2 === 0) { console.log('VGEOPROF ' + T.join(' | ')); T = []; } }; }
+  let last = ''; scene.onBeforeRender = (r: any, _s: any, c: any) => { if (c !== camera) return; const k = [...c.matrixWorld.elements, c.fov].map((x: number) => x.toFixed(5)).join() + (scene.userData.vf ?? 0); if (k === last) return; last = k;
+  VSTAT.tris = VSTAT.src = VSTAT.clusters = 0; const z = new THREE.Vector2(); r.getDrawingBufferSize(z); selectAll(scene, c, z.y, XV('vthr', 1)); if (X('vcnt')) { const L: any[] = []; scene.traverseVisible((o: any) => { if (o.isMesh) { const g = o.geometry, n = (g.index ? Math.min(g.index.count, g.drawRange.count) : Math.min(g.attributes.position?.count ?? 0, g.drawRange.count)) / 3 * (o.isInstancedMesh ? o.count : 1); L.push([Math.round(n / 1000), o.constructor.name, o.castShadow ? 'S' : '-', o.material.type?.slice(4, 12), (o.parent?.position.z ?? 0).toFixed(1)].join(' ')); } }); L.sort((a, b) => parseInt(b) - parseInt(a)); console.log('VGEOCNT total ' + L.reduce((a, q) => a + parseInt(q), 0) + 'k n=' + L.length + ' | ' + L.slice(0, 40).join(' | ')); }
+  if (X('vstat')) console.log(`VGEO tris ${Math.round(VSTAT.tris)} de ${VSTAT.src} clusters ${VSTAT.clusters}`); }; }, [scene, camera, gl]); scene.userData.vf = f; return null; };
 const Lights: React.FC<{f: number; extra: string[]; at: THREE.Vector3}> = ({f, extra, at}) => {
   const k = moodAt(f), spotT = useMemo(() => new THREE.Object3D(), []), keyT = useMemo(() => new THREE.Object3D(), []), poolT = useMemo(() => new THREE.Object3D(), []);
   const sh = shotAt(f), wk = !!INTERIOR && INTERIOR.shots.includes(sh.name), ox = wk ? INTERIOR.centre[0] : Math.max(-40, Math.min(40, at.x)), oz = wk ? INTERIOR.centre[1] : Math.max(2, Math.min(16, at.z));
   const sw = extra.includes('sunsweep') ? (sh.t - 0.5) * 2 : 0;   // time-lapse: the sun swings across the street
   const P = LOOK_PREM, IN = wk ? P.interior : null;   // PREMIUM: the workshop is an interior lit by its practical lamp
   keyT.position.set(ox, 0, oz); poolT.position.set(...(IN ? INTERIOR.pool : [2.6, 0, 2.7]) as V3);
+  if (VG) { const c = (STORY_LOOK as any).CEU(f / 30) as Ceu; PREM.premSunDir.value.copy(c.dir); return <LuzReal c={c} at={wk ? new THREE.Vector3(ox, 0, oz) : new THREE.Vector3(at.x, 0, at.z).lerp(new THREE.Vector3(-30, 0, -20), ((STORY_LOOK as any).ALT?.(f / 30).k ?? 0))} ext={(c as any).ext ?? 15} casa={wk} />; }
   const L0 = LOOK_LIGHT[todAt(f)];   // LOOK rig
   const L = {...L0, hemiI: L0.hemiI * XV('fill', 1), ambI: L0.ambI * XV('fill', 1), sunI: L0.sunI * XV('sun', 1)};   // XV: A/B overrides only
   { const ev = XV('ev', 1); L.sunI *= ev; L.hemiI *= ev; L.ambI *= ev; L.rimI *= ev; L.bounceI *= ev; }
@@ -115,7 +124,7 @@ const FX: React.FC<{f: number; people: {p: V3}[]; carts: {p: V3}[]; cam: THREE.V
     {carts.map((c, i) => <mesh key={'c' + i} geometry={plane} material={mats.contact} rotation={[-Math.PI / 2, 0, 0]} position={[c.p[0], 0.008, c.p[2]]} scale={[1.0, 0.7, 1]} renderOrder={1} />)}
     {people.map((p, i) => <group key={'p' + i}>
       {HALO && <mesh geometry={plane} material={mats.contact} rotation={[-Math.PI / 2, 0, 0]} position={[p.p[0], 0.009, p.p[2]]} scale={[0.95, 0.55, 1]} renderOrder={1} />}
-      {HALO && <mesh geometry={plane} material={mats.halo} rotation={[0, ry(p.p), 0]} position={[p.p[0] - Math.sin(ry(p.p)) * 0.12, 0.95, p.p[2] - Math.cos(ry(p.p)) * 0.12]} scale={[1.7, 2.3, 1]} renderOrder={-1} />}
+      {HALO && !VG && <mesh geometry={plane} material={mats.halo} rotation={[0, ry(p.p), 0]} position={[p.p[0] - Math.sin(ry(p.p)) * 0.12, 0.95, p.p[2] - Math.cos(ry(p.p)) * 0.12]} scale={[1.7, 2.3, 1]} renderOrder={-1} />}
     </group>)}
     {STORE_FX && LAMPS.map((l, i) => <mesh key={'l' + i} geometry={plane} material={mats.lamp} position={[l[0], l[1] - 0.12, l[2] + 0.2]} rotation={[0, ry(l), 0]} scale={1.3} />)}
     {STORE_FX && [[-0.9, -3], [0.7, -7], [0.2, 0]].map(([x, z], i) => <mesh key={'s' + i} geometry={plane} material={mats.shaft} position={[x, 1.8, z]} rotation={[0, 0.5, 0.28]} scale={[0.9, 4, 1]} />)}
@@ -126,23 +135,25 @@ const FX: React.FC<{f: number; people: {p: V3}[]; carts: {p: V3}[]; cam: THREE.V
 const GRADE_DAY: GradeParams = {ky: [0.02, 0.11, 0.25, 0.52, 0.8, 0.94, 1], sat: [1.05, 1.16, 1.0], tintS: [0.022, -0.012], tintM: [0.0, 0.006], tintH: [-0.012, 0.014], vig: [0.3, 0.42]};
 const GRADE_NIGHT: GradeParams = {ky: [0.02, 0.1, 0.25, 0.5, 0.78, 0.93, 1], sat: [1.1, 1.0, 0.85], tintS: [0.05, -0.02], tintM: [0.045, -0.02], tintH: [0.015, 0.0], vig: [0.42, 0.36]};
 const GRADE = GRADE_DAY;
+/** VGEO: curva de filme suave, sem tinta nas sombras */
+const GRADE_REAL: GradeParams = {ky: [0.0, 0.105, 0.265, 0.53, 0.785, 0.915, 0.985], sat: [0.95, 1.04, 0.95], tintS: [0.006, -0.002], tintM: [0, 0], tintH: [-0.004, 0.004], vig: [0.16, 0.5]};
 // DOF (v3): LensBlur from src/v3 after the ink pass; focus = view distance to the current camera subject, blur at
 // infinity by shot size (CU 28 px .. WS 7 px @1080), so subjects are sharp and background signs go soft.
 const _sv = new THREE.Vector3();
 const Post: React.FC<{k: number; focus: number; cInf: number; tod: ReturnType<typeof todAt>; anchor: THREE.Vector3}> = ({k, focus, cInf, tod, anchor}) => {
   const {camera, scene, gl} = useThree();
-  useMemo(() => { if (X('real') && !scene.environment) { const pm = new THREE.PMREMGenerator(gl); scene.environment = pm.fromScene(new RoomEnvironment(), 0.04).texture; (scene as any).environmentIntensity = XV('envi', 1); } }, [scene, gl]);
+  useMemo(() => { if (X('real') && !VG && !scene.environment) { const pm = new THREE.PMREMGenerator(gl); scene.environment = pm.fromScene(new RoomEnvironment(), 0.04).texture; (scene as any).environmentIntensity = XV('envi', 1); } }, [scene, gl]);
   const fx = useMemo(() => {
     const b = new BloomEffect({blendFunction: BlendFunction.ADD, intensity: LOOK_BLOOM.intensity, luminanceThreshold: LOOK_BLOOM.threshold, luminanceSmoothing: LOOK_BLOOM.smoothing, mipmapBlur: true, levels: 6, radius: LOOK_BLOOM.radius});   // LOOK
     const g = new GradeEffect(LOOK_GRADE.day, 1); g.black = LOOK_BLACK;
     const n = new NoiseEffect({blendFunction: BlendFunction.OVERLAY, premultiply: true}); n.blendMode.opacity.value = LOOK_NOISE;
     const tm = X('agx') ? ToneMappingMode.AGX : X('aces') ? ToneMappingMode.ACES_FILMIC : X('reinhard') ? ToneMappingMode.REINHARD2 : ToneMappingMode.NEUTRAL;
-    const A = LOOK_PREM.ao, ao = new AOPass(camera as THREE.PerspectiveCamera, {radius: XV('aor', A.radius), strength: XV('ao', A.strength), bias: 0.004, color: A.color, scale: A.scale, gain: XV('aog', A.gain)});
+    const A = LOOK_PREM.ao, ao = new AOPass(camera as THREE.PerspectiveCamera, {radius: XV('aor', A.radius), strength: XV('ao', A.strength), bias: 0.004, color: A.color, scale: A.scale, gain: XV('aog', A.gain), gi: VG});
     const cv = LOOK_COLOUR ? new ColourEffect(LOOK_COLOUR.day) : null;   // COLOUR v2 hue-aware vibrance (null = v5)
     return {ao, ink: new InkPass(scene, camera as THREE.PerspectiveCamera), bloom: b, tone: new ToneMappingEffect({mode: tm}), grade: g, noise: n, lens: new LensBlur({maxCoC: 18, nearScale: 1.1}), cv};
   }, [camera, scene]);
   fx.lens.focus = Math.max(0.3, focus); fx.lens.cInf = cInf * LOOK_DOF.cInfScale; fx.lens.farDim = 0.08;
-  { const G = LOOK_GRADE[tod]; fx.grade.set({...G, sat: [G.sat[0], G.sat[1], XV('hsat', G.sat[2])]}, GRADE_NIGHT, k); } fx.bloom.intensity = LOOK_BLOOM.intensity + 0.25 * k;   // LOOK
+  { const G = VG ? GRADE_REAL : LOOK_GRADE[tod]; fx.grade.set({...G, sat: [G.sat[0], G.sat[1], XV('hsat', G.sat[2])]}, VG ? GRADE_REAL : GRADE_NIGHT, k); if (VG) fx.grade.black = [6 / 255, 6 / 255, 9 / 255]; } fx.bloom.intensity = LOOK_BLOOM.intensity + 0.25 * k;   // LOOK
   // PREMIUM experiments (values move to look.ts once chosen)
   const P = LOOK_PREM;
   PREM.premCookie.value.x = XV('cookie', P.cookie.strength); PREM.premCookie.value.y = XV('ck', P.cookie.tile); PREM.premMacro.value.x = XV('macro', P.macro); PREM.premMacro.value.w = XV('macroh', P.macroGround); PREM.premGround.value.x = XV('ground', P.ground);
@@ -151,7 +162,7 @@ const Post: React.FC<{k: number; focus: number; cInf: number; tod: ReturnType<ty
   fx.ao.set({subj: new THREE.Vector2(_sv.x * 0.5 + 0.5, _sv.y * 0.5 + 0.5), pool: [XV('pool', P.pool.gain), XV('edge', P.pool.edge), XV('poolr', P.pool.radius)], fg: [XV('fg', 0), 0.35, 0.85], focus});
   fx.bloom.luminanceMaterial.threshold = XV('bt', LOOK_BLOOM.threshold); fx.bloom.intensity *= XV('bi', 1);
   fx.ink.set(P.ink);
-  if (fx.cv && LOOK_COLOUR) fx.cv.set(LOOK_COLOUR[tod]);
+  if (fx.cv && LOOK_COLOUR) fx.cv.set(VG ? {...LOOK_COLOUR.day, vib: [0.10, 0.08, 0.3, 0.5], hue: [0.1, 0.05, 0, -0.1]} as any : LOOK_COLOUR[tod]);
   if (X('nograde')) fx.grade.amount = 0; if (X('nolens')) fx.lens.cInf = 0; if (X('nonoise')) fx.noise.blendMode.opacity.value = 0; if (X('nobloom')) fx.bloom.intensity = 0;
   useEffect(() => () => { fx.ink.dispose(); fx.lens.dispose(); fx.ao.dispose(); }, [fx]);
   return useMemo(() => (
@@ -196,18 +207,23 @@ const Caption: React.FC<{f: number; width: number; height: number}> = ({f, width
 };
 
 // ---------- main ----------
-const fontsReady = typeof document !== 'undefined' ? document.fonts.load('400 80px "Archivo Black"').then(() => document.fonts.ready) : Promise.resolve();
+const fontsReady = typeof document !== 'undefined' ? document.fonts.load('400 80px "Archivo Black"').then(() => document.fonts.ready).then(() => (VG ? (SETMOD as any).ready?.() : undefined)) : Promise.resolve();
 /** the composition every video renders (story = @story) */
+/** quadro do vídeo final (história em 1,08x, pausa de 0,8 s e bordão normal) -> quadro da história */
+const saida = (i: number) => (i < 1060 ? Math.min(1143, Math.round(i * 1.08)) : i < 1084 ? 1143 : Math.min(1264, Math.round(1144.5 + (i - 1083.72))));
 export const Video: React.FC = () => {
-  const f = useCurrentFrame(), {width, height} = useVideoConfig();
+  const f0 = useCurrentFrame(), {width, height} = useVideoConfig(), f = X('saida') ? saida(f0 * XV('passo', 1)) : f0;
   const [ready, setReady] = useState(false);
   const [h] = useState(() => delayRender('fonts'));
   useEffect(() => { fontsReady.then(() => { setReady(true); continueRender(h); }); }, [h]);
   if (!ready) return null;
   return <Inner f={warp(f / 30) * 30} rt={f / 30} width={width} height={height} />;
 };
+/** ALT ZOOM: sobe reto (h) e só depois recua (g); o near cresce junto */
+const altCam = (c: Cam, t: number): Cam => { const A = VG ? (STORY_LOOK as any).ALT?.(t) : null; if (!A || A.k <= 0) return c; const p = c.p.clone(); p.y += (A.p[1] - p.y) * A.h * (0.35 + 0.65 * A.k); p.x += (A.p[0] - p.x) * A.g; p.z += (A.p[2] - p.z) * A.g; const l = c.l.clone().lerp(new THREE.Vector3(...A.l), A.k), d = p.distanceTo(c.anchor);
+  return {...c, p, l, fov: c.fov + (A.fov - c.fov) * A.k, roll: c.roll * (1 - A.k), yaw: c.yaw * (1 - A.k), pitch: c.pitch * (1 - A.k), focus: c.focus + (d - c.focus) * A.k, cInf: c.cInf * Math.pow(1 - A.k, 2), near: 0.05 + 7 * A.k * A.k} as Cam; };
 const Inner: React.FC<{f: number; rt: number; width: number; height: number}> = ({f, rt, width, height}) => {
-  const d = useSetData(), st = stage(f), cc = camAt(rt), cam = cc.p, k = moodAt(f), fl = flashAt(rt), vel = velocities(f, st), wd = walked(f, st);
+  const d = useSetData(), st = stage(f), cc = altCam(camAt(rt), rt), cam = cc.p, k = moodAt(f), fl = flashAt(rt), vel = velocities(f, st), wd = walked(f, st);
   { const pt = carPitch(f, st); st.cars.forEach((c, i) => { (c as any).pitch = pt[i]; }); }
   const tod = todAt(f), FG = LOOK_FOG[tod];   // LOOK
   setCharTint(new THREE.Color(LOOK_CHAR_TINT[tod]).lerp(new THREE.Color('#a3aedb'), k));
@@ -219,14 +235,14 @@ const Inner: React.FC<{f: number; rt: number; width: number; height: number}> = 
       {voice && AUDIO.voice && <Audio src={staticFile(AUDIO.voice)} />}
       {AUDIO.bed && <Audio src={staticFile(AUDIO.bed)} />}
       <SfxTrack />
-      <div style={{position: 'absolute', inset: 0, filter: [cc.blur > 0.5 ? `blur(${cc.blur}px)` : '', st.extra.includes('sepia') ? 'sepia(0.45) saturate(0.85) contrast(1.04)' : '', X('dopa') && !st.extra.includes('sepia') ? 'saturate(1.16) contrast(1.07) brightness(1.03)' : '', (STORY_LOOK as any).FILTER ? (STORY_LOOK as any).FILTER(rt) : ''].join(' ').trim() || undefined, transform: cc.blur > 0.5 ? `scale(${1 + cc.blur * 0.004})` : undefined}}>
+      <div style={{position: 'absolute', inset: 0, filter: [cc.blur > 0.5 ? `blur(${cc.blur}px)` : '', st.extra.includes('sepia') ? 'sepia(0.45) saturate(0.85) contrast(1.04)' : '', X('dopa') && !VG && !st.extra.includes('sepia') ? 'saturate(1.16) contrast(1.07) brightness(1.03)' : '', (STORY_LOOK as any).FILTER ? (STORY_LOOK as any).FILTER(rt) : ''].join(' ').trim() || undefined, transform: cc.blur > 0.5 ? `scale(${1 + cc.blur * 0.004})` : undefined}}>
       <ThreeCanvas width={width} height={height} shadows="percentage" gl={{antialias: false}} camera={{fov: 38, near: 0.05, far: 450}}>
         <color attach="background" args={[bg]} />
-        {!X('nofog') && <fog attach="fog" args={[fogC, FG.near, FG.far]} />}
-        <Rig c={cc} />
+        {!X('nofog') && !VG && <fog attach="fog" args={[fogC, FG.near, FG.far]} />}
+        <Rig c={cc} />{VG && <VSelect f={f} />}
         <Lights f={f} extra={st.extra} at={cc.anchor} />
         {(clearGround(), null)}
-        <SetBefore d={d} f={f} st={st} cam={cam} vel={vel} tod={tod} />
+        <SetBefore {...({cc} as any)} d={d} f={f} st={st} cam={cam} vel={vel} tod={tod} />
         {st.people.map((p, i) => (!p.bg || Math.abs(p.p[0] - cam.x) < 32) && <Character key={i} c={p} f={f} cam={cam} vel={vel[i]} dist={wd[i]} />)}
         <SetAfter d={d} f={f} st={st} cam={cam} vel={vel} tod={tod} />
         <FX f={f} people={st.people} carts={st.carts} cam={cam} />

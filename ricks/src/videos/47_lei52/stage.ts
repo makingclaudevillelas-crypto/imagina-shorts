@@ -1,5 +1,6 @@
 // STAGE Lei 52 "o salário cai na conta de quem dorme mais": praça de Sefossópolis (town, centro x 0 z 6), ônibus no meio da rua
 // (z 9.6, filmado do lado da fachada) e a sala do Beto (Faísca dormindo na barriga dele).
+import {X as XG} from '../../engine/look/look';
 import {TOTAL, shotAt, T as wordT, type V3} from '../../engine/core/clock';
 import {autoGaze} from '../../engine/core/staging';
 import {PersonP, seq, type ActName} from '../../engine/chars/rig';
@@ -7,10 +8,11 @@ import type {Who, Expr} from '../../engine/chars/charparts';
 import type {CarP, MeterP, Things} from '../../engine/kits/downtown/street';
 import type {CartP} from '../../engine/kits/grocery/store';
 import {SHOT_REAL as R} from './timeline';
+const VG = XG('vgeo');
 export {TOTAL, shotAt};
 export type Loc = 'rua' | 'casa';
 export type Stage = {people: PersonP[]; carts: CartP[]; extra: string[]; cars: CarP[]; meters: MeterP[]; things: Things; clock: number; nStoryCars: number; loc: Loc};
-export const BUS: V3 = [-1.0, 0, 9.6], CAR: V3 = [-1.4, 0, 4.9];
+export const BUS: V3 = [-1.0, 0, 9.6], CAR: V3 = XG('vgeo') ? [1.15, 0, 3.12] : [-1.4, 0, 4.9];
 const w = (s: string, word: string, n = 1) => wordT(s, word, n);
 const fr = (shot: string, word: string, n = 1) => Math.max(0, (w(shot, word, n) - R[shot]) * 30);
 export const CAR_T = () => w('cida', 'carro') - 0.15;
@@ -19,7 +21,7 @@ export function stage(f: number): Stage {
   const who = (wh: Who, p: V3, list: [number, ActName, Expr?][], gaze?: PersonP['gaze'], o: Partial<PersonP> = {}) => P.push({who: wh, p, ...seq(lf, list), gaze, ...o});
   const sleeper = (wh: Who, p: V3, o: Partial<PersonP> = {}) => who(wh, p, [[0, 'tired', 'closed']], 'cam', {bg: true, ...o});
   switch (s.name) {
-    case 'hook': who('cida', [-0.55, 0, 6.35], [[0, 'tired', 'closed'], [fr('hook', 'conta'), 'tired', 'happy']], 'cam');
+    case 'hook': if (!VG) who('cida', [-0.55, 0, 6.35], [[0, 'tired', 'closed'], [fr('hook', 'conta'), 'tired', 'happy']], 'cam');
       who('beto', [0.75, 0, 6.15], [[0, 'idle', 'worried'], [fr('hook', 'dorme'), 'slump', 'shock']], [-0.55, 1.2, 6.35], {sweat: true}); break;
     case 'lei': who('prefeito', [-0.25, 0, 6.15], [[0, 'present', 'proud'], [fr('lei', 'carimbou'), 'flex', 'smug'], [fr('lei', 'dormir.') - 6, 'tired', 'closed']], 'cam');
       who('kid', [1.25, 0, 5.4], [[0, 'cheer', 'laugh'], [fr('lei', 'dormir.') - 3, 'tired', 'closed']], [-0.25, 1.2, 6.15]);

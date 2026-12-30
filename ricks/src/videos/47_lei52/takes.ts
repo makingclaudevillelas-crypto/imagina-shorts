@@ -5,11 +5,12 @@ import {T} from '../../engine/core/clock';
 import {SHOT_REAL as R} from './timeline';
 import {LEI_T} from './look';
 import {BUS, CAR, CAR_T} from './stage';
-const t = T;
+import {X as XG} from '../../engine/look/look';
+const t = T, VG = XG('vgeo');
 export const PROPS: Props = {bus: [[BUS[0] + 0.6, 1.5, BUS[2]], [2.6, 1.3, 1.2]], car: [[CAR[0], 0.7, CAR[2]], [1.1, 0.7, 0.6]], fence: [[0.15, 0.4, 7.2], [0.9, 0.4, 0.2]],
   placa: [[-0.35, 1.3, 6.3], [0.6, 0.7, 0.1]], fsk: [[0.2, 0.4, 6.75], [0.3, 0.35, 0.3]]};
 export const TAKES: Take[] = [
-  {name: 'hook', why: 'GANCHO: dinheiro chovendo na Cida dormindo; o Beto acordado em pânico', keys: [K(R.hook, ['cida', 'beto'], 'MS', 2, 6, 38, {push: 1.08, settle: [0, 0.01], arc: 8}),
+  {name: 'hook', why: 'GANCHO: dinheiro chovendo na Cida dormindo; o Beto acordado em pânico', keys: [VG ? K(R.hook, 'beto', 'CU', 10, 4, 28, {push: 1.05, settle: [0, 0.01], arc: 5}) : K(R.hook, ['cida', 'beto'], 'MS', 2, 6, 38, {push: 1.08, settle: [0, 0.01], arc: 8}),
     K(t('hook', 'dorme') - 0.1, 'beto', 'MS', 22, 4, 34, {move: 'pullpush', bump: 0.2, lead: 0.05, dur: 0.28, push: 1.05})]},
   {name: 'lei', why: 'o prefeito carimba a LEI 52 e a cidade inteira dorme', keys: [K(R.lei, 'prefeito', 'MS', -8, 5, 38, {push: 1.06, settle: [0.05, 0.2], arc: 10}),
     K(LEI_T() - 0.05, 'prefeito', 'MCU', 0, 3, 30, {move: 'pullpush', bump: 0.28, lead: 0.02, dur: 0.2, push: 1.03}),

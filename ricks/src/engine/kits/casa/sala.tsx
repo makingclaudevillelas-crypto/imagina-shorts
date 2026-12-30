@@ -5,7 +5,8 @@
 import React, {useMemo} from 'react';
 import * as THREE from 'three';
 import {RoundedBoxGeometry} from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
-import {lookToon} from '../../look/look';
+import {lookToon, X} from '../../look/look';
+import {pbr} from '../sef/real/mats';
 import {drawWood, drawDay, rep} from '../../look/draw';
 import {NOINK} from '../../look/ink';
 
@@ -73,6 +74,7 @@ export const Sala: React.FC<{seed?: number; wall?: string; accent?: string}> = (
     const W = SALA_W, B = SALA_BACK, H = SALA_H;
     // floor: warm planks, baseboards
     const fl = new THREE.Mesh(new THREE.PlaneGeometry(2 * W, 7.4), lookToon({color: '#ffffff', map: rep(drawWood('#a98260', {planks: 6, seed: 3}), 2.4, 2.4)}));
+    if (X('vgeo')) { fl.material = pbr('wood', {mac: [.12, 0, 1, 0]}); const u = fl.geometry.attributes.uv as THREE.BufferAttribute; for (let i = 0; i < u.count; i++) u.setXY(i, u.getY(i) * 4.6, u.getX(i) * 4.4); }
     fl.rotation.x = -Math.PI / 2; fl.position.set(0, 0, 0.7); add(fl, false);
     // walls: back (accent band behind the sofa), left, right; ceiling
     const wm = lookToon({color: '#ffffff', map: tex(paintWall(wall, rnd), 2, 1)}), am = lookToon({color: '#ffffff', map: tex(paintWall(accent, rnd), 1, 1)});
@@ -162,6 +164,9 @@ export const Sala: React.FC<{seed?: number; wall?: string; accent?: string}> = (
       b.position.set(Math.cos(a) * 0.42, H - 0.36, 0.3 + Math.sin(a) * 0.42); b.rotation.y = -a; add(b); }
     // outlets / switch
     for (const [x, y] of [[0.3, 0.3], [-2.2, 0.3], [2.85, 1.1]]) box(0.08, 0.12, 0.015, trim, x, y, B + 0.008);
+    if (X('vgeo')) for (const m of [fab, fab2, curt, shadeM] as any[]) { const n = (pbr('fabric') as any).normalMap.clone(); n.repeat.set(4, 3); n.needsUpdate = true; m.normalMap = n; m.normalScale.set(.8, .8); m.roughness = .95; }
+    if (X('vgeo')) shadeM.emissiveIntensity = 1.5;
+    if (X('vgeo')) out.forEach((o) => o.traverse((m: any) => { if (m.isMesh) m.layers.set(NOINK); }));
     return out;
   }, [seed, wall, accent]);
   return <>{objs.map((o, i) => <primitive key={i} object={o} dispose={null} />)}</>;

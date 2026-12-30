@@ -4,9 +4,10 @@
 import React, {useMemo} from 'react';
 import * as THREE from 'three';
 import {NOINK} from '../../look/ink';
-import {lookToon} from '../../look/look';
+import {lookToon, X} from '../../look/look';
+import {pbr, real} from './real/mats';
 /** materiais no mesmo sombreamento toon do resto da cidade (só ganham textura/detalhe) */
-const SM = (o: any) => { const {roughness: _r, metalness: _m, ...r} = o; return lookToon(r); };
+const SM = (o: any): any => { if (X('vgeo')) { const conc = o.map && T_ && o.map === T_.conc; return conc ? pbr('concrete', {mac: [.15, .3, .5, 0]}) : real(new THREE.MeshStandardMaterial({...o}), [.12, 0, 1, 0]); } const {roughness: _r, metalness: _m, ...r} = o; return lookToon(r); };
 
 type V3 = [number, number, number];
 const rnd = (s: number) => { let x = s; return () => { x = (x * 16807) % 2147483647; return (x - 1) / 2147483646; }; };
@@ -102,7 +103,7 @@ function tree(p: V3, seed: number, sc = 1): Tree {
 
 // ---------- poste de concreto brasileiro + fiação ----------
 type Pole = {g: THREE.Group; top: THREE.Vector3[]; tel: THREE.Vector3[]; lamp: THREE.Vector3; bulb: THREE.Mesh};
-function poste(p: V3, side: 1 | -1, seed: number, trafo: boolean, placa?: string): Pole {
+export function poste(p: V3, side: 1 | -1, seed: number, trafo: boolean, placa?: string): Pole {
   const t = TX(), r = rnd(seed), g = new THREE.Group(); g.position.set(...p);
   const M = SM({map: t.conc, roughness: 0.9, color: '#e4e0d8'});
   const sh = new THREE.Mesh(new THREE.CylinderGeometry(0.085, 0.15, 9.4, 4), M); sh.rotation.y = Math.PI / 4; sh.position.y = 4.7; sh.castShadow = sh.receiveShadow = true; g.add(sh);
@@ -128,12 +129,12 @@ function poste(p: V3, side: 1 | -1, seed: number, trafo: boolean, placa?: string
     const pl2 = pl.clone(); pl2.position.z = -0.16 * side; pl2.rotation.y += Math.PI; g.add(pl2); }
   return {g, top, tel, lamp, bulb};
 }
-function fio(a: THREE.Vector3, b: THREE.Vector3, sag: number, rad: number, mat: THREE.Material) { const pts: THREE.Vector3[] = [];
+export function fio(a: THREE.Vector3, b: THREE.Vector3, sag: number, rad: number, mat: THREE.Material) { const pts: THREE.Vector3[] = [];
   for (let i = 0; i <= 24; i++) { const u = i / 24; pts.push(new THREE.Vector3().lerpVectors(a, b, u).add(new THREE.Vector3(0, -sag * 4 * u * (1 - u), 0))); }
   const m = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 48, rad, 5, false), mat); m.layers.set(NOINK); m.castShadow = true; return m; }
 
 // ---------- orelhão ----------
-function orelhao(p: V3) { const g = new THREE.Group(); g.position.set(...p); const M = SM({color: '#f08a1c', roughness: 0.45, side: THREE.DoubleSide});
+export function orelhao(p: V3) { const g = new THREE.Group(); g.position.set(...p); const M = SM({color: '#f08a1c', roughness: 0.45, side: THREE.DoubleSide});
   const post = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 2.2, 8), SM({color: '#7a7e84', metalness: 0.4, roughness: 0.5})); post.position.y = 1.1; g.add(post);
   const sh = new THREE.Mesh(new THREE.SphereGeometry(0.55, 24, 16, 0, Math.PI * 2, 0, Math.PI * 0.62), M); sh.position.set(0, 2.15, 0.2); sh.scale.set(1, 1.15, 0.95); sh.castShadow = true; g.add(sh);
   const ph = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.42, 0.14), SM({color: '#e8e2d0', roughness: 0.5})); ph.position.set(0, 1.55, 0.12); g.add(ph); return g; }

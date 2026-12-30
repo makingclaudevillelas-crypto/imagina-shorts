@@ -187,9 +187,33 @@ void main() {
   col *= (1.0 - pool.y) + (pool.x + pool.y) * e;
   gl_FragColor = vec4(col, c.a);
 }`;
+// ---- VGEO: luz indireta em tela (GI + oclusão). O alfa do quadro marca o fundo real (0) e os bonecos (1), que não recebem nada.
+const GI_FRAG = DEPTH_FNS + /* glsl */ `
+uniform sampler2D inputBuffer; uniform vec2 texel; uniform vec2 resAO; uniform float radius; uniform float bias; uniform float mode; uniform float gain; varying vec2 vUv;
+void main() {
+  float d = textureLod(tDepth, vUv, 0.0).x; if (d >= 0.9999) { gl_FragColor = vec4(0.0, 0.0, 0.0, 1.0); return; }
+  float z = zAt(vUv); vec3 P = vpos(vUv, z); vec2 dx = vec2(texel.x * 1.5, 0.0), dy = vec2(0.0, texel.y * 1.5);
+  vec3 r1 = vpos(vUv + dx, zAt(vUv + dx)) - P, l1 = P - vpos(vUv - dx, zAt(vUv - dx)), u1 = vpos(vUv + dy, zAt(vUv + dy)) - P, d1 = P - vpos(vUv - dy, zAt(vUv - dy));
+  vec3 N = normalize(cross(dot(r1, r1) < dot(l1, l1) ? r1 : l1, dot(u1, u1) < dot(d1, d1) ? u1 : d1)); if (dot(N, P) > 0.0) N = -N;
+  float ign = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715)))), occ = 0.0; vec3 gi = vec3(0.0);
+  float R0 = 0.42, R1 = 1.3, p0 = clamp(R0 * p11 * 0.5 / z * resAO.y, 2.0, 80.0), p1 = clamp(R1 * p11 * 0.5 / z * resAO.y, 3.0, 220.0);
+  for (int i = 0; i < 14; i++) { float a = (float(i) + ign) * 2.39996323; vec2 suv = vUv + vec2(cos(a), sin(a)) * sqrt((float(i) + 0.5) / 14.0) * p0 / resAO; vec3 v = vpos(suv, zAt(suv)) - P; float vv = dot(v, v);
+    occ += max(0.0, dot(v, N) - bias * z) * inversesqrt(vv + 1e-4) * max(0.0, 1.0 - vv / (R0 * R0)); }
+  for (int i = 0; i < 18; i++) { float a = (float(i) + ign * 0.7 + 0.37) * 2.39996323; vec2 suv = vUv + vec2(cos(a), sin(a)) * ((float(i) + 0.6) / 18.0) * p1 / resAO; if (suv.x < 0.0 || suv.x > 1.0 || suv.y < 0.0 || suv.y > 1.0) continue; vec3 v = vpos(suv, zAt(suv)) - P; float vv = dot(v, v), c = max(0.0, dot(v, N) - bias * z) * inversesqrt(vv + 1e-4);
+    gi += min(textureLod(inputBuffer, suv, 0.0).rgb, vec3(2.5)) * c * max(0.0, 1.0 - vv / (R1 * R1 * 1.6)); }
+  gl_FragColor = vec4(gi / 18.0, clamp(1.0 - occ / 14.0 * 3.4, 0.0, 1.0)); }`;
+const GIBLUR_FRAG = DEPTH_FNS + /* glsl */ `
+uniform sampler2D tAO; uniform vec2 dir; varying vec2 vUv;
+void main() { float z0 = zAt(vUv), w = 0.0; vec4 s = vec4(0.0); for (int i = -4; i <= 4; i++) { vec2 uv = vUv + dir * float(i); float k = exp(-float(i * i) / 10.0) * (0.001 + max(0.0, 1.0 - abs(zAt(uv) - z0) / (0.03 * z0 + 0.02))); s += texture2D(tAO, uv) * k; w += k; } gl_FragColor = s / w; }`;
+const GICOMP_FRAG = DEPTH_FNS + /* glsl */ `
+uniform sampler2D inputBuffer; uniform sampler2D tAO; uniform float aoK; uniform vec2 subj; uniform vec3 pool; uniform float aspect; uniform float dbg; varying vec2 vUv;
+void main() { vec4 c = texture2D(inputBuffer, vUv); vec3 col = c.rgb; float bgm = 1.0 - clamp(c.a, 0.0, 1.0), d = textureLod(tDepth, vUv, 0.0).x;
+  if (d < 0.9999) { vec4 g = texture2D(tAO, vUv); if (dbg > 1.5) { gl_FragColor = vec4(g.rgb * 3.0, 1.0); return; } if (dbg > 0.5) { gl_FragColor = vec4(vec3(g.a * bgm), 1.0); return; }
+    float l = max(max(col.r, col.g), col.b); vec3 alb = col / (l + 0.18); float ao = mix(1.0, g.a, aoK * bgm); col = col * mix(vec3(ao), vec3(1.0), 0.18 * alb * (1.0 - ao)) + bgm * alb * g.rgb * 1.5; }
+  vec2 q = (vUv - subj) * vec2(aspect, 1.0); col *= (1.0 - pool.y) + (pool.x + pool.y) * exp(-dot(q, q) / (pool.z * pool.z)) * bgm; gl_FragColor = vec4(col, 1.0); }`;
 const COPY_FRAG = 'uniform sampler2D tSrc; varying vec2 vUv; void main() { gl_FragColor = texture2D(tSrc, vUv); }';
 
-export type AOOpts = {radius: number; strength: number; bias: number; color: string; scale: number; gain: number};
+export type AOOpts = {radius: number; strength: number; bias: number; color: string; scale: number; gain: number; gi?: boolean};
 export class AOPass extends Pass {
   private cam: THREE.PerspectiveCamera;
   private aoRT: THREE.WebGLRenderTarget; private blurRT: THREE.WebGLRenderTarget; private tmpRT: THREE.WebGLRenderTarget;
@@ -204,15 +228,15 @@ export class AOPass extends Pass {
     this.aoRT = rt(true); this.blurRT = rt(true); this.tmpRT = rt(true);
     const dU = () => ({tDepth: {value: null as THREE.Texture | null}, cNear: {value: 0.1}, cFar: {value: 100}, p00: {value: 1}, p11: {value: 1}});
     const fs = (frag: string, u: Record<string, THREE.IUniform>) => new THREE.ShaderMaterial({vertexShader: FS_VERT, fragmentShader: frag, uniforms: u, depthTest: false, depthWrite: false});
-    this.aoMat = fs(AO_FRAG, {...dU(), texel: {value: new THREE.Vector2()}, resAO: {value: new THREE.Vector2()}, radius: {value: o.radius}, bias: {value: o.bias}, mode: {value: 0}, gain: {value: o.gain}});
-    this.blurMat = fs(BLUR_FRAG, {...dU(), tAO: {value: null}, dir: {value: new THREE.Vector2()}});
-    this.compMat = fs(COMP_FRAG, {...dU(), inputBuffer: {value: null}, tAO: {value: this.aoRT.texture}, aoK: {value: o.strength}, aoCol: {value: new THREE.Color(o.color)},
+    this.aoMat = fs(o.gi ? GI_FRAG : AO_FRAG, {...dU(), inputBuffer: {value: null}, texel: {value: new THREE.Vector2()}, resAO: {value: new THREE.Vector2()}, radius: {value: o.radius}, bias: {value: o.bias}, mode: {value: 0}, gain: {value: o.gain}});
+    this.blurMat = fs(o.gi ? GIBLUR_FRAG : BLUR_FRAG, {...dU(), tAO: {value: null}, dir: {value: new THREE.Vector2()}});
+    this.compMat = fs(o.gi ? GICOMP_FRAG : COMP_FRAG, {...dU(), inputBuffer: {value: null}, tAO: {value: this.aoRT.texture}, aoK: {value: o.strength}, aoCol: {value: new THREE.Color(o.color)},
       subj: {value: new THREE.Vector2(0.5, 0.5)}, pool: {value: new THREE.Vector3(0, 0, 0.5)}, fg: {value: new THREE.Vector3(0, 0.3, 0.8)}, v2w: {value: new THREE.Matrix3()}, aspect: {value: 0.5625}, focus: {value: 5}, dbg: {value: 0}});
     this.copyMat = fs(COPY_FRAG, {tSrc: {value: this.tmpRT.texture}});
     this.quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), this.aoMat); this.quad.frustumCulled = false; this.fsScene.add(this.quad);
   }
   /** per frame: AO strength, subject light pool, foreground ground shade */
-  set debug(v: number) { this.compMat.uniforms.dbg.value = v > 0 ? 1 : 0; this.aoMat.uniforms.mode.value = Math.max(0, v - 1); }
+  set debug(v: number) { if (this.aoMat.fragmentShader === GI_FRAG) { this.compMat.uniforms.dbg.value = v; return; } this.compMat.uniforms.dbg.value = v > 0 ? 1 : 0; this.aoMat.uniforms.mode.value = Math.max(0, v - 1); }
   set(o: {strength?: number; subj?: THREE.Vector2; pool?: [number, number, number]; fg?: [number, number, number]; focus?: number; radius?: number}) {
     const u = this.compMat.uniforms;
     if (o.strength !== undefined) u.aoK.value = o.strength;
@@ -234,6 +258,7 @@ export class AOPass extends Pass {
     for (const m of [this.aoMat, this.blurMat, this.compMat]) { const u = m.uniforms; u.cNear.value = cam.near; u.cFar.value = cam.far; u.p00.value = e[0]; u.p11.value = e[5]; }
     (this.compMat.uniforms.v2w.value as THREE.Matrix3).setFromMatrix4(cam.matrixWorld);
     const draw = (m: THREE.ShaderMaterial, t: THREE.WebGLRenderTarget | null) => { this.quad.material = m; renderer.setRenderTarget(t); renderer.render(this.fsScene, this.fsCam); };
+    this.aoMat.uniforms.inputBuffer.value = inputBuffer.texture;
     if (this.enabledAO) {
       draw(this.aoMat, this.aoRT);
       if (this.aoMat.uniforms.mode.value > 0) { this.compMat.uniforms.inputBuffer.value = inputBuffer.texture; draw(this.compMat, this.tmpRT); draw(this.copyMat, inputBuffer); renderer.autoClear = ac; return; }
