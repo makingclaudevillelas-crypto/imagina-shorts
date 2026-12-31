@@ -3,7 +3,8 @@ import React, {useMemo} from 'react';
 import * as THREE from 'three';
 import {useThree} from '@react-three/fiber';
 import {HAZE} from './mats';
-export type Ceu = {dir: THREE.Vector3; sunCol: THREE.Color; sunI: number; gold: number; night: number; cloud: number; t: number; env?: number; ceuDir?: THREE.Vector3};
+import {TEC, SOL} from './tec';
+export type Ceu = {dir: THREE.Vector3; sunCol: THREE.Color; sunI: number; gold: number; night: number; cloud: number; t: number; env?: number; ceuDir?: THREE.Vector3; vol?: number};
 const FS = /* glsl */`
 varying vec3 vD; uniform vec3 sDir, sCol; uniform float gold, night, cover, tt, env;
 float h(vec2 p){ p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
@@ -39,6 +40,7 @@ export const LuzReal: React.FC<{c: Ceu; at: THREE.Vector3; ext: number; casa?: b
   const ex = Math.round(ext); if (S.sun.shadow.camera.right !== ex) { const k = S.sun.shadow.camera; k.left = k.bottom = -ex; k.right = k.top = ex; k.near = 1; k.far = Math.max(90, ex * 6); k.updateProjectionMatrix(); }
   // alvo preso ao texel do mapa: a sombra não treme com a câmera
   const st = 2 * ex / 4096 * 8, tx = Math.round(at.x / st) * st, tz = Math.round(at.z / st) * st; S.tg.position.set(tx, 0, tz); S.sun.position.copy(c.dir).multiplyScalar(Math.max(45, ex * 2.4)).add(S.tg.position); S.sun.color.copy(c.sunCol); S.sun.intensity = c.sunI;
+  if (TEC) { S.sun.shadow.radius = 7.5; SOL.sun = S.sun; SOL.vol = c.vol ?? 0; SOL.night = c.night; SOL.t = c.t; }
   // sala: abajur de pé + abajur de mesa (com sombra) e luar frio da janela
   for (const L of S.casa) L.visible = !!casa;
   return <>{S.casa.map((L, i) => <primitive key={i} object={L} />)}<primitive object={S.sky} /><primitive object={S.tg} /><primitive object={S.sun} /></>; };

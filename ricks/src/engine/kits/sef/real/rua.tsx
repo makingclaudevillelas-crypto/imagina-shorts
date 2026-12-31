@@ -6,6 +6,9 @@ import {useThree} from '@react-three/fiber';
 import {VMesh, selectAll, VSTAT} from './vgeo';
 import {pbr, real, TW, NOINK} from './mats';
 import {B3, casa, mt, rnd, M4, cvs, ctex, type Casa, type V3} from './build';
+import {TEC, SOL} from './tec';
+import {plantas} from './plantas';
+import {LETREIROS} from './build';
 import type {Cam} from '../../../camera/camera';
 import {poste, fio, orelhao, type RuaBack} from '../realismo';
 const NZ = 1.95, FZ = 21.6, ST = -0.13;
@@ -29,7 +32,7 @@ const blade = (() => { let g: THREE.BufferGeometry | null = null; return () => {
 export function grama(n: number, seed: number, at: (i: number) => V3, h = .17) { const r = rnd(seed + 77), m = new THREE.InstancedMesh(blade(), pbr('', {rough: .55, vc: true, side: THREE.DoubleSide, mac: [.2, 0, 1, .8]}), n), o = new THREE.Object3D(), c = new THREE.Color(); for (let i = 0; i < n; i++) { o.position.set(...at(i)); o.rotation.set((r() - .5) * .5, r() * 6.28, (r() - .5) * .5); const k = h * (.45 + r()); o.scale.set(.8 + r() * .9, k, k); o.updateMatrix(); m.setMatrixAt(i, o.matrix); const y = r(); c.setRGB(.10 + y * .13, .19 + y * .13, .035); if (r() < .12) c.setRGB(.34, .27, .10); m.setColorAt(i, c); } m.castShadow = m.receiveShadow = true; m.layers.set(NOINK); m.frustumCulled = false; return m; }
 const TILE = () => { const g = new THREE.CylinderGeometry(.088, .102, .43, 9, 1, true, -Math.PI / 2, Math.PI); g.rotateX(Math.PI / 2); return g; };
 const P0 = '#f1ead9';
-const NEAR: Casa[] = [
+const NEAR0: Casa[] = [
   {w: 6.2, floors: 2, wall: '#d9a45c', trim: P0, shut: '#2f5f52', seed: 21, g: ['jan', 'porta', 'jan'], up: ['jan', 'jan', 'jan']},
   {w: 6.6, floors: 2, wall: '#b9d0cf', trim: P0, shut: '#2a4f78', seed: 22, g: ['loja', 'porta', 'loja'], up: ['balc', 'jan', 'balc'], sign: ['FARMÁCIA', '#f3ecdc', '#a5302a'], awn: ['#a5302a', '#efe6d2']},
   {w: 5.6, floors: 2, wall: '#e2b7a0', trim: P0, shut: '#6b3b2c', seed: 23, g: ['jan', 'porta', 'jan'], up: ['jan', 'balc', 'jan']},
@@ -44,7 +47,7 @@ const FAR: Casa[] = [
   {w: 6.6, floors: 2, wall: '#a9c4b4', trim: P0, shut: '#6b3b2c', seed: 34, g: ['loja', 'loja'], up: ['balc', 'jan', 'balc'], sign: ['PAPELARIA', '#e8c66a', '#23314a'], awn: ['#a5302a', '#f1e8d4']},
   {w: 6.0, floors: 3, wall: '#e6c9a8', trim: P0, shut: '#2f5f52', seed: 35, g: ['jan', 'porta', 'jan'], up: ['jan', 'balc', 'jan']},
   {w: 6.4, floors: 2, wall: '#8fa9bd', trim: P0, shut: '#efe9dc', seed: 36, g: ['jan', 'porta', 'jan'], up: ['jan', 'jan', 'jan']}];
-function build(back: RuaBack) { const root = new THREE.Group(), near = new THREE.Group(), far = new THREE.Group(), b = new B3(), bn = new B3(), bf = new B3(), tiles: THREE.Matrix4[] = [], plants: V3[] = [], lamps: V3[] = []; root.add(near, far); let nt = 0, np = 0;
+function build(back: RuaBack & {lote?: number[]}) { const NEAR = back.lote ? back.lote.map((i) => NEAR0[i]) : NEAR0; const root = new THREE.Group(), near = new THREE.Group(), far = new THREE.Group(), b = new B3(), bn = new B3(), bf = new B3(), tiles: THREE.Matrix4[] = [], plants: V3[] = [], lamps: V3[] = []; root.add(near, far); let nt = 0, np = 0;
   { let x = -NEAR.reduce((a, c) => a + c.w, 0) / 2 + .4; for (const c of NEAR) { bn.base = M4([x + c.w / 2, 0, NZ]); casa(bn, c, tiles, plants, lamps); x += c.w; } bn.out().forEach((m) => near.add(m)); nt = tiles.length; np = plants.length; }
   { let x = -FAR.reduce((a, c) => a + c.w, 0) / 2; for (const c of FAR) { bf.base = M4([x + c.w / 2, 0, FZ], [0, Math.PI, 0]); casa(bf, c, tiles, plants, lamps); x += c.w; } bf.out().forEach((m) => far.add(m)); }
   b.base = new THREE.Matrix4();
@@ -55,7 +58,7 @@ function build(back: RuaBack) { const root = new THREE.Group(), near = new THREE
   for (const [z, s] of [[8.22, 1], [18.24, -1]]) for (let x = -24; x < 24; x += 1) b.box('concrete', x % 3 ? '#e2dccf' : '#d2cabb', [x + .5, -.075, z], [.985, .20, .17], .022); for (const z of [8.42, 18.04]) b.box('concrete', '#a8a296', [0, ST - .03, z], [60, .07, .26]);
   const fx = pbr('asphalt', {vc: true, mac: [.5, 0, 1, 0]}); for (let x = -28; x < 28; x += 4) b.add(fx, new THREE.BoxGeometry(2.1, .012, .13), '#ffd9a0', [x, ST + .012, 13.2], [0, 0, 0], [1, 1, 1], 2);
   b.out().forEach((m) => root.add(m));
-  for (const [ts, G] of [[tiles.slice(0, nt), near], [tiles.slice(nt), far]] as [THREE.Matrix4[], THREE.Group][]) { const m = new THREE.InstancedMesh(TILE(), real(new THREE.MeshStandardMaterial({roughness: .86, side: THREE.DoubleSide}), [.3, 0, 1, 0]), ts.length), c = new THREE.Color(); ts.forEach((t, i) => { m.setMatrixAt(i, t); c.set(['#a8563a', '#b8643f', '#8f4632', '#c07a52', '#7a4434'][Math.floor(r() * 5)]).multiplyScalar(.7 + r() * .45); m.setColorAt(i, c); }); m.castShadow = m.receiveShadow = true; m.frustumCulled = false; m.layers.set(NOINK); G.add(m); }
+  for (const [ts, G] of [[tiles.slice(0, nt), near], [tiles.slice(nt), far]] as [THREE.Matrix4[], THREE.Group][]) { const m = new THREE.InstancedMesh(TILE(), real(new THREE.MeshStandardMaterial({roughness: .86, side: THREE.DoubleSide}), [.3, 0, 1, 0], [0, 1, 0]), ts.length), c = new THREE.Color(); ts.forEach((t, i) => { m.setMatrixAt(i, t); c.set(['#a8563a', '#b8643f', '#8f4632', '#c07a52', '#7a4434'][Math.floor(r() * 5)]).multiplyScalar(.7 + r() * .45); m.setColorAt(i, c); }); m.castShadow = m.receiveShadow = true; m.frustumCulled = false; m.layers.set(NOINK); G.add(m); }
   for (const [pl, G] of [[plants.slice(0, np), near], [plants.slice(np), far]] as [V3[], THREE.Group][]) { const m = new THREE.InstancedMesh(leafGeo(), leafMat(), pl.length * 9), o = new THREE.Object3D(), c = new THREE.Color(); let i = 0; for (const p of pl) for (let k = 0; k < 9; k++) { o.position.set(p[0] + (r() - .5) * .16, p[1] + r() * .10 - .03, p[2] + (r() - .5) * .16); o.rotation.set((r() - .5) * 2, r() * 6, (r() - .5) * 2); o.scale.setScalar(.9 + r() * .8); o.updateMatrix(); m.setMatrixAt(i, o.matrix); if (r() < .22) c.set(['#d8384a', '#f0a030', '#e87aa0'][Math.floor(r() * 3)]); else c.setRGB(.08 + r() * .06, .2 + r() * .1, .04); m.setColorAt(i++, c); } m.castShadow = true; m.layers.set(NOINK); m.frustumCulled = false; G.add(m); }
   // CHÃO VIRTUALIZADO: 0,5 M de triângulos por placa de 2 x 2 m de tijolo; 0,26 M por placa de asfalto
   const pav = pbr('paver', {mac: [.10, 0, 1, 0]}), asp = pbr('asphalt', {col: '#ffffff', mac: [.16, 0, 1, 0]});
@@ -76,16 +79,17 @@ function build(back: RuaBack) { const root = new THREE.Group(), near = new THREE
   const pb = back.poles.map(([x, z], i) => poste([x, 0, z], 1, 600 + i, i % 2 === 1, i === 3 ? 'R. DO CARIMBO' : undefined)), pf = [-17.5, -9.5, -1.5, 8.5, 17.5].map((x, i) => poste([x, 0, 18.6], -1, 400 + i, i % 3 === 1, i === 2 ? 'AV. AMÂNCIO' : undefined)), poles = [...pb, ...pf]; pb.forEach((p) => root.add(p.g)); pf.forEach((p) => far.add(p.g));
   const wM = pbr('', {col: '#17171a', rough: .55}), so = (a: any[]) => [...a].sort((p, q) => p.g.position.x - q.g.position.x); for (const row of [so(pb), so(pf)]) for (let i = 0; i + 1 < row.length; i++) { const a = row[i], c = row[i + 1]; a.top.forEach((v: any, k: number) => root.add(fio(v, c.top[k], .32 + k * .03, .011, wM))); a.tel.forEach((v: any, k: number) => root.add(fio(v, c.tel[k], .45 + k * .12, .02 + k * .006, wM))); }
   root.add(orelhao([5.6, 0, 6.9])); root.traverse((o) => { if ((o as THREE.Mesh).isMesh) { o.layers.set(NOINK); o.frustumCulled = false; } });
+  let pl2: ReturnType<typeof plantas> | null = null; if (TEC) { let x = -NEAR.reduce((a, c) => a + c.w, 0) / 2 + .4; const xs: number[] = [], hs: number[] = []; for (const c of NEAR) { xs.push(x); hs.push(3.9 + (c.floors - 1) * 3.3); x += c.w; } pl2 = plantas(xs, NZ, (q) => hs[xs.indexOf(q)] ?? 6); near.add(pl2.g); }
   // luz de noite
   const spots = [0, 1, 2].map((i) => { const L = new THREE.SpotLight('#ffcb8e', 0, 20, .82, .8, 1.4); L.castShadow = i === 0; L.shadow.mapSize.set(2048, 2048); L.shadow.bias = -.0004; L.shadow.normalBias = .02; L.shadow.radius = 3; root.add(L, L.target); return L; });
   const [gc, gx] = cvs(128, 128); { const g = gx.createRadialGradient(64, 64, 1, 64, 64, 64); g.addColorStop(0, 'rgba(255,226,170,1)'); g.addColorStop(.18, 'rgba(255,190,110,.4)'); g.addColorStop(1, 'rgba(255,170,80,0)'); gx.fillStyle = g; gx.fillRect(0, 0, 128, 128); } const gt = ctex(gc);
   const spr = (p: THREE.Vector3, s: number) => { const q = new THREE.Sprite(new THREE.SpriteMaterial({map: gt, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false})); q.scale.setScalar(s); q.position.copy(p); q.layers.set(NOINK); root.add(q); return q; };
   const glows = [...poles.map((p) => spr(p.lamp.clone().add(new THREE.Vector3(0, -.08, 0)), 1.3)), ...lamps.map((p) => spr(new THREE.Vector3(...p), .85))]; const wl = [0, 1, 2].map(() => { const L = new THREE.PointLight('#ff9d4a', 0, 6, 1.8); root.add(L); return L; });
   const bulb = new THREE.InstancedMesh(new THREE.SphereGeometry(.04, 10, 8), new THREE.MeshBasicMaterial({color: '#fff', toneMapped: false}), lamps.length); lamps.forEach((p, i) => bulb.setMatrixAt(i, M4(p))); bulb.layers.set(NOINK); bulb.frustumCulled = false; root.add(bulb);
-  return {root, near, far, trees, poles, spots, glows, lamps, wl, bulb}; }
+  return {root, near, far, trees, poles, spots, glows, lamps, wl, bulb, pl2}; }
 let SC: ReturnType<typeof build> | null = null;
 /** LOD das folhas: longe usa menos ramos, cada um maior (mesma área de folha), sem trocar a silhueta */
-export const RuaReal: React.FC<{cam: THREE.Vector3; f: number; back: RuaBack; night: number; focus: V3; show: boolean; c: Cam; sun: THREE.Vector3}> = ({cam, f, back, night, focus, show, c: cc, sun}) => { const S = useMemo(() => (SC ??= build(back)), []), t = f / 30, {camera, size, gl} = useThree(), vc = useMemo(() => new THREE.PerspectiveCamera(), []); // hooks antes do return
+export const RuaReal: React.FC<{cam: THREE.Vector3; f: number; back: RuaBack; night: number; focus: V3; show: boolean; c: Cam; sun: THREE.Vector3; acesa?: number}> = ({acesa, cam, f, back, night, focus, show, c: cc, sun}) => { const S = useMemo(() => (SC ??= build(back)), []), t = f / 30, {camera, size, gl} = useThree(), vc = useMemo(() => new THREE.PerspectiveCamera(), []); // hooks antes do return
   S.near.visible = cam.z > 2.7 || cam.y > 12; S.root.visible = show; if (!show) return <primitive object={S.root} />;
   const blocks = (x: number, z: number, r: number) => { if (Math.hypot(cam.x - x, cam.z - z) < 2.2) return true; const fx = focus[0] - cam.x, fz = focus[2] - cam.z, L = Math.hypot(fx, fz), u = ((x - cam.x) * fx + (z - cam.z) * fz) / (L * L); if (u <= 0 || u > 1 - .8 / L) return false; return Math.hypot(cam.x + fx * u - x, cam.z + fz * u - z) < r; };
   // só o que a câmera vê (ou cuja sombra cai no quadro) é desenhado
@@ -98,4 +102,5 @@ export const RuaReal: React.FC<{cam: THREE.Vector3; f: number; back: RuaBack; ni
   const nl = S.lamps.map((p, i) => [i, Math.hypot(p[0] - focus[0], p[2] - focus[2])] as [number, number]).sort((a, c) => a[1] - c[1]); S.wl.forEach((L, j) => { const p = S.lamps[nl[j][0]]; L.position.set(p[0], p[1], p[2] + (p[2] < 10 ? .15 : -.15)); L.intensity = 14 * night; L.visible = on; });
   S.poles.forEach((p) => (p.bulb.material as THREE.MeshBasicMaterial).color.set(on ? '#fff2c8' : '#3a3a3a')); S.glows.forEach((g, i) => { g.visible = on; (g.material as THREE.SpriteMaterial).opacity = night * .9; }); (S.bulb.material as THREE.MeshBasicMaterial).color.setRGB(.5 + night * 1.6, .45 + night * 1.0, .4 + night * .3);
   const rm = mt('room') as THREE.MeshStandardMaterial; rm.emissive.set('#ff9a48'); rm.emissiveIntensity = night * .9;
+  if (TEC) { const ac = acesa ?? night; rm.emissive.set('#ff9440'); rm.emissiveIntensity = ac * 2.1; LETREIROS.forEach((m) => { m.emissiveIntensity = ac * .75; }); (S.bulb.material as THREE.MeshBasicMaterial).color.setRGB(.5 + ac * 4.2, .45 + ac * 2.5, .4 + ac * .9); S.glows.forEach((g, i) => { if (i >= S.poles.length) { g.visible = ac > .05; (g.material as THREE.SpriteMaterial).opacity = ac * .45; } }); S.wl.forEach((L) => { L.visible = ac > .05; L.intensity = 16 * ac; }); SOL.lamps = near.slice(0, 3).map(([i]) => S.poles[i].lamp); S.pl2?.vento(t, focus[0]); }
   return <primitive object={S.root} />; };

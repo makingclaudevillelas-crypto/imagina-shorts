@@ -3,6 +3,9 @@ import * as THREE from 'three';
 import {mergeGeometries} from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import {RoundedBoxGeometry} from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 import {pbr, SIZE, real, NOINK} from './mats';
+import {TEC} from './tec';
+/** letreiros (tec: acendem à noite) */
+export const LETREIROS: THREE.MeshStandardMaterial[] = [];
 export type V3 = [number, number, number];
 export const rnd = (s: number) => { let x = s * 7919 + 13; return () => { x = (x * 16807) % 2147483647; return (x - 1) / 2147483646; }; };
 export const cvs = (w: number, h: number): [HTMLCanvasElement, CanvasRenderingContext2D] => { const c = document.createElement('canvas'); c.width = w; c.height = h; return [c, c.getContext('2d')!]; };
@@ -32,7 +35,7 @@ export function mt(k: string): THREE.Material { let m = mc.get(k); if (m) return
 export const signMat = (txt: string, bg: string, fg: string, w = 1024, h = 192) => { const [c, x] = cvs(w, h); x.fillStyle = bg; x.fillRect(0, 0, w, h); x.strokeStyle = fg; x.lineWidth = 8; x.strokeRect(18, 18, w - 36, h - 36); let fs = h * .62; const F = () => (x.font = `900 ${fs}px "Archivo Black", sans-serif`); F(); while (x.measureText(txt).width > w - 110) { fs -= 3; F(); }
   x.fillStyle = 'rgba(0,0,0,.35)'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(txt, w / 2 + 4, h / 2 + 10); x.fillStyle = fg; x.fillText(txt, w / 2, h / 2 + 5);
   const r = rnd(txt.length * 31); x.globalCompositeOperation = 'multiply'; for (let i = 0; i < 26; i++) { const X = r() * w, g = x.createLinearGradient(0, 0, 0, h); g.addColorStop(0, 'rgba(90,70,50,.32)'); g.addColorStop(1, 'rgba(90,70,50,0)'); x.fillStyle = g; x.fillRect(X, 0, 3 + r() * 14, h * (.3 + r() * .7)); }
-  return real(new THREE.MeshStandardMaterial({map: ctex(c), roughness: .5}), [.1, 0, 1, 0]); };
+  const tx = ctex(c), sm = new THREE.MeshStandardMaterial({map: tx, roughness: .5}); if (TEC) { sm.emissiveMap = tx; sm.emissive.set('#ffd9a0'); sm.emissiveIntensity = 0; LETREIROS.push(sm); } return real(sm, [.1, 0, 1, 0]); };
 // ---------- fachada ----------
 type Op = {x: number; w: number; y0: number; y1: number; kind: 'jan' | 'porta' | 'loja' | 'balc'};
 export type Casa = {w: number; floors: number; wall: string; mat?: 'stucco' | 'brick'; trim: string; shut: string; sign?: [string, string, string]; awn?: [string, string]; seed: number; g: Op['kind'][]; up: Op['kind'][]};

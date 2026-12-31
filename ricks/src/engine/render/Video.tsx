@@ -16,6 +16,7 @@ import {TOTAL, shotAt, type V3, warp} from '../core/clock';
 import {stage, velocities, walked, carPitch} from '../core/staging';
 import {camAt, applyCam, flashAt, Cam} from '../camera/camera';
 import {Character, setCharTint} from '../chars/rig';
+import {TEC, TecPass} from '../kits/sef/real/tec';
 import * as RIG from '../chars/rig';
 import {setFaceLight, sunOffset} from '../chars/faceLight';   // engine v2: face light (no-op in the lite tier)
 import {WORDS, CAPS} from '@story/timeline';
@@ -149,9 +150,9 @@ const Post: React.FC<{k: number; focus: number; cInf: number; tod: ReturnType<ty
     const g = new GradeEffect(LOOK_GRADE.day, 1); g.black = LOOK_BLACK;
     const n = new NoiseEffect({blendFunction: BlendFunction.OVERLAY, premultiply: true}); n.blendMode.opacity.value = LOOK_NOISE;
     const tm = X('agx') ? ToneMappingMode.AGX : X('aces') ? ToneMappingMode.ACES_FILMIC : X('reinhard') ? ToneMappingMode.REINHARD2 : ToneMappingMode.NEUTRAL;
-    const A = LOOK_PREM.ao, ao = new AOPass(camera as THREE.PerspectiveCamera, {radius: XV('aor', A.radius), strength: XV('ao', A.strength), bias: 0.004, color: A.color, scale: A.scale, gain: XV('aog', A.gain), gi: VG});
+    const A = LOOK_PREM.ao, ao = new AOPass(camera as THREE.PerspectiveCamera, {radius: XV('aor', A.radius), strength: XV('ao', A.strength), bias: 0.004, color: A.color, scale: A.scale, gain: XV('aog', A.gain), gi: VG, alfa: TEC});
     const cv = LOOK_COLOUR ? new ColourEffect(LOOK_COLOUR.day) : null;   // COLOUR v2 hue-aware vibrance (null = v5)
-    return {ao, ink: new InkPass(scene, camera as THREE.PerspectiveCamera), bloom: b, tone: new ToneMappingEffect({mode: tm}), grade: g, noise: n, lens: new LensBlur({maxCoC: 18, nearScale: 1.1}), cv};
+    return {tec: VG && TEC ? new TecPass(camera as THREE.PerspectiveCamera) : null, ao, ink: new InkPass(scene, camera as THREE.PerspectiveCamera), bloom: b, tone: new ToneMappingEffect({mode: tm}), grade: g, noise: n, lens: new LensBlur({maxCoC: 18, nearScale: 1.1}), cv};
   }, [camera, scene]);
   fx.lens.focus = Math.max(0.3, focus); fx.lens.cInf = cInf * LOOK_DOF.cInfScale; fx.lens.farDim = 0.08;
   { const G = VG ? GRADE_REAL : LOOK_GRADE[tod]; fx.grade.set({...G, sat: [G.sat[0], G.sat[1], XV('hsat', G.sat[2])]}, VG ? GRADE_REAL : GRADE_NIGHT, k); if (VG) fx.grade.black = [6 / 255, 6 / 255, 9 / 255]; } fx.bloom.intensity = LOOK_BLOOM.intensity + 0.25 * k;   // LOOK
@@ -165,10 +166,10 @@ const Post: React.FC<{k: number; focus: number; cInf: number; tod: ReturnType<ty
   fx.ink.set(P.ink);
   if (fx.cv && LOOK_COLOUR) fx.cv.set(VG ? {...LOOK_COLOUR.day, vib: [0.10, 0.08, 0.3, 0.5], hue: [0.1, 0.05, 0, -0.1]} as any : LOOK_COLOUR[tod]);
   if (X('nograde')) fx.grade.amount = 0; if (X('nolens')) fx.lens.cInf = 0; if (X('nonoise')) fx.noise.blendMode.opacity.value = 0; if (X('nobloom')) fx.bloom.intensity = 0;
-  useEffect(() => () => { fx.ink.dispose(); fx.lens.dispose(); fx.ao.dispose(); }, [fx]);
+  useEffect(() => () => { fx.tec?.dispose(); fx.ink.dispose(); fx.lens.dispose(); fx.ao.dispose(); }, [fx]);
   return useMemo(() => (
     <EffectComposer multisampling={4} stencilBuffer>
-      <primitive object={fx.ao} dispose={null} /><primitive object={fx.bloom} dispose={null} />{!X('noink') && <primitive object={fx.ink} dispose={null} />}
+      <primitive object={fx.ao} dispose={null} />{fx.tec && <primitive object={fx.tec} dispose={null} />}<primitive object={fx.bloom} dispose={null} />{!X('noink') && <primitive object={fx.ink} dispose={null} />}
       <primitive object={fx.lens.pre} dispose={null} /><primitive object={fx.lens.main} dispose={null} />
       {!X('notone') && <primitive object={fx.tone} dispose={null} />}{fx.cv && !X('nocolour') && <primitive object={fx.cv} dispose={null} />}<primitive object={fx.grade} dispose={null} /><primitive object={fx.noise} dispose={null} />
     </EffectComposer>), [fx]);

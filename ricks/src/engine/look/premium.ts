@@ -213,7 +213,7 @@ void main() { vec4 c = texture2D(inputBuffer, vUv); vec3 col = c.rgb; float bgm 
   vec2 q = (vUv - subj) * vec2(aspect, 1.0); col *= (1.0 - pool.y) + (pool.x + pool.y) * exp(-dot(q, q) / (pool.z * pool.z)) * bgm; gl_FragColor = vec4(col, 1.0); }`;
 const COPY_FRAG = 'uniform sampler2D tSrc; varying vec2 vUv; void main() { gl_FragColor = texture2D(tSrc, vUv); }';
 
-export type AOOpts = {radius: number; strength: number; bias: number; color: string; scale: number; gain: number; gi?: boolean};
+export type AOOpts = {radius: number; strength: number; bias: number; color: string; scale: number; gain: number; gi?: boolean; alfa?: boolean};
 export class AOPass extends Pass {
   private cam: THREE.PerspectiveCamera;
   private aoRT: THREE.WebGLRenderTarget; private blurRT: THREE.WebGLRenderTarget; private tmpRT: THREE.WebGLRenderTarget;
@@ -228,9 +228,10 @@ export class AOPass extends Pass {
     this.aoRT = rt(true); this.blurRT = rt(true); this.tmpRT = rt(true);
     const dU = () => ({tDepth: {value: null as THREE.Texture | null}, cNear: {value: 0.1}, cFar: {value: 100}, p00: {value: 1}, p11: {value: 1}});
     const fs = (frag: string, u: Record<string, THREE.IUniform>) => new THREE.ShaderMaterial({vertexShader: FS_VERT, fragmentShader: frag, uniforms: u, depthTest: false, depthWrite: false});
+    const GIC = o.alfa ? GICOMP_FRAG.replace('* bgm; gl_FragColor = vec4(col, 1.0); }', '* bgm; gl_FragColor = vec4(col, c.a); }') : GICOMP_FRAG;   // tec: o alfa (boneco/fundo) segue até o TecPass
     this.aoMat = fs(o.gi ? GI_FRAG : AO_FRAG, {...dU(), inputBuffer: {value: null}, texel: {value: new THREE.Vector2()}, resAO: {value: new THREE.Vector2()}, radius: {value: o.radius}, bias: {value: o.bias}, mode: {value: 0}, gain: {value: o.gain}});
     this.blurMat = fs(o.gi ? GIBLUR_FRAG : BLUR_FRAG, {...dU(), tAO: {value: null}, dir: {value: new THREE.Vector2()}});
-    this.compMat = fs(o.gi ? GICOMP_FRAG : COMP_FRAG, {...dU(), inputBuffer: {value: null}, tAO: {value: this.aoRT.texture}, aoK: {value: o.strength}, aoCol: {value: new THREE.Color(o.color)},
+    this.compMat = fs(o.gi ? GIC : COMP_FRAG, {...dU(), inputBuffer: {value: null}, tAO: {value: this.aoRT.texture}, aoK: {value: o.strength}, aoCol: {value: new THREE.Color(o.color)},
       subj: {value: new THREE.Vector2(0.5, 0.5)}, pool: {value: new THREE.Vector3(0, 0, 0.5)}, fg: {value: new THREE.Vector3(0, 0.3, 0.8)}, v2w: {value: new THREE.Matrix3()}, aspect: {value: 0.5625}, focus: {value: 5}, dbg: {value: 0}});
     this.copyMat = fs(COPY_FRAG, {tSrc: {value: this.tmpRT.texture}});
     this.quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), this.aoMat); this.quad.frustumCulled = false; this.fsScene.add(this.quad);
