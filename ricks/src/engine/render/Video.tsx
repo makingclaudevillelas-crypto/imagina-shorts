@@ -16,6 +16,7 @@ import {TOTAL, shotAt, type V3, warp} from '../core/clock';
 import {stage, velocities, walked, carPitch} from '../core/staging';
 import {camAt, applyCam, flashAt, Cam} from '../camera/camera';
 import {Character, setCharTint} from '../chars/rig';
+import * as RIG from '../chars/rig';
 import {setFaceLight, sunOffset} from '../chars/faceLight';   // engine v2: face light (no-op in the lite tier)
 import {WORDS, CAPS} from '@story/timeline';
 import {INTERIOR} from '@story/look';
@@ -209,10 +210,11 @@ const Caption: React.FC<{f: number; width: number; height: number}> = ({f, width
 // ---------- main ----------
 const fontsReady = typeof document !== 'undefined' ? document.fonts.load('400 80px "Archivo Black"').then(() => document.fonts.ready).then(() => (VG ? (SETMOD as any).ready?.() : undefined)) : Promise.resolve();
 /** the composition every video renders (story = @story) */
-/** quadro do vídeo final (história em 1,08x, pausa de 0,8 s e bordão normal) -> quadro da história */
-const saida = (i: number) => (i < 1060 ? Math.min(1143, Math.round(i * 1.08)) : i < 1084 ? 1143 : Math.min(1264, Math.round(1144.5 + (i - 1083.72))));
+/** quadro do vídeo final (história em 1,08x, pausa de 0,8 s e bordão normal) -> quadro da história. 'saida=2': sem bordão, só 1,08x */
+const saida = (i: number) => (XV('saida', 1) === 2 ? (i <= 1063 ? i * 1.08 : Math.min(1162, 1148.04 + (i - 1063) * 0.55)) : i < 1060 ? Math.min(1143, Math.round(i * 1.08)) : i < 1084 ? 1143 : Math.min(1264, Math.round(1144.5 + (i - 1083.72))));
+(RIG as any).setElenco?.((f: number) => stage(f).people);   // HUMANO: o rig lê os quadros vizinhos
 export const Video: React.FC = () => {
-  const f0 = useCurrentFrame(), {width, height} = useVideoConfig(), f = X('saida') ? saida(f0 * XV('passo', 1)) : f0;
+  const f0 = useCurrentFrame(), {width, height} = useVideoConfig(), f = X('saida') || XV('saida', 0) ? saida(f0 * XV('passo', 1)) : f0;
   const [ready, setReady] = useState(false);
   const [h] = useState(() => delayRender('fonts'));
   useEffect(() => { fontsReady.then(() => { setReady(true); continueRender(h); }); }, [h]);
