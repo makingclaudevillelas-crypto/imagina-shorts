@@ -34,7 +34,7 @@ export const StoryProps: React.FC<{f: number; cam: THREE.Vector3}> = ({f, cam}) 
   const HU = X('humano');
   const mao = (n: string, lado = 1) => { const c = st.people.find((p) => p.who === n); if (!c) return null; const q = charPts(c, f, cam), rt = V(cam.x - q.hips.x, 0, cam.z - q.hips.z).normalize().cross(V(0, 1, 0)).negate();
     const s = q.handR.clone().sub(q.handL).dot(rt) * lado > 0 ? q.handR : q.handL; return {p: s.clone(), rt, to: V(cam.x - s.x, 0, cam.z - s.z).normalize()}; };
-  const heldH = (n: string, o: THREE.Object3D, k: string, sc = 1, dx = 0.115, dy = 0.035, dz = -0.012, lado = 1) => { const m = mao(n, lado); if (!m) return; o.position.copy(m.p).addScaledVector(m.rt, dx * lado).addScaledVector(m.to, dz).add(V(0, dy, 0)); faceCam(o, cam); o.scale.setScalar(sc); P(o, k); };
+  const heldH = (n: string, o: THREE.Object3D, k: string, sc = 1, dx = 0.115, dy = 0.035, dz = -0.012, lado = 1) => { const m = mao(n, lado); if (!m) return; o.position.copy(m.p).addScaledVector(m.rt, dx * lado).addScaledVector(m.to, dz).add(V(0, dy, 0)); o.rotation.set(0, 0, 0); faceCam(o, cam); o.scale.setScalar(sc); P(o, k); };   // zera antes: a inclinação extra não pode somar de um quadro para o outro
   if (HU && sh !== 'bordao') {
     if (sh === 'hook') { heldH('woman', R.bol[0], 'b0', 1, -0.165, 0.03, 0.1); heldH('man', R.bol[1], 'b1', 1, -0.165, 0.03, 0.1); }
     if (sh === 'fila') { heldH('beto', R.bol[2], 'b2'); heldH('man', R.bol[3], 'b3'); }
