@@ -24,7 +24,7 @@ export function kit(f: number, cam: THREE.Vector3, people: PersonP[], fx: Fx) {
   /** "poof": estrelas que explodem de um ponto em t0 (0.5 s) */
   const poof = (p: THREE.Vector3, t0: number, sc = 1, key = 'pf') => { const k = (t - t0) / 0.5; if (k < 0 || k > 1) return; fx.stz.forEach((s, i) => { const a = i / fx.stz.length * Math.PI * 2, r = 0.2 + 0.7 * sm(k) * sc;
     s.position.set(p.x + Math.cos(a) * r, p.y + Math.sin(a) * r * 0.8, p.z + 0.2); s.scale.setScalar(0.22 * sc * (1 - k)); s.material.rotation = a + k * 3; P(s, key + i); }); };
-  const pomboAt = (p: [number, number, number], ry = 0, sc = 1) => { fx.pb.position.set(...p); fx.pb.rotation.y = ry; fx.pb.scale.setScalar(sc); fx.pb.children[1].position.y = 0.24 + 0.02 * Math.sin(t * 7); P(fx.pb, 'pombo'); };
+  const pomboAt = (p: [number, number, number], ry = 0, sc = 1) => { fx.pb.position.set(...p); fx.pb.rotation.y = ry; fx.pb.scale.setScalar(sc); if (fx.pb.userData.anima) fx.pb.userData.anima(t); else fx.pb.children[1].position.y = 0.24 + 0.02 * Math.sin(t * 7); P(fx.pb, 'pombo'); };
   return {t, out, P, who, hand, head, glowAt, poof, pomboAt};
 }
 export {sm, clamp01};

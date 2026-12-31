@@ -8,6 +8,7 @@ import {StreetClock} from '../../engine/kits/downtown/town';
 import {X} from '../../engine/look/look';
 import {charPts} from '../../engine/camera/camera';
 import {toPBR} from '../../engine/kits/sef/real/mats';
+import {pomboReal, bolsaReal, carimboReal} from '../../engine/kits/sef/real/heroi';
 import {B3, signMat} from '../../engine/kits/sef/real/build';
 import {CLOCK} from '../../engine/kits/downtown/townData';
 import {kit, mkFx, V, faceCam, sm} from '../../engine/kits/sef/helpers';
@@ -25,7 +26,7 @@ export const StoryProps: React.FC<{f: number; cam: THREE.Vector3}> = ({f, cam}) 
   const R = useMemo(() => ({fx: mkFx(), pn: painel(), ped: pedestal(), bag: bolsa(), stamp: carimbo3D(1.3), ph: celular(),
     bol: [0, 1, 2, 3].map(() => papel(0.3, 0.16, [['BOLETO', 50], ['VENCIDO', 40, SEF.red]])), luz: papel(0.3, 0.2, [['CONTA DE LUZ', 40], ['VENCIDA', 50, SEF.red]], '#fff3c4'),
     pago: floatText('PAGO ✔', '#7CFC9A')}), []);
-  const VG = X('vgeo'), RR = useMemo(() => { if (!VG) return null; Object.assign(R, {ped: pedR()}); toPBR(R.bag, .34); toPBR(R.stamp, .42); toPBR(R.pn.g, .5); toPBR(R.fx.pb, .8); R.fx.pb.traverse((o: any) => { if (o.isMesh) o.material.color.multiplyScalar(.5); }); const esc = (g: any, k: number) => g?.traverse?.((o: any) => { if (o.isMesh) (Array.isArray(o.material) ? o.material : [o.material]).forEach((m: any) => { if (m.color && !m.userData.esc) { m.color.multiplyScalar(k); m.userData.esc = 1; } }); }); esc(R.stamp, .5); esc(R.bag, .6); [...R.bol, R.luz].forEach((q) => esc(q, .74));   // com sol real, objeto claro estoura: baixa o albedo
+  const VG = X('vgeo'), RR = useMemo(() => { if (!VG) return null; Object.assign(R, {ped: pedR(), bag: bolsaReal(), stamp: carimboReal(1.15)}); R.fx.pb = pomboReal(); toPBR(R.pn.g, .5); const esc = (g: any, k: number) => g?.traverse?.((o: any) => { if (o.isMesh) (Array.isArray(o.material) ? o.material : [o.material]).forEach((m: any) => { if (m.color && !m.userData.esc) { m.color.multiplyScalar(k); m.userData.esc = 1; } }); }); [...R.bol, R.luz].forEach((q) => esc(q, .74));   // com sol real, objeto claro estoura: baixa o albedo
     return {rel: relR(), pai: paiR()}; }, []);
   const st = stage(f), K = kit(f, cam, st.people, R.fx), {t, P, hand} = K;
   const held = (n: string, o: THREE.Object3D, k: string, dx = 0.36, dy = 0, sc = 1) => { const h = hand(n, dx, dy); if (!h) return; o.position.copy(h.p); o.lookAt(cam); o.scale.setScalar(sc); P(o, k); };
@@ -40,15 +41,15 @@ export const StoryProps: React.FC<{f: number; cam: THREE.Vector3}> = ({f, cam}) 
     if (sh === 'meia' || sh === 'praca' || (sh === 'cida' && t < UNSTONE_T())) heldH('beto', R.bol[2], 'b2', 1, -0.165, 0.03, 0.1);
     if (sh === 'fila') { R.pn.set(Math.floor(t * 2) % 2 ? '17' : '  '); R.pn.g.position.set(...PAINEL); P(R.pn.g, 'pn'); if (RR) P(RR.pai, 'pai'); }
     if (RR) P(RR.rel, 'rel');
-    if (['praca', 'cida', 'ateque', 'virada', 'nova'].includes(sh)) { R.ped.position.set(...PED); R.ped.rotation.y = 0.25; P(R.ped, 'ped'); const hd = K.head('prefeito'); if (hd) K.pomboAt([hd.x - 0.03, hd.y - 0.02, hd.z], 0.6, 0.75); heldH('prefeito', R.luz, 'luz', 1.1, 0.13, 0.05); }
+    if (['praca', 'cida', 'ateque', 'virada', 'nova'].includes(sh)) { R.ped.position.set(...PED); R.ped.rotation.y = 0.25; P(R.ped, 'ped'); const hd = K.head('prefeito'); if (hd) K.pomboAt([hd.x - 0.03, hd.y + (VG ? 0.035 : -0.02), hd.z + (VG ? 0.06 : 0)], VG ? 0.35 : 0.6, 0.75); heldH('prefeito', R.luz, 'luz', 1.1, 0.13, 0.05); }
     if (sh === 'cida' && t < UNSTONE_T() + 0.6 && t > w('cida', 'Dona') - 0.15) { const pg = t >= w('cida', 'pagou') + 0.15; R.ph.set(pg ? 'b' : 'a', pg ? [['✔', 120, '#fff'], ['PAGO', 60, '#fff']] : [['BOLETO', 40, '#fff'], ['R$ 89,90', 52, '#fff']], pg ? '#2BB673' : SEF.ink);
       heldH('cida', R.ph.g, 'ph', sm((t - w('cida', 'Dona') + 0.15) / 0.2) * 1.15 + 0.01, 0.03, 0.12, 0.02); const k = sm((t - w('cida', 'pagou')) / 0.3) * (1 - sm((t - UNSTONE_T()) / 0.4)); if (k > 0.01) { R.pago.position.set(0.6, 2.3, 5.8); R.pago.scale.set(1.2 * k, 0.45 * k, 1); P(R.pago, 'pago'); } }
     if (sh === 'cida') K.poof(V(0.6, 1.1, 5.7), UNSTONE_T() - 0.05, 1.3);
     if (sh === 'meia') K.poof(V(9.4, 1.1, 6.7), STONE_T() - 0.05, 1.3);
     if (sh === 'hook') K.poof(V(1.1, 1.1, 5.9), w('hook', 'estátua.') - 0.05, 1.2);
-    if (['ateque', 'virada', 'nova'].includes(sh)) { heldH('cida', R.bag, 'bag', 0.9, 0.03, -0.345, 0.06);   // alça na mão
+    if (['ateque', 'virada', 'nova'].includes(sh)) { heldH('cida', R.bag, 'bag', 0.9, 0.03, -0.345, 0.06); if (VG) R.bag.rotateY(0.38);   // alça na mão, de três quartos
       const tb = w('virada', 'bolsa.') - 0.06, k = sh === 'nova' ? 1 : sh === 'virada' ? sm((t - tb) / 0.16) : 0;
-      if (k > 0.02) { heldH('cida', R.stamp, 'stamp', 0.95 * k + 0.01, 0, -0.3 * k, 0.03, -1); if (sh !== 'nova' || t > w('nova', 'Idoso') - 0.05) K.glowAt(R.stamp.position.clone().add(V(0, 0.1, 0)), sh === 'nova' ? 0.5 : k * 0.8, 0.9); } }
+      if (k > 0.02) { heldH('cida', R.stamp, 'stamp', 0.95 * k + 0.01, VG ? (sh === 'nova' ? 0.035 : -0.045) : 0, (VG ? -0.26 : -0.3) * k, 0.03, -1); if (VG) { R.stamp.rotateY(-0.34); R.stamp.rotateX(0.10); } if (sh !== 'nova' || t > w('nova', 'Idoso') - 0.05) K.glowAt(R.stamp.position.clone().add(V(0, 0.1, 0)), sh === 'nova' ? 0.5 : k * 0.8, 0.9); } }
     const ck = sh === 'meia' ? <StreetClock key="clk" hours={Math.min(12, 11.25 + (t - S0.meia) * 0.4)} /> : sh === 'fila' ? <StreetClock key="clk" hours={6.5 + (t - S0.fila) * 0.3} /> : null;
     return <>{K.out}{ck}</>;
   }
