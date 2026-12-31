@@ -499,9 +499,9 @@ const ShadowCtx = React.createContext(false);
 const GlassCtx = React.createContext(0);
 const StoneCtx = React.createContext(0);
 const stMats = new Map<string, THREE.MeshBasicMaterial>();
-const stoneMat = (p: PartTex) => { let m = stMats.get(p.key); if (!m) { m = new THREE.MeshBasicMaterial({map: p.tex, alphaTest: 0.5, transparent: true, side: THREE.DoubleSide, toneMapped: false});
-  m.onBeforeCompile = (sh) => { sh.fragmentShader = sh.fragmentShader.replace('#include <map_fragment>', '#include <map_fragment>\n float gy = dot(diffuseColor.rgb, vec3(0.3, 0.59, 0.11)); diffuseColor.rgb = mix(vec3(0.16, 0.15, 0.17), vec3(0.80, 0.78, 0.74), smoothstep(0.02, 0.9, gy));'); };
-  m.customProgramCacheKey = () => 'stone'; stMats.set(p.key, m); } return m; };
+const stoneMat = (p: PartTex) => { let m = stMats.get(p.key); if (!m) { m = new THREE.MeshBasicMaterial({map: p.tex, alphaTest: 0.5, alphaToCoverage: true, side: THREE.DoubleSide, toneMapped: false});
+  m.onBeforeCompile = (sh) => { sh.fragmentShader = sh.fragmentShader.replace('#include <map_fragment>', '#include <map_fragment>\n float gy = dot(diffuseColor.rgb, vec3(0.3, 0.59, 0.11)); diffuseColor.rgb = mix(vec3(0.16, 0.15, 0.17), vec3(0.80, 0.78, 0.74), smoothstep(0.02, 0.9, gy));' + (/^blush/.test(p.key) ? ' if (diffuseColor.a > 0.3) { diffuseColor.rgb = mix(vec3(0.80, 0.78, 0.74), diffuseColor.rgb, diffuseColor.a); diffuseColor.a = 1.0; }' : '')); };   // opaco: a bochecha translúcida deixava ver o cenário por trás
+  m.customProgramCacheKey = () => 'stone' + /^blush/.test(p.key); stMats.set(p.key, m); } return m; };
 const glMats = new Map<string, THREE.MeshBasicMaterial>();
 const glassMat = (p: PartTex) => { let m = glMats.get(p.key); if (!m) { m = new THREE.MeshBasicMaterial({map: p.tex, color: '#cfeeff', transparent: true, opacity: 0.5, alphaTest: 0.05, depthWrite: false, side: THREE.DoubleSide, toneMapped: false}); glMats.set(p.key, m); } return m; };
 const shMats = new Map<string, THREE.MeshBasicMaterial>();
