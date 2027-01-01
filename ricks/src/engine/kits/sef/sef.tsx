@@ -59,10 +59,10 @@ export const LeiStamp: React.FC<{t: number; ti: number; num: string; lei: string
 };
 
 /** cartão de notificação estilo celular (Pix etc.) que desce do topo; stack = posição na pilha */
-export const Notif: React.FC<{t: number; t0: number; dur?: number; title: string; sub: string; col?: string; icon?: string; width: number; height: number; stack?: number}> = ({t, t0, dur = 1.6, title, sub, col = '#2BB673', icon = 'R$', width, height, stack = 0}) => {
-  if (t < t0 || t > t0 + dur + 0.3) return null; const u = width / 1080, k = t < t0 + dur ? back((t - t0) / 0.25) : 1 - ease((t - t0 - dur) / 0.3);
+export const Notif: React.FC<{t: number; t0: number; dur?: number; title: string; sub: string; col?: string; icon?: string; width: number; height: number; stack?: number; esc?: number}> = ({t, t0, dur = 1.6, title, sub, col = '#2BB673', icon = 'R$', width, height, stack = 0, esc = 1}) => {
+  if (t < t0 || t > t0 + dur + 0.3) return null; const u = width / 1080 * esc, k = t < t0 + dur ? back((t - t0) / 0.25) : 1 - ease((t - t0 - dur) / 0.3);
   const y = height * 0.045 + stack * 170 * u - (1 - k) * 220 * u;
-  return <div style={{position: 'absolute', left: 60 * u, right: 60 * u, top: y, height: 150 * u, borderRadius: 40 * u, background: 'rgba(250,250,252,.96)', boxShadow: `0 ${10 * u}px ${30 * u}px rgba(0,0,0,.35)`,
+  return <div style={{position: 'absolute', left: 60 * width / 1080, right: 60 * width / 1080, top: y, height: 150 * u, borderRadius: 40 * u, background: 'rgba(250,250,252,.96)', boxShadow: `0 ${10 * u}px ${30 * u}px rgba(0,0,0,.35)`,
     display: 'flex', alignItems: 'center', gap: 28 * u, padding: `0 ${34 * u}px`, opacity: clamp01(k * 1.5), border: `${5 * u}px solid ${SEF.ink}`}}>
     <div style={{width: 92 * u, height: 92 * u, borderRadius: 24 * u, background: col, color: '#fff', fontFamily: FONT, fontSize: 40 * u, display: 'flex', alignItems: 'center', justifyContent: 'center', border: `${4 * u}px solid ${SEF.ink}`}}>{icon}</div>
     <div style={{fontFamily: FONT, color: SEF.ink}}><div style={{fontSize: 40 * u}}>{title}</div><div style={{fontSize: 44 * u, color: col === SEF.red ? SEF.red : '#1a8a4a'}}>{sub}</div></div>

@@ -198,7 +198,7 @@ const Caption: React.FC<{f: number; width: number; height: number}> = ({f, width
     const rot = (a % 3 - 1) * 3;
     return (
       <div style={{position: 'absolute', left: 0, right: 0, top: height * 0.64, transform: `translateY(-50%) scale(${Math.max(0.5, sc)}) rotate(${rot}deg)`, textAlign: 'center',
-        fontFamily: '"Archivo Black", Impact, sans-serif', fontSize: (strong ? 118 : 100) * k, lineHeight: 1.05, color: col, letterSpacing: 1 * k,
+        fontFamily: '"Archivo Black", Impact, sans-serif', fontSize: (strong ? (L > 10 && X('saida=3') ? 100 : 118) : 100) * k, lineHeight: 1.05, color: col, letterSpacing: 1 * k,
         WebkitTextStroke: `${16 * k}px #000`, paintOrder: 'stroke fill', textShadow: `0 ${9 * k}px 0 #000, 0 0 ${26 * k}px rgba(0,0,0,.45)`, padding: `0 ${40 * k}px`}}>{clean.toUpperCase()}</div>);
   }
   return (
@@ -211,8 +211,8 @@ const Caption: React.FC<{f: number; width: number; height: number}> = ({f, width
 // ---------- main ----------
 const fontsReady = typeof document !== 'undefined' ? document.fonts.load('400 80px "Archivo Black"').then(() => document.fonts.ready).then(() => (VG ? (SETMOD as any).ready?.() : undefined)) : Promise.resolve();
 /** the composition every video renders (story = @story) */
-/** quadro do vídeo final (história em 1,08x, pausa de 0,8 s e bordão normal) -> quadro da história. 'saida=2': sem bordão, só 1,08x */
-const saida = (i: number) => (XV('saida', 1) === 2 ? (i <= 1063 ? i * 1.08 : Math.min(1162, 1148.04 + (i - 1063) * 0.55)) : i < 1060 ? Math.min(1143, Math.round(i * 1.08)) : i < 1084 ? 1143 : Math.min(1264, Math.round(1144.5 + (i - 1083.72))));
+/** quadro do vídeo final (história em 1,08x, pausa de 0,8 s e bordão normal) -> quadro da história. 'saida=2': sem bordão, só 1,08x (Lei 48); 'saida=3': 1,08x direto (a história decide onde acaba) */
+const saida = (i: number) => (XV('saida', 1) === 3 ? i * 1.08 : XV('saida', 1) === 2 ? (i <= 1063 ? i * 1.08 : Math.min(1162, 1148.04 + (i - 1063) * 0.55)) : i < 1060 ? Math.min(1143, Math.round(i * 1.08)) : i < 1084 ? 1143 : Math.min(1264, Math.round(1144.5 + (i - 1083.72))));
 (RIG as any).setElenco?.((f: number) => stage(f).people);   // HUMANO: o rig lê os quadros vizinhos
 export const Video: React.FC = () => {
   const f0 = useCurrentFrame(), {width, height} = useVideoConfig(), f = X('saida') || XV('saida', 0) ? saida(f0 * XV('passo', 1)) : f0;

@@ -21,7 +21,8 @@ export type ActName = 'idle' | 'walk' | 'talk' | 'push' | 'point' | 'cross' | 'f
   | 'wink' | 'lookSide' | 'think' | 'present' | 'proud' | 'eureka' | 'pull' | 'wave'
   | 'segura' | 'apavora' | 'boceja' | 'relogio' | 'espia' | 'treme' | 'discursa' | 'tranco' | 'mede' | 'peito' | 'digita' | 'mostra' | 'ouve' | 'sacode' | 'apalpa' | 'pergunta'
   | 'bolsa' | 'abre' | 'ergue' | 'aponta' | 'guarda' | 'comemora' | 'carimba' | 'palmas' | 'monumento'
-  | 'sobe' | 'pisa' | 'empurra' | 'soco' | 'voa' | 'agarra' | 'joga' | 'estala' | 'braco' | 'encara' | 'pasma' | 'torce';
+  | 'sobe' | 'pisa' | 'empurra' | 'soco' | 'voa' | 'agarra' | 'joga' | 'estala' | 'braco' | 'encara' | 'pasma' | 'torce'
+  | 'fone' | 'audio' | 'confere' | 'abraca' | 'colhe' | 'bolso' | 'faliu';
 export type PersonP = {
   who: Who; p: V3; act?: ActName; expr?: Expr;
   from?: {act: ActName; expr?: Expr}; k?: number;     // cross-fade from a previous action (k: 0 = from, 1 = act)
@@ -322,6 +323,20 @@ const ACTS: Record<ActName, (c: Ctx) => Pose> = {
   pasma: (c) => { const p = vivo(c), tr = 0.010 * Math.sin(c.t * 39);   // encolhe, mãos na boca, joelho treme
     p.aL = mira(0.03, 0.47); p.aR = mira(0.03, 0.45); p.hL = p.hR = 'open'; p.sh = 0.03; p.sq = 0.97; p.hd = 0.07 + tr; p.tilt = 0.05 + tr * 0.6; p.hx = tr; p.lL = [0.04, 0, 0, 0.07 * pos(Math.sin(c.t * 23))]; p.brow = 0.018; return p; },
   torce: (c) => { const p = vivo(c), a = Math.sin(c.t * TAU * 1.5 + c.s), b = pos(a); p.aL = [2.5 + 0.22 * a, 0.3 + 0.2 * b, 0]; p.aR = [2.5 - 0.22 * a, 0.3 + 0.2 * pos(-a), 0]; p.hL = p.hR = 'open'; p.y = 0.03 * b; p.hx = 0.025 * a; p.tilt = -0.05 * a; p.hd = 0.07 * a; p.tsy = 1.03; p.lL = [0.08, 0, 0, 0.1 * b]; p.lR = [0.08, 0, 0, 0.1 * pos(-a)]; return p; },
+  // ---------- LEI 49: celular, áudio, letra miúda, presente, bolso vazio ----------
+  fone: (c) => { const p = vivo(c), g = deg((c.t * 0.9 + c.s) % 2.4, [[0, 0], [0.5, 1], [1.1, 2], [1.7, 0]]);   // viva-voz ao lado do queixo; a outra mão mente junto
+    p.aR = mira(0.30, 0.37); p.hR = 'fist'; p.aL = mira([0.26, 0.34, 0.30][g], [0.13, 0.26, 0.2][g]); p.hL = 'open'; p.aL[2] = 0.2; p.own = 1; p.look = g === 2 ? -0.5 : 0.55; p.turn = 0.16; p.hd = [-0.05, 0.04, -0.02][g]; p.tilt -= 0.02; p.brow = 0.01; return p; },
+  audio: (c) => { const p = vivo(c), g = deg((c.t * 0.8 + c.s) % 2.6, [[0, 0], [0.6, 1], [1.3, 2], [2.0, 0]]);   // fala bem pertinho do celular, com carinho
+    p.aR = mira(0.25, 0.33); p.hR = 'fist'; p.aL = g === 1 ? mira(-0.02, 0.24) : mira([0.24, 0, 0.32][g], [0.12, 0, 0.24][g]); p.hL = 'open'; p.own = 1; p.look = 0.5; p.lookY = -0.012; p.turn = 0.2; p.hd = -0.08 + 0.03 * g; p.hy -= 0.008; p.hx = 0.015; return p; },
+  confere: (c) => { const p = vivo(c), q = vn(c.t * 1.3, c.s);   // papel na esquerda, lupa na direita percorrendo a linha
+    p.aL = mira(0.25, 0.15); p.hL = 'fist'; p.aR = mira(0.13 + 0.02 * q, 0.02); p.hR = 'fist'; p.own = 1; p.look = 0.1 + 0.25 * q; p.lookY = -0.028; p.hd = 0.03 * q; p.hy = -0.016; p.hx = 0.01; p.brow = -0.006; return p; },
+  abraca: (c) => { const p = vivo(c), n = deg(c.lf / 30, [[0, 0], [0.35, 1], [0.7, 0]]); p.aL = mira(0.17, 0.10 + 0.03 * n); p.aR = mira(0.17, 0.10 + 0.03 * n); p.hL = p.hR = 'fist'; p.tsy = 1.02 + 0.015 * n; p.hd = 0.05 - 0.07 * n; p.brow = 0.01; return p; },
+  colhe: (c) => { const p = vivo(c), a = Math.sin(c.t * TAU * 0.85 + c.s), b = pos(a), d = pos(-a);   // apara as notas que caem, um braço de cada vez, e ri com o corpo todo
+    p.aL = [1.75 + 0.45 * b, 0.55 - 0.2 * b, 0.2]; p.aR = [1.75 + 0.45 * d, 0.55 - 0.2 * d, 0.2]; p.hL = p.hR = 'open'; p.hx = 0.025 * a; p.tilt = -0.045 * a; p.hd = 0.08 * a; p.y = 0.018 * Math.abs(a); p.tsy = 1.02; p.lL = [0.08, 0, 0, 0.1 * d]; p.lR = [0.08, 0, 0, 0.1 * b]; return p; },
+  bolso: (c) => { const p = vivo(c), k = deg(c.lf / 30, [[0, 0], [0.45 + 0.1 * (c.s % 3), 1], [1.1 + 0.1 * (c.s % 3), 2]]);   // vira os bolsos do avesso, olha, encolhe os ombros
+    p.aL = k === 2 ? [0.5, 0.75, 0.3] : mira(0.19 + 0.05 * k, 0.0); p.aR = k === 2 ? [0.5, 0.75, 0.3] : mira(0.19 + 0.05 * k, 0.0); p.hL = p.hR = k ? 'open' : 'fist'; p.own = 1; p.look = k === 1 ? 0.5 : 0; p.lookY = k === 2 ? 0 : -0.026; p.turn = k === 1 ? 0.22 : 0; p.hd = k === 2 ? 0.1 : -0.05; p.hy = k === 2 ? -0.01 : -0.015; p.sh = k === 2 ? 0.022 : -0.01; return p; },
+  faliu: (c) => { const p = vivo(c), u = c.lf / 30, sob = Math.pow(pos(Math.sin(c.t * TAU * 1.5)), 2);   // as pernas bambeiam, os ombros despencam, soluça
+    p.aL = [0.03, 0.05, 0]; p.aR = u > 0.9 ? mira(0.05, 0.3) : [0.03, 0.05, 0]; p.hR = 'open'; p.tsy = 0.95 + 0.02 * sob; p.sh = -0.02 + 0.022 * sob; p.hy = -0.028 + 0.006 * sob; p.hd = 0.08 + 0.02 * sob; p.sq = u < 0.2 ? 0.93 : 1; p.lookY = -0.02; p.lL = [0.03, 0, 0, 0.1]; p.lR = [0.05, 0, 0, 0.05]; p.hx = -0.01; return p; },
   monumento: () => { const p = base(); p.aL = HIP_HAND; p.aR = mira(0.3, 0.32); p.hR = 'fist'; p.tsy = 1.04; p.hd = 0.05; p.lL = [0.1, 0, 0, 0]; p.lR = [0.1, 0, 0, 0]; p.turn = 0.12; p.look = 0.2; return p; },
 };
 /** HUMANO: corpo vivo parado em pé: peso numa perna (quadril sai, ombro compensa), respiração do peito, olhar que passeia */

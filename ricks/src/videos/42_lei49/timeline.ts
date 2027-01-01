@@ -10,3 +10,7 @@ export const END_REAL = 47.46;
 export const VOICE_END = 47.462;
 export const WARP: [number, number][] = [[0, 0], [47.462, 47.462]];
 export const warp = (t: number) => t;
+
+// saida=3: versão sem o bordão. O prefeito continua em cena na pausa final e as legendas do bordão não entram.
+import {getInputProps} from 'remotion';
+if ((() => { try { return String((getInputProps() as any)?.exp ?? '').split('+').includes('saida=3'); } catch { return false; } })()) { SHOT_START.bordao = 1400; SHOT_REAL.bordao = 46.667; const i = WORDS.findIndex((x) => x[1] > 42.9); while (CAPS.length && CAPS[CAPS.length - 1][1] >= i) CAPS.pop(); }
