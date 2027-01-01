@@ -40,7 +40,7 @@ export function real<M extends THREE.MeshStandardMaterial>(m: M, mac: [number, n
 	reflectedLight.directDiffuse += rMac.w * saturate(-dot(geometryNormal, directLight.direction)) * directLight.color * RECIPROCAL_PI * material.diffuseColor * vec3(.85, 1.15, .45);`))
       .replace('#include <dithering_fragment>', `#include <dithering_fragment>
   gl_FragColor.rgb = mix(gl_FragColor.rgb, rHaze.rgb, 1.0 - exp(-max(0.0, length(vViewPosition) - 6.0) * rHaze.w));
-  if (any(isnan(gl_FragColor.rgb)) || any(isinf(gl_FragColor.rgb))) gl_FragColor.rgb = vec3(0.0);
+  if (any(isnan(gl_FragColor.rgb)) || any(isinf(gl_FragColor.rgb))) gl_FragColor.rgb = vec3(0.0); gl_FragColor.rgb = min(gl_FragColor.rgb, vec3(14.0));
   #ifdef OPAQUE
     gl_FragColor.a = 0.0;
   #endif`); };
