@@ -10,7 +10,7 @@ import {charPts} from '../../engine/camera/camera';
 import {pomboReal} from '../../engine/kits/sef/real/heroi';
 import {palanqueR} from '../../engine/kits/sef/real/itens';
 import {notaR, pilhaR, celularR, presenteR, papelLeiR, lupaR, telaChamada, telaSigma, telaGrupo} from '../../engine/kits/sef/real/dinheiro';
-import {poseFone} from './cena';
+import {poseFone, espelho} from './cena';
 import {palavra} from './timeline';
 import {stage, MX, CIDA, PAL} from './stage';
 import {SHOT_REAL as S0} from './timeline';
@@ -28,7 +28,8 @@ const Reais: React.FC<{f: number; cam: THREE.Vector3}> = ({f, cam}) => {
     plana(o, i, (t - t0) * 1.5, 1.05 * sm(k / 0.12)); const p1 = ate(i); o.position.copy(p0).lerp(p1, e); o.position.y = p0.y + (p1.y - p0.y) * k * k + arco * Math.sin(k * Math.PI); o.position.x += 0.05 * Math.sin(t * 5 + i * 2) * k; P(o, 'n' + (i + off)); } };
   const pop = (o: THREE.Sprite, p: THREE.Vector3, t0: number, key: string) => { const k = sm((t - t0) / 0.2) * (1 - sm((t - t0 - 0.9) / 0.3)); if (k < 0.01) return; o.position.copy(p).add(V(0, 0.2 * sm((t - t0) / 1.2), 0)); o.scale.set(0.95 * k, 0.355 * k, 1); P(o, key); };
   /** celular na mão: a mesma pose que a tela espelhada usa */
-  const celu = (k: string, d: any) => { const o = poseFone(f, sh === 'mansao' ? V(MX, 3, 22) : cam); if (!o) return; R.ph.set(k, d); R.ph.g.position.copy(o.p); R.ph.g.quaternion.copy(o.q); R.ph.g.scale.setScalar(o.s); P(R.ph.g, 'ph'); };
+  const celu = (k: string, d: any) => { const o = poseFone(f, sh === 'mansao' ? V(MX, 3, 22) : cam); if (!o || espelho(t).g > 0.01) return;   // espelhado: a tela cheia É o aparelho (nunca dois celulares)
+    R.ph.set(k, d); R.ph.g.position.copy(o.p); R.ph.g.quaternion.copy(o.q); R.ph.g.scale.setScalar(o.s); P(R.ph.g, 'ph'); };
   const fone = (n: string, nome: string, cor: string, t1: number) => { if (t < t1 - 0.101) celu('c' + nome, telaChamada(nome, cor)); else celu('s' + nome, telaSigma(n === 'beto' ? (nome === 'VÓ' ? '2,15' : '10,40') : '29,90', '- R$ 2', true)); };
   if (sh === 'hook') { const tp = w('hook', 'Pix'); fone('beto', 'MÃE', '#c05a7a', tp); voa('beto', tp - 0.1, 8, 0, (i) => V(-1.3 - (i % 4) * 0.35, 1.5 + (i % 3) * 0.5, 6.5 + (i % 2) * 0.35), 1.3); pop(R.m2, V(-0.55, 2.0, 5.9), tp, 'm2'); }
   if (sh === 'lei' || sh === 'prefeito') { R.pal.position.set(PAL[0] + 0.3, 0, PAL[2] + 0.1); R.pal.rotation.y = -0.25; R.pal.scale.setScalar(0.82); P(R.pal, 'pal'); K.pomboAt([PAL[0] + 0.52, 0.92, PAL[2] + 0.2], -0.5, 0.8); }
