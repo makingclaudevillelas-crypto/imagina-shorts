@@ -12,6 +12,8 @@ export const TW: Record<string, Float32Array> = {};
 const NAMES = ['paver', 'asphalt', 'stucco', 'brick', 'concrete', 'bark', 'wood', 'fabric', 'soil', 'car'];
 export const SIZE: Record<string, number> = {paver: 2, asphalt: 2, stucco: 3, brick: 1.6, concrete: 2, bark: 1, wood: 1.6, fabric: 0.5, soil: 1};
 let P: Promise<void> | null = null;
+/** malhas extras de uma história (ex.: o Devorador) */
+export const loadExtra = (L: string[]) => (typeof document === 'undefined' ? Promise.resolve() : Promise.all(L.map(loadV)).then(() => undefined));
 export const loadReal = () => (P ??= (async () => { if (typeof document === 'undefined') return;
   await Promise.all([...NAMES.flatMap((n) => [load(n + '_c', true), load(n + '_n', false), load(n + '_o', false)]), ...['paver', 'asphalt', 'dragon', 'sheep', 'tree1', 'tree2', 'car'].map(loadV),
     ...['tree1', 'tree2'].map(async (n) => { TW[n] = new Float32Array(await (await fetch(staticFile(`vgeo/${n}_tw.bin`))).arrayBuffer()); })]); })());
@@ -38,6 +40,7 @@ export function real<M extends THREE.MeshStandardMaterial>(m: M, mac: [number, n
 	reflectedLight.directDiffuse += rMac.w * saturate(-dot(geometryNormal, directLight.direction)) * directLight.color * RECIPROCAL_PI * material.diffuseColor * vec3(.85, 1.15, .45);`))
       .replace('#include <dithering_fragment>', `#include <dithering_fragment>
   gl_FragColor.rgb = mix(gl_FragColor.rgb, rHaze.rgb, 1.0 - exp(-max(0.0, length(vViewPosition) - 6.0) * rHaze.w));
+  if (any(isnan(gl_FragColor.rgb)) || any(isinf(gl_FragColor.rgb))) gl_FragColor.rgb = vec3(0.0);
   #ifdef OPAQUE
     gl_FragColor.a = 0.0;
   #endif`); };

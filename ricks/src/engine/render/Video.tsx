@@ -226,7 +226,7 @@ export const Video: React.FC = () => {
 const altCam = (c: Cam, t: number): Cam => { const A = VG ? (STORY_LOOK as any).ALT?.(t) : null; if (!A || A.k <= 0) return c; const p = c.p.clone(); p.y += (A.p[1] - p.y) * A.h * (0.35 + 0.65 * A.k); p.x += (A.p[0] - p.x) * A.g; p.z += (A.p[2] - p.z) * A.g; const l = c.l.clone().lerp(new THREE.Vector3(...A.l), A.k), d = p.distanceTo(c.anchor);
   return {...c, p, l, fov: c.fov + (A.fov - c.fov) * A.k, roll: c.roll * (1 - A.k), yaw: c.yaw * (1 - A.k), pitch: c.pitch * (1 - A.k), focus: c.focus + (d - c.focus) * A.k, cInf: c.cInf * Math.pow(1 - A.k, 2), near: 0.05 + 7 * A.k * A.k} as Cam; };
 const Inner: React.FC<{f: number; rt: number; width: number; height: number}> = ({f, rt, width, height}) => {
-  const d = useSetData(), st = stage(f), cc = altCam(camAt(rt), rt), cam = cc.p, k = moodAt(f), fl = flashAt(rt), vel = velocities(f, st), wd = walked(f, st);
+  const d = useSetData(), st = stage(f), cc = ((STORY_LOOK as any).CAMERA ? (STORY_LOOK as any).CAMERA(rt) : altCam(camAt(rt), rt)) as Cam, cam = cc.p, k = moodAt(f), fl = flashAt(rt), vel = velocities(f, st), wd = walked(f, st);
   { const pt = carPitch(f, st); st.cars.forEach((c, i) => { (c as any).pitch = pt[i]; }); }
   const tod = todAt(f), FG = LOOK_FOG[tod];   // LOOK
   setCharTint(new THREE.Color(LOOK_CHAR_TINT[tod]).lerp(new THREE.Color('#a3aedb'), k));

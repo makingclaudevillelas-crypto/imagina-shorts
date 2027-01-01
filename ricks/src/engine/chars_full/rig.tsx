@@ -20,7 +20,8 @@ type V3 = [number, number, number];
 export type ActName = 'idle' | 'walk' | 'talk' | 'push' | 'point' | 'cross' | 'flex' | 'shrug' | 'slump' | 'bounce' | 'cheer' | 'tired' | 'tiredWalk'
   | 'wink' | 'lookSide' | 'think' | 'present' | 'proud' | 'eureka' | 'pull' | 'wave'
   | 'segura' | 'apavora' | 'boceja' | 'relogio' | 'espia' | 'treme' | 'discursa' | 'tranco' | 'mede' | 'peito' | 'digita' | 'mostra' | 'ouve' | 'sacode' | 'apalpa' | 'pergunta'
-  | 'bolsa' | 'abre' | 'ergue' | 'aponta' | 'guarda' | 'comemora' | 'carimba' | 'palmas' | 'monumento';
+  | 'bolsa' | 'abre' | 'ergue' | 'aponta' | 'guarda' | 'comemora' | 'carimba' | 'palmas' | 'monumento'
+  | 'sobe' | 'pisa' | 'empurra' | 'soco' | 'voa' | 'agarra' | 'joga' | 'estala' | 'braco' | 'encara' | 'pasma' | 'torce';
 export type PersonP = {
   who: Who; p: V3; act?: ActName; expr?: Expr;
   from?: {act: ActName; expr?: Expr}; k?: number;     // cross-fade from a previous action (k: 0 = from, 1 = act)
@@ -301,6 +302,26 @@ const ACTS: Record<ActName, (c: Ctx) => Pose> = {
   carimba: (c) => { const p = vivo(c), k = deg(c.lf / 30, [[0, 0], [0.3, 1], [0.62, 2]]); p.aR = ALCA;   // toma impulso, desce o carimbo, comemora
     if (k === 0) { p.aL = [2.75, 0.3, 0]; p.tsy = 1.05; p.y = 0.015; p.hd = 0.08; } else if (k === 1) { p.aL = [1.05, 0.12, 0]; p.sq = 0.95; p.hy = -0.03; p.tilt = 0.1; p.hx = -0.035; p.lL = [0.12, 0, 0, 0.1]; p.lR = [0.12, 0, 0, 0.1]; } else return ACTS.comemora(c); return p; },
   palmas: (c) => { const p = vivo(c), u = (c.t * 3.1 + c.s) % 1, o = u < 0.5 ? 0.1 : -0.015, a = Math.sin(c.t * 3.1 * Math.PI); p.aL = mira(o, 0.33); p.aR = mira(o, 0.33); p.hL = p.hR = 'open'; p.hx = 0.02 * a; p.hd = 0.05 * a; p.tilt = -0.03 * a; return p; },
+  // ---------- DEVORADOR: força sem esforço e gente com medo ----------
+  sobe: (c) => { const p = vivo(c), a = Math.sin(c.t * TAU * 1.15), b = pos(a), d = pos(-a);   // escada: mão e perna opostas, o corpo balança de um lado para o outro
+    p.aL = [2.35 + 0.45 * b, 0.35 - 0.25 * b, 0]; p.aR = [2.35 + 0.45 * d, 0.35 - 0.25 * d, 0]; p.hL = p.hR = 'fist'; p.lR = [0.09, 0, 0, 0.55 * b]; p.lL = [0.09, 0, 0, 0.55 * d]; p.hx = 0.03 * a; p.tilt = -0.05 * a; p.hd = 0.05 * a; p.y = 0.02 * Math.abs(a); p.blink = false; return p; },
+  pisa: (c) => { const p = vivo(c); p.lR = [0.05, 0, 0, c.lf < 7 ? 0.5 : 0]; return p; },
+  encara: (c) => { const p = vivo(c);   // queixo para cima, mão no quadril, nem pisca
+    p.aL = HIP_HAND; p.aR = [0.14, 0.12, 0]; p.hd = 0.09; p.hy = 0.01; p.tsy *= 1.02; p.blink = false; return p; },
+  braco: (c) => { const p = ACTS.cross({...c, lf: 99}), v = vivo(c), u = c.t / 2.6 + c.s; p.hx = v.hx; p.tilt = v.tilt + 0.02; p.lL = v.lL; p.lR = v.lR; p.hd = 0.05 + 0.05 * vn(c.t * 0.5, c.s) + (u % 1 > 0.8 ? 0.06 : 0); p.tsy = v.tsy; p.sh = v.sh; p.blink = v.blink; return p; },
+  empurra: (c) => { const p = vivo(c), k = deg(c.lf / 30, [[0, 0], [0.26, 1], [1.3, 2]]);   // recolhe o braço, encosta a palma, acompanha com o peso e solta
+    if (k === 0) { p.aR = [1.15, 1.55, 0]; p.hx = -0.045; p.tilt = -0.06; p.hd = -0.03; p.lR = [0.10, 0, 0, 0.06]; } else if (k === 1) { p.aR = [1.72, 0.03, 0]; p.hx = 0.06; p.tilt = 0.13; p.hd = 0.05; p.lR = [0.17, 0, 0, 0]; p.lL = [0.12, 0, 0, 0.1]; p.sh = 0.012; } else { p.aR = [0.3, 0.45, 0]; p.hd = 0.07; } p.hR = 'open'; p.aL = HIP_HAND; return p; },
+  soco: (c) => { const p = vivo(c), k = deg(c.lf / 30, [[0, 0], [0.5, 1]]);   // arma o soco lá atrás; estica para cima
+    if (k === 0) { p.aR = [0.75, 2.1, 0]; p.hx = -0.05; p.tilt = -0.10; p.sq = 0.95; p.hy = -0.012; p.lL = [0.14, 0, 0, 0.14]; p.lR = [0.14, 0, 0, 0.14]; } else { p.aR = [2.95, 0.03, 0]; p.hx = 0.03; p.tilt = 0.09; p.tsy = 1.05; } p.hR = 'fist'; p.aL = [0.55, 0.9, 0]; return p; },
+  voa: (c) => { const p = vivo(c), v = vn(c.t * 2, c.s); p.aR = [2.98, 0.02, 0]; p.hR = 'fist'; p.aL = [0.35 + 0.08 * v, 0.25, 0]; p.tsy = 1.05; p.lL = [0.10 + 0.05 * v, 0, 0, 0.35]; p.lR = [0.05, 0, 0, 0.05]; p.tilt = 0.05; p.hd = 0.05; return p; },
+  agarra: (c) => { const p = vivo(c), w = Math.sin(c.t * 5.2), e = Math.min(1, c.lf / 9);   // as duas mãos no rabo, peso para trás
+    p.aR = [1.62 * e + 0.03 * w, 0.18, 0]; p.aL = [-0.55, 1.15, 0]; p.hL = p.hR = 'fist'; p.hx = -0.055; p.tilt = -0.11 + 0.015 * w; p.lR = [0.20, 0, 0, 0]; p.lL = [0.12, 0, 0, 0.05]; p.sh = 0.012; p.hd = 0.02; return p; },
+  joga: (c) => { const p = vivo(c), a = c.t * TAU * 1.25, s = Math.sin(a); p.aR = [2.5 + 0.35 * s, 0.1, 0]; p.aL = [1.9 - 0.35 * s, 0.5, 0]; p.hL = p.hR = 'fist'; p.hx = 0.06 * s; p.tilt = 0.10 * s; p.hd = -0.06 * s; p.lL = [0.16, 0, 0, 0.2 * pos(s)]; p.lR = [0.16, 0, 0, 0.2 * pos(-s)]; return p; },
+  estala: (c) => { const p = vivo(c), k = deg(c.lf / 30, [[0, 0], [0.30, 1]]);   // levanta a mão devagar, estala, o pulso solta
+    p.aR = [1.02, 1.62, k ? 0.35 : 0]; p.hR = k ? 'open' : 'thumb'; p.aL = HIP_HAND; p.hd = 0.05 - (k ? 0.03 : 0); p.tilt = 0.02; return p; },
+  pasma: (c) => { const p = vivo(c), tr = 0.010 * Math.sin(c.t * 39);   // encolhe, mãos na boca, joelho treme
+    p.aL = mira(0.03, 0.47); p.aR = mira(0.03, 0.45); p.hL = p.hR = 'open'; p.sh = 0.03; p.sq = 0.97; p.hd = 0.07 + tr; p.tilt = 0.05 + tr * 0.6; p.hx = tr; p.lL = [0.04, 0, 0, 0.07 * pos(Math.sin(c.t * 23))]; p.brow = 0.018; return p; },
+  torce: (c) => { const p = vivo(c), a = Math.sin(c.t * TAU * 1.5 + c.s), b = pos(a); p.aL = [2.5 + 0.22 * a, 0.3 + 0.2 * b, 0]; p.aR = [2.5 - 0.22 * a, 0.3 + 0.2 * pos(-a), 0]; p.hL = p.hR = 'open'; p.y = 0.03 * b; p.hx = 0.025 * a; p.tilt = -0.05 * a; p.hd = 0.07 * a; p.tsy = 1.03; p.lL = [0.08, 0, 0, 0.1 * b]; p.lR = [0.08, 0, 0, 0.1 * pos(-a)]; return p; },
   monumento: () => { const p = base(); p.aL = HIP_HAND; p.aR = mira(0.3, 0.32); p.hR = 'fist'; p.tsy = 1.04; p.hd = 0.05; p.lL = [0.1, 0, 0, 0]; p.lR = [0.1, 0, 0, 0]; p.turn = 0.12; p.look = 0.2; return p; },
 };
 /** HUMANO: corpo vivo parado em pé: peso numa perna (quadril sai, ombro compensa), respiração do peito, olhar que passeia */
