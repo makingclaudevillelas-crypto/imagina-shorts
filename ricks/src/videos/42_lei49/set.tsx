@@ -25,7 +25,7 @@ export const SetAfter: React.FC<P> = () => null;
 const w = wordT;
 export const Overlay: React.FC<{f: number; width: number; height: number}> = ({f, width, height}) => { const t = f / 30, o = {width, height};
   return <>
-    <Grade t={t} {...o} leak={X('vgeo') ? [] : [R.virada + 0.3]} redHit={[LEI_T()]} dark={t >= R.ateque && t < R.virada ? 1 : 0} />
+    <Grade t={t} {...o} leak={X('vgeo') ? [] : [R.virada + 0.3]} redHit={[LEI_T()]} dark={['ateque'].includes(shotAt(f).name) ? 1 : 0} />
     <LeiStamp t={t} ti={LEI_T()} num="49" lei="MENTIU? PIX." {...o} hideAfter={R.bordao} stay={X('humano') ? 0.85 : undefined} />
     <Notif t={t} t0={w('hook', 'Pix')} dur={1.4} title="Pix enviado" sub="- R$ 2,00" col={SEF.red} icon="Pix" {...o} />
     <Notif t={t} t0={w('exemplos', 'Somem')} dur={1.2} title="Pix enviado" sub="- R$ 2,00" col={SEF.red} icon="Pix" {...o} />
