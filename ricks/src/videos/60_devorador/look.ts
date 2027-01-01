@@ -16,7 +16,8 @@ export const SUN = (t: number) => { const L = luzDe(t); return {off: L.d.map((x)
 export const CEU = (t: number) => { const L = luzDe(t), f = t * 30, ecl = sm(292, 312, f) * (f < 350 ? 1 : 0); return {dir: new THREE.Vector3(...L.d).normalize(), sunCol: new THREE.Color('#b9c8ff'), sunI: L.i * (1 - .45 * ecl), env: L.env ?? 2.6, gold: 0, night: 1, cloud: .5, t, ext: L.ext, vol: L.vol ?? .55, gal: 1, alvo: L.alvo ? new THREE.Vector3(...L.alvo) : undefined}; };
 export const FILTER = () => 'saturate(1.10) contrast(1.06)';
 // ---------- câmera ----------
-const TR: [number, number, number][] = [[199, .55, 7], [300, .25, 16], [411, .030, 5], [458, .18, 16], [666, .45, 9], [960, 1.3, 11], [1104, .10, 7], [1186, 1.2, 10], [1262, .22, 18], [1329, .05, 6]];
+/** tremores: [quadro, força, duração, velocidade] (velocidade baixa = balanço pesado, sem pular de um quadro para o outro) */
+const TR: [number, number, number, number?][] = [[199, .55, 7], [300, .13, 14, .52], [411, .016, 5, .6], [458, .10, 14, .52], [666, .45, 9], [960, 1.3, 11], [1104, .06, 7, .55], [1186, 1.2, 10], [1262, .11, 14, .52], [1329, .05, 6]];
 type C = {p: T3; l: T3; fov: number; foco: number; cInf?: number; near?: number; roll?: number; anc?: T3};
 const quadro = (f: number): C => { const s = shotAt(f), u = s.t, n = s.name;
   switch (n) {
@@ -39,6 +40,6 @@ const quadro = (f: number): C => { const s = shotAt(f), u = s.t, n = s.name;
     default: return {p: [lp(6.5, 5.2, u), lp(8.0, 8.4, u), lp(25, 23.4, u)], l: [lp(3.1, 3.3, u), 11.6, -3], fov: 50, foco: 26, cInf: .05, near: .3, anc: [0, 5, 0]}; } };
 const CZ = -.7, TETO = 4.02, rui = (t: number, o: number) => Math.sin(t * 1.7 + o) * .5 + Math.sin(t * 2.9 + o * 2.1) * .3 + Math.sin(t * 4.7 + o * 3.7) * .2;
 /** câmera na mão (respira) + tremor nos impactos */
-export const CAMERA = (t: number) => { const f = t * 30, c = quadro(f), p = new THREE.Vector3(...c.p), l = new THREE.Vector3(...c.l), d = p.distanceTo(l), h = .0042 * d; let sx = 0, sy = 0, sr = 0; for (const [a, k, q] of TR) { const u = f - a; if (u < 0 || u > q * 6 || shotAt(a).name !== shotAt(f).name) continue; const e = k * Math.exp(-u / q); sx += e * Math.sin(u * 1.9 + a); sy += e * Math.sin(u * 2.5 + a * 2); sr += e / Math.max(8, d) * .25 * Math.sin(u * 1.5); }
+export const CAMERA = (t: number) => { const f = t * 30, c = quadro(f), p = new THREE.Vector3(...c.p), l = new THREE.Vector3(...c.l), d = p.distanceTo(l), h = .0042 * d; let sx = 0, sy = 0, sr = 0; for (const [a, k, q, v = 1] of TR) { const u = f - a; if (u < 0 || u > q * 6 || shotAt(a).name !== shotAt(f).name) continue; const e = k * Math.exp(-u / q); sx += e * Math.sin(u * 1.9 * v + a); sy += e * Math.sin(u * 2.5 * v + a * 2); sr += e / Math.max(8, d) * .25 * Math.sin(u * 1.5 * v); }
   p.x += h * rui(t, 0) + sx; p.y += h * rui(t, 5) + sy; l.x += h * .6 * rui(t, 9) + sx * .6; l.y += h * .6 * rui(t, 3) + sy * .6; const s = shotAt(f);
   return {p, l, fov: c.fov, roll: (c.roll ?? 0) + sr + .004 * rui(t * .7, 2), yaw: 0, pitch: 0, blur: 0, key: s.name, focus: c.foco, cInf: (c.cInf ?? .2) * 20, setup: {}, shot: s.name, anchor: new THREE.Vector3(...(c.anc ?? [0, 4, 0])), near: c.near ?? .05}; };
