@@ -13,4 +13,9 @@ export const warp = (t: number) => t;
 
 // saida=3: versão sem o bordão. O prefeito continua em cena na pausa final e as legendas do bordão não entram.
 import {getInputProps} from 'remotion';
-if ((() => { try { return String((getInputProps() as any)?.exp ?? '').split('+').includes('saida=3'); } catch { return false; } })()) { SHOT_START.bordao = 1400; SHOT_REAL.bordao = 46.667; const i = WORDS.findIndex((x) => x[1] > 42.9); while (CAPS.length && CAPS[CAPS.length - 1][1] >= i) CAPS.pop(); }
+/** troca do close da Cida para a boia (quadro 503 = "ficou rica") */
+export const TM = 503 / 30;
+const lp = (s: string) => s.toLowerCase().replace(/[^\p{L}0-9']/gu, '');
+/** instante (s) de uma palavra, sem depender do plano em que ela cai; n = ocorrência */
+export const palavra = (p: string, n = 1) => { let k = 0; const alvo: Record<string, number> = {'vó.': 38.619, 'Pix.': 38.965}; if (alvo[p]) return alvo[p]; for (const x of WORDS_REAL) if (lp(x[0]) === lp(p) && ++k === n) return x[1]; throw new Error('palavra ' + p); };
+if ((() => { try { return String((getInputProps() as any)?.exp ?? '').split('+').includes('saida=3'); } catch { return false; } })()) { SHOT_START.mansao = 503; SHOT_REAL.mansao = TM; SHOT_START.bordao = 1400; SHOT_REAL.bordao = 46.667; const i = WORDS.findIndex((x) => x[1] > 42.9); while (CAPS.length && CAPS[CAPS.length - 1][1] >= i) CAPS.pop(); }

@@ -13,7 +13,8 @@ export const LEI_T = () => wordT('lei', 'quarenta');
 // ---- cenário real (vgeo + tec): manhã -> meio do dia nublado (falida) -> fim de tarde dourado (Cida) -> dia -> fim de tarde (vó) ----
 import * as THREE from 'three';
 import {X as XG, XV as XVG} from '../../engine/look/look';
-const OURO = (t: number) => (t >= R.cida && t < R.ninguem) || (t >= R.vo && t < R.prefeito), FALI = (t: number) => t >= R.falida && t < R.cida;
+const MAN = (t: number) => !!R.mansao && t >= R.mansao && t < R.audio;
+const OURO = (t: number) => (t >= R.cida && t < R.ninguem && !MAN(t)) || (t >= R.vo && t < R.prefeito), FALI = (t: number) => t >= R.falida && t < R.cida;
 export const ACESA = (t: number) => (OURO(t) ? 0.35 : 0);
-export const SUN = (t: number): {off: [number, number, number]; col: string; i: number} => OURO(t) ? {off: [11, 6.4, 6.5], col: '#ffc890', i: 14} : FALI(t) ? {off: [6, 9, 6], col: '#e6ebf2', i: 8} : t >= R.ninguem ? {off: [10, 7.4, 5], col: '#ffe4bc', i: 15} : {off: [9, 8, 4.6], col: '#fff0dc', i: 16};
-export const CEU = (t: number) => { const s = SUN(t), g = OURO(t) ? 0.4 : t >= R.ninguem ? 0.15 : 0.05; return {dir: new THREE.Vector3(...s.off).normalize(), sunCol: new THREE.Color(s.col), sunI: s.i, env: 1.9 + 0.5 * g, gold: g, night: 0, cloud: FALI(t) ? 0.95 : 0.5, t, ext: 15, vol: XVG('vol', 1) * (OURO(t) ? 0.95 : FALI(t) ? 0.35 : 0.75)}; };
+export const SUN = (t: number): {off: [number, number, number]; col: string; i: number} => MAN(t) ? {off: [8, 8.5, 9], col: '#ffdcaa', i: 16} : OURO(t) ? {off: [11, 6.4, 6.5], col: '#ffc890', i: 14} : FALI(t) ? {off: [6, 9, 6], col: '#e6ebf2', i: 8} : t >= R.ninguem ? {off: [10, 7.4, 5], col: '#ffe4bc', i: 15} : {off: [9, 8, 4.6], col: '#fff0dc', i: 16};
+export const CEU = (t: number) => { const s = SUN(t), g = OURO(t) ? 0.4 : t >= R.ninguem ? 0.15 : 0.05; return {dir: new THREE.Vector3(...s.off).normalize(), sunCol: new THREE.Color(s.col), sunI: s.i, env: MAN(t) ? 1.0 : 1.9 + 0.5 * g, haze: MAN(t) ? 0.0003 : undefined, gold: g, night: 0, cloud: FALI(t) ? 0.95 : MAN(t) ? 0.25 : 0.5, t, ext: MAN(t) ? 27 : 15, vol: XVG('vol', 1) * (MAN(t) ? 0.04 : OURO(t) ? 0.95 : FALI(t) ? 0.35 : 0.75)}; };
