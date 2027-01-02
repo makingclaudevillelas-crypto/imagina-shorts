@@ -26,7 +26,6 @@
 | 2026-12-22 | 18:30 | serie-segredos-1 | Nessa loja tudo é de graça… mas você paga com segredos 🤫 \| Parte 1 (playlist PLAACWaJzOTKc) | https://www.youtube.com/watch?v=LMoXK1NIwGA | Reel 18122329094591133 |
 | 2026-12-22 | 21:00 | serie-natal-2 | Ele vendeu a própria sombra por R$ 200 🎄 \| Parte 2 | https://www.youtube.com/watch?v=dJ1xE1FJ_H0 (reenviado 23/12) | Reel 18023364395740126 |
 | 2026-12-25 | 15:00 | lei47-senha-idade | Lei 47: a senha da fila decide sua idade 😳 | https://www.youtube.com/watch?v=aX59UZzAGyk | Reel 17963352198293480 |
-| 2027-01-01 | 20:00 | lei49-mentira-pix | (reservado – versão do dono; 18:30 apagado do YT, Reel 18098827367203225 a apagar no app) | | |
 | 2026-12-31 | 18:30 | lei48-boleto-estatua | Nessa cidade, atrasou o boleto vira estátua 🗿 | https://www.youtube.com/watch?v=vFuOCRBknFo | Reel 17917053684305807 |
 | 2026-12-29 | 18:30 | lei50-foto-minuto | (reservado – agendado) | | |
 | 2026-12-30 | 18:30 | lei51-onibus-canta | (reservado – agendado) | | |
@@ -43,3 +42,4 @@
 | 2026-12-29 | 12:00 | rei-de-ferro | Nessa cidade, todo mundo tem medo do Rei de Ferro… menos o Beto 🛡️ | https://www.youtube.com/watch?v=z6-0lCu8_0w | Reel 18161147488542638 |
 | 2026-12-29 | 21:36 | lei66-classe-estagiario | Nessa cidade, todo mundo recebe uma classe aos 18 🧙‍♂️ | https://youtube.com/shorts/cXKg5dhFepc | Reel 18036442367923700 |
 | 2027-01-01 | 08:00 | devorador-de-luas | Nessa galáxia, todo mundo tem medo do Devorador de Luas… menos o Beto 🌙 | https://www.youtube.com/watch?v=iAZUYgqSEuo | Reel 18148721395742047 |
+| 2027-01-01 | 21:19 | lei49-mentira-pix | Nessa cidade, toda mentira manda um Pix 💸 | https://www.youtube.com/watch?v=0mF8zXH5-yE | Reel 18108386891037250 |
